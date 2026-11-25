@@ -37,14 +37,25 @@ class SummariesTest {
         assertEquals("Precipitații de la ora 14:00", Summaries.nowcast(noon, h))
     }
 
-    @Test fun dryRestOfDay() {
-        val h = hours(NOV_25.atTime(13, 0), *Array(11) { 2 to 20 })
-        assertEquals("Fără precipitații azi", Summaries.nowcast(noon, h))
+    @Test fun dryNextTwelveHours() {
+        val h = hours(NOV_25.atTime(13, 0), *Array(24) { 2 to 20 })
+        assertEquals("Fără precipitații în următoarele 12 ore", Summaries.nowcast(noon, h))
     }
 
-    @Test fun lateEveningLooksTwoHoursAhead() {
-        val h = hours(NOV_25.atTime(23, 0), 3 to 10, 3 to 20, 61 to 90)
-        assertEquals("Fără precipitații în următoarele 2 ore", Summaries.nowcast(NOV_25.atTime(22, 30), h))
+    @Test fun rainBeyondTwelveHoursIsIgnored() {
+        val h = hours(NOV_25.atTime(13, 0), *Array(12) { 2 to 20 }, 61 to 90)
+        assertEquals("Fără precipitații în următoarele 12 ore", Summaries.nowcast(noon, h))
+    }
+
+    /** Imaginea 01: seara, ploaia de după miezul nopții apare în rezumat. */
+    @Test fun lateEveningLooksPastMidnight() {
+        val h = hours(NOV_25.atTime(21, 0), 2 to 0, 2 to 5, 3 to 15, 3 to 35, 61 to 60)
+        assertEquals("Ploaie ușoară de la ora 01:00", Summaries.nowcast(NOV_25.atTime(20, 10), h))
+    }
+
+    @Test fun singleHourLeftUsesSingular() {
+        val h = hours(NOV_25.atTime(13, 0), 2 to 0)
+        assertEquals("Fără precipitații în următoarea oră", Summaries.nowcast(noon, h))
     }
 
     /** Zilele din imagine, 25/11–08/12. */

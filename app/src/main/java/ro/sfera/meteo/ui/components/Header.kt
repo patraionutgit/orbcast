@@ -1,6 +1,8 @@
 package ro.sfera.meteo.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +43,8 @@ fun Header(
     onMenu: () -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Apăsare lungă pe localitate: deschide modul demo (setări ascunse). */
+    onLongPressTitle: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -51,7 +55,9 @@ fun Header(
     ) {
         HeaderButton(SferaIcons.Menu, "Meniu", 26.dp, onMenu)
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .pointerInput(onLongPressTitle) { detectTapGestures(onLongPress = { onLongPressTitle() }) },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {

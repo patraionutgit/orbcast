@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.model.CurrentWeather
 import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.ui.icons.SferaIcons
 import ro.sfera.meteo.ui.theme.SferaColors
@@ -59,15 +60,13 @@ private val RayInner = 162.dp
 private val RayLength = 15.dp
 private val RayWidth = 4.dp
 
-/** Norul care trece prin sferă la „parțial înnorat” (secțiunea 9A). */
-private val PartlyCloudyOrbCloud = CloudSpec(top = 30f, scale = 0.55f, durationS = 26f, delayS = 4f, opacity = 0.32f)
-
 /** Prima jumătate a ecranului: sfera (soare/lună) cu razele în jur. */
 @Composable
 fun OrbSection(
     current: CurrentWeather,
     rays: RayState?,
     style: OrbStyle,
+    category: WeatherCategory,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -78,7 +77,7 @@ fun OrbSection(
     ) {
         OrbGlow(style, Modifier.size(OrbDiameter))
         if (rays != null) Rays(rays, Modifier.size(SectionHeight))
-        Orb(current, style)
+        Orb(current, style, category)
     }
 }
 
@@ -169,8 +168,10 @@ private fun DrawScope.drawRayGlow(
 
 /** Sfera propriu-zisă: umplere, umbră interioară, nor, reflexie, chenar și textele. */
 @Composable
-private fun Orb(current: CurrentWeather, style: OrbStyle) {
+private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCategory) {
     val cloud = remember { cloudPath() }
+    val clouds = WeatherClouds.inOrb(category)
+    val cloudColor = WeatherClouds.color(category)
     val reflection = remember { reflectionPath() }
     Box(
         modifier = Modifier
@@ -201,16 +202,17 @@ private fun Orb(current: CurrentWeather, style: OrbStyle) {
                     endY = d,
                 ),
             )
-            // Norul care trece prin sferă (cadru static în Etapa 1).
-            val spec = PartlyCloudyOrbCloud
-            drawCloud(
-                path = cloud,
-                left = spec.xAt(timeS = 0f, from = -170f, to = 330f).dp.toPx(),
-                top = spec.top.dp.toPx(),
-                scale = spec.scale,
-                color = Color.White,
-                alpha = spec.opacity,
-            )
+            // Norii care trec prin sferă (cadru static; animația vine în Etapa 5).
+            clouds.forEach { spec ->
+                drawCloud(
+                    path = cloud,
+                    left = spec.xAt(timeS = 0f, from = -170f, to = 330f).dp.toPx(),
+                    top = spec.top.dp.toPx(),
+                    scale = spec.scale,
+                    color = cloudColor,
+                    alpha = spec.opacity,
+                )
+            }
             // Reflexia de sticlă: semilună subțire în partea de sus.
             scale(density, density, pivot = Offset.Zero) {
                 drawPath(reflection, Color.White.copy(alpha = 0.22f))

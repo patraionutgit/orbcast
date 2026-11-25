@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -35,9 +37,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import ro.sfera.meteo.domain.DemoSettings
 import ro.sfera.meteo.model.MainUiState
 import ro.sfera.meteo.model.MockWeather
 import ro.sfera.meteo.ui.components.DailyCard
+import ro.sfera.meteo.ui.components.DemoSheet
 import ro.sfera.meteo.ui.components.Header
 import ro.sfera.meteo.ui.components.HourlyCard
 import ro.sfera.meteo.ui.components.OrbSection
@@ -50,13 +54,23 @@ import ro.sfera.meteo.ui.theme.SferaTheme
  * conținutul scrollabil: antet, sferă, rezumat, 8 ore, 14 zile.
  */
 @Composable
-fun MainScreen(state: MainUiState, modifier: Modifier = Modifier) {
+fun MainScreen(
+    state: MainUiState,
+    modifier: Modifier = Modifier,
+    demo: DemoSettings = DemoSettings(),
+    onDemoChange: (DemoSettings) -> Unit = {},
+) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
+    var showDemo by rememberSaveable { mutableStateOf(false) }
+
+    if (showDemo) {
+        DemoSheet(settings = demo, onChange = onDemoChange, onDismiss = { showDemo = false })
+    }
 
     Box(modifier.fillMaxSize()) {
-        SkyBackground(state.phase, Modifier.fillMaxSize())
+        SkyBackground(state.phase, state.category, Modifier.fillMaxSize())
 
         Column(
             modifier = Modifier
@@ -69,11 +83,13 @@ fun MainScreen(state: MainUiState, modifier: Modifier = Modifier) {
                 sun = state.sun,
                 onMenu = { /* Etapa 2+: meniu */ },
                 onSearch = { /* Etapa 2+: căutare oraș */ },
+                onLongPressTitle = { showDemo = true },
             )
             OrbSection(
                 current = state.current,
                 rays = state.rays,
                 style = orbStyle(state.orbStyle),
+                category = state.category,
             )
             Spacer(Modifier.height(8.dp))
             SummaryLink(
@@ -125,11 +141,11 @@ private fun SummaryLink(text: String, onClick: () -> Unit, modifier: Modifier = 
 @Preview(widthDp = 390, heightDp = 844, showBackground = true)
 @Composable
 private fun MainScreenPreview() {
-    SferaTheme { MainScreen(MockWeather.state) }
+    SferaTheme { MainScreen(MockWeather.reference) }
 }
 
 @Preview(widthDp = 390, heightDp = 1860, showBackground = true)
 @Composable
 private fun MainScreenFullPreview() {
-    SferaTheme { MainScreen(MockWeather.state, Modifier.fillMaxWidth()) }
+    SferaTheme { MainScreen(MockWeather.reference, Modifier.fillMaxWidth()) }
 }

@@ -7,7 +7,14 @@ Aplicație meteo nativă (Kotlin + Jetpack Compose). Specificația completă e �
 
 - [x] **Etapa 1**: schelet, temă, font Inter, ecran principal cu date mock (ca `02-Zi-ora-12`)
 - [x] **Etapa 2**: logică pură + teste (`domain/`, 60 de teste JUnit: `.\gradlew.bat testDebugUnitTest`)
-- [ ] Etapa 3: cer + stele + crossfade + ticker + mod demo
+- [x] **Etapa 3**: cer + stele + crossfade + ticker la 60 s + mod demo
+
+## Mod demo
+
+Apăsare lungă pe numele localității deschide setările ascunse: oră fixă (slider),
+moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
+15 septembrie, 21 decembrie) și vreme (parțial înnorat, senin, înnorat, ploaie, ninsoare).
+„Resetează” revine la ora și vremea reale.
 - [ ] Etapa 4: sfera cu toate variantele + raze animate
 - [ ] Etapa 5: efecte meteo animate + reduce motion
 - [ ] Etapa 6: date reale (Open-Meteo, locație, cache)

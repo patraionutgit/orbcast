@@ -3,6 +3,7 @@ package ro.sfera.meteo.model
 import ro.sfera.meteo.domain.DayPhase
 import ro.sfera.meteo.domain.OrbStyleKey
 import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
 
 /** Textele antetului despre soare, deja formatate. */
@@ -52,6 +53,8 @@ data class MainUiState(
     val location: String,
     val sun: SunInfo,
     val phase: DayPhase,
+    /** Categoria vremii curente: decide norii (și, din Etapa 5, ploaia/ninsoarea). */
+    val category: WeatherCategory,
     val orbStyle: OrbStyleKey,
     /** null noaptea: razele dispar și sfera devine lună. */
     val rays: RayState?,

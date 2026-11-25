@@ -30,23 +30,28 @@ object Summaries {
     fun nextHours(now: LocalDateTime, hours: List<HourPoint>, count: Int = 8): List<HourPoint> =
         hours.filter { it.time > now }.sortedBy { it.time }.take(count)
 
+    /** Câte ore înainte se uită rândul-rezumat (trece și peste miezul nopții, ca în mock-up). */
+    const val NOWCAST_HOURS = 12
+
     /**
-     * Se uită la orele rămase din ziua de azi (cel puțin următoarele 2):
+     * Se uită la următoarele [NOWCAST_HOURS] ore:
      * - prima oră cu precipitații ≥ 50% → „Ploaie ușoară de la ora 17:00”
      *   (textul vine din codul WMO al acelei ore: „Ninsoare…”, „Averse…”);
-     * - altfel „Fără precipitații azi” sau „Fără precipitații în următoarele 2 ore”.
+     * - altfel „Fără precipitații în următoarele 12 ore”.
      */
     fun nowcast(now: LocalDateTime, hours: List<HourPoint>): String {
-        val upcoming = hours.filter { it.time > now }.sortedBy { it.time }
-        val restOfToday = upcoming.filter { it.time.toLocalDate() == now.toLocalDate() }
-        val coversToday = restOfToday.size >= 2
-        val horizon = if (coversToday) restOfToday else upcoming.take(2)
+        val horizon = hours.filter { it.time > now }.sortedBy { it.time }.take(NOWCAST_HOURS)
 
         val first = horizon.firstOrNull { it.precipitationProbability >= PRECIPITATION_THRESHOLD }
         if (first != null) {
             return "${precipitationLabel(first.weatherCode)} de la ora %02d:00".format(first.time.hour)
         }
-        return if (coversToday) "Fără precipitații azi" else "Fără precipitații în următoarele 2 ore"
+        return when (val n = horizon.size) {
+            0 -> "Fără date pentru orele următoare"
+            1 -> "Fără precipitații în următoarea oră"
+            in 2..19 -> "Fără precipitații în următoarele $n ore"
+            else -> "Fără precipitații în următoarele $n de ore"
+        }
     }
 
     /**

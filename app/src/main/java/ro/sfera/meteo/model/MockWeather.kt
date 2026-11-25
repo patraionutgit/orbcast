@@ -6,6 +6,7 @@ import ro.sfera.meteo.domain.RoFormat
 import ro.sfera.meteo.domain.Scenes
 import ro.sfera.meteo.domain.Summaries
 import ro.sfera.meteo.domain.SunCalc
+import ro.sfera.meteo.domain.SunTimes
 import ro.sfera.meteo.domain.WeatherCodes
 import ro.sfera.meteo.domain.isNightAt
 import java.time.LocalDate
@@ -13,30 +14,32 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
- * Date de exemplu: valorile din imaginea „02-Zi-ora-12” (miercuri
- * 25 noiembrie 2026, 12:00, Popești-Leordeni, parțial înnorat), date ca
- * „răspuns brut” și trecute prin logica din `domain`, exact cum vor trece
- * datele reale din Open-Meteo în Etapa 6.
+ * Date de exemplu cu valorile din imagini (Popești-Leordeni, parțial
+ * înnorat), date ca „răspuns brut” și trecute prin logica din `domain`,
+ * exact cum vor trece datele reale din Open-Meteo în Etapa 6.
+ *
+ * Ca în mock-up, cifrele nu depind de oră (temperaturile sunt aceleași ziua
+ * și noaptea); se schimbă doar ce e calculat: cerul, sfera, razele, orele
+ * afișate, iconițele de zi/noapte și rezumatele.
  */
 object MockWeather {
 
-    private const val LAT = 44.38
-    private const val LON = 26.17
-    private val zone: ZoneId = ZoneId.of("Europe/Bucharest")
-    private val today: LocalDate = LocalDate.of(2026, 11, 25)
-    private val now: LocalDateTime = today.atTime(12, 0)
+    const val LOCATION = "Popești-Leordeni"
+    const val LAT = 44.38
+    const val LON = 26.17
+    val zone: ZoneId = ZoneId.of("Europe/Bucharest")
 
-    /** current.*: cod WMO 2 = parțial înnorat. */
-    private const val CURRENT_CODE = 2
+    /** current.weather_code din mock: 2 = parțial înnorat. */
+    const val DEFAULT_CODE = 2
 
-    /** hourly 13:00–20:00: (cod WMO, temperatură, % precipitații, vânt km/h). */
+    /** Următoarele 8 ore: (cod WMO, temperatură, % precipitații, vânt km/h). */
     private val hourly = listOf(
         Hour(2, 7.0, 0, 12), Hour(2, 7.0, 5, 14), Hour(3, 6.0, 15, 15), Hour(3, 5.0, 35, 16),
         Hour(61, 4.0, 60, 18), Hour(61, 4.0, 70, 17), Hour(3, 3.0, 30, 13), Hour(2, 2.0, 10, 10),
     )
 
     /**
-     * daily 25/11–08/12. Unele texte din imagine („Nori trecători”, „Mai mult
+     * Următoarele 14 zile. Unele texte din imagine („Nori trecători”, „Mai mult
      * înnorat”) nu există în tabelul WMO, așa că mock-ul le dă explicit.
      */
     private val daily = listOf(
@@ -50,26 +53,30 @@ object MockWeather {
     private data class Hour(val code: Int, val temp: Double, val precip: Int, val wind: Int)
     private data class Day(val code: Int, val max: Double, val min: Double, val precip: Int, val label: String? = null)
 
-    val state: MainUiState by lazy { build() }
+    fun sunFor(date: LocalDate): SunTimes = SunCalc.sunTimes(date, LAT, LON)
 
-    private fun build(): MainUiState {
-        val sun = SunCalc.sunTimes(today, LAT, LON)
-        val instant = now.atZone(zone).toInstant()
-        val category = WeatherCodes.condition(CURRENT_CODE).category
-        val scene = Scenes.at(instant, sun, category)
+    /** Starea ecranului la ora locală [now], cu vremea curentă [currentCode]. */
+    fun build(now: LocalDateTime, currentCode: Int = DEFAULT_CODE): MainUiState {
+        val today = now.toLocalDate()
+        val sun = sunFor(today)
+        val category = WeatherCodes.condition(currentCode).category
+        val scene = Scenes.at(now.atZone(zone).toInstant(), sun, category)
 
-        val hourPoints = hourly.mapIndexed { i, h -> HourPoint(now.plusHours(i + 1L), h.code, h.precip) }
+        // Orele încep cu ora următoare întreagă.
+        val firstHour = now.withMinute(0).withSecond(0).withNano(0).plusHours(1)
+        val hourPoints = hourly.mapIndexed { i, h -> HourPoint(firstHour.plusHours(i.toLong()), h.code, h.precip) }
         val dayPoints = daily.mapIndexed { i, d -> DayPoint(today.plusDays(i.toLong()), d.code, d.precip) }
         val windDegrees = 315.0
 
         return MainUiState(
-            location = "Popești-Leordeni",
+            location = LOCATION,
             sun = SunInfo(
                 sunrise = RoFormat.clock(sun.sunrise, zone),
                 sunset = RoFormat.clock(sun.sunset, zone),
                 daylight = RoFormat.daylight(sun.daylight),
             ),
             phase = scene.phase,
+            category = category,
             orbStyle = scene.orbStyle,
             rays = scene.rays,
             current = CurrentWeather(
@@ -78,7 +85,7 @@ object MockWeather {
                 // În imagine sfera arată 2°/9°, deși lista pe zile zice 6°/-1° (mock incoerent).
                 min = RoFormat.temperature(2.0),
                 max = RoFormat.temperature(9.0),
-                condition = WeatherCodes.currentLabel(CURRENT_CODE, scene.isNight),
+                condition = WeatherCodes.currentLabel(currentCode, scene.isNight),
                 windDirection = RoFormat.windDirection(windDegrees),
                 windDirectionName = RoFormat.windDirectionName(windDegrees),
                 windDegrees = windDegrees.toFloat(),
@@ -87,9 +94,10 @@ object MockWeather {
                 icon = scene.orbIcon,
             ),
             summary = Summaries.nowcast(now, hourPoints),
-            hours = Summaries.nextHours(now, hourPoints).map { p ->
-                val h = hourly[hourPoints.indexOf(p)]
-                val night = isNightAt(p.time.atZone(zone).toInstant(), sun)
+            hours = hourPoints.mapIndexed { i, p ->
+                val h = hourly[i]
+                // Zi/noapte după răsăritul și apusul din ziua orei respective.
+                val night = isNightAt(p.time.atZone(zone).toInstant(), sunFor(p.time.toLocalDate()))
                 HourForecast(
                     time = "%02d:00".format(p.time.hour),
                     icon = WeatherCodes.icon(WeatherCodes.condition(p.weatherCode).category, night),
@@ -113,4 +121,7 @@ object MockWeather {
             },
         )
     }
+
+    /** Exact imaginea „02-Zi-ora-12”: 25 noiembrie 2026, 12:00 (pentru preview-uri). */
+    val reference: MainUiState by lazy { build(LocalDate.of(2026, 11, 25).atTime(12, 0)) }
 }

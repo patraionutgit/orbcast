@@ -6,8 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import ro.sfera.meteo.model.MockWeather
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ro.sfera.meteo.ui.MainScreen
+import ro.sfera.meteo.ui.WeatherViewModel
 import ro.sfera.meteo.ui.theme.SferaTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,8 +23,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             SferaTheme {
-                // Etapa 1: date de exemplu, fără rețea.
-                MainScreen(MockWeather.state)
+                val vm: WeatherViewModel = viewModel()
+                // Se oprește singur când aplicația nu e în prim-plan (ticker-ul nu mai rulează).
+                val state by vm.state.collectAsStateWithLifecycle()
+                val demo by vm.demo.collectAsStateWithLifecycle()
+                MainScreen(
+                    state = state,
+                    demo = demo,
+                    onDemoChange = { new -> vm.updateDemo { new } },
+                )
             }
         }
     }
