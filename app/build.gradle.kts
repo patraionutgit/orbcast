@@ -1,9 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.roborazzi)
 }
+
+/**
+ * Configurarea API-ului meteo, într-un singur loc: `local.properties` (nu intră în git).
+ * Implicit = planul gratuit Open-Meteo, fără cheie. Pentru planul plătit vezi README
+ * („Trecerea pe planul plătit Open-Meteo”) și `local.properties.example`.
+ */
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+fun weatherConfig(key: String, default: String): String =
+    localProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: default
 
 android {
     namespace = "ro.sfera.meteo"
@@ -18,6 +32,11 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+
+        // Adresele Open-Meteo și cheia (goală pe planul gratuit). Codul le citește doar de aici.
+        buildConfigField("String", "WEATHER_BASE_URL", "\"${weatherConfig("weather.baseUrl", "https://api.open-meteo.com/")}\"")
+        buildConfigField("String", "WEATHER_GEOCODING_URL", "\"${weatherConfig("weather.geocodingUrl", "https://geocoding-api.open-meteo.com/")}\"")
+        buildConfigField("String", "WEATHER_API_KEY", "\"${weatherConfig("weather.apiKey", "")}\"")
     }
 
     buildTypes {
@@ -40,6 +59,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

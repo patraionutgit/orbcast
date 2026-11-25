@@ -47,7 +47,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +74,7 @@ import ro.sfera.meteo.ui.components.orbStyle
 import ro.sfera.meteo.ui.effects.LocalEffectTime
 import ro.sfera.meteo.ui.effects.ScreenWeatherEffects
 import ro.sfera.meteo.ui.effects.rememberEffectClock
+import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaTheme
 
 /**
@@ -257,11 +260,40 @@ private fun MainContent(
                             .padding(horizontal = 16.dp)
                             .alpha(skeletonAlpha),
                     )
-                    Spacer(Modifier.height(24.dp))
+                    // Atribuirea cerută de licența CC BY 4.0 a datelor Open-Meteo (secțiunea 3).
+                    WeatherDataAttribution(Modifier.align(Alignment.CenterHorizontally))
+                    Spacer(Modifier.height(12.dp))
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
             }
         }
+    }
+}
+
+/** Adresa sursei datelor, deschisă de rândul de atribuire. */
+private const val OPEN_METEO_URL = "https://open-meteo.com"
+
+/**
+ * „Date meteo: Open-Meteo.com”: rând mic și discret (12 sp, opacitate 0,7) sub
+ * cardul de 14 zile; la atingere deschide open-meteo.com în browser.
+ */
+@Composable
+private fun WeatherDataAttribution(modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { runCatching { uriHandler.openUri(OPEN_METEO_URL) } }
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = LocalTexts.current.weatherDataAttribution,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.alpha(0.7f),
+        )
     }
 }
 

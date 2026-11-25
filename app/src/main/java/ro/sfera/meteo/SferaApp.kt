@@ -5,6 +5,7 @@ import android.content.Context
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.create
+import ro.sfera.meteo.data.ApiKeyInterceptor
 import ro.sfera.meteo.data.ForecastCache
 import ro.sfera.meteo.data.GeocodingApi
 import ro.sfera.meteo.data.PlaceSearch
@@ -31,19 +32,21 @@ class SferaApp : Application() {
 /** Dependențele aplicației, construite manual (fără framework de DI). */
 class AppContainer(context: Context) {
 
+    // Adresele și cheia Open-Meteo vin dintr-un singur loc: local.properties → BuildConfig.
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor(ApiKeyInterceptor(BuildConfig.WEATHER_API_KEY))
         .build()
 
     private val api: OpenMeteoApi = Retrofit.Builder()
-        .baseUrl(OpenMeteoApi.BASE_URL)
+        .baseUrl(BuildConfig.WEATHER_BASE_URL)
         .client(http)
         .build()
         .create()
 
     private val geocoding: GeocodingApi = Retrofit.Builder()
-        .baseUrl(GeocodingApi.BASE_URL)
+        .baseUrl(BuildConfig.WEATHER_GEOCODING_URL)
         .client(http)
         .build()
         .create()

@@ -108,6 +108,9 @@ interface Texts {
     val back: String
     val clear: String
 
+    // --- Atribuire (licența CC BY 4.0 a datelor Open-Meteo) ---
+    val weatherDataAttribution: String
+
     // --- Widget ---
     /** Widget-ul înainte de primele date. */
     val widgetEmpty: String

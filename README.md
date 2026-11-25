@@ -50,6 +50,37 @@ orice altă limbă. Pe Android 13+, limba se poate alege și doar pentru aplica�
 (*Setări › Aplicații › Sfera › Limbă*). Textele sunt în `domain/RoTexts.kt` și `domain/EnTexts.kt`;
 o limbă nouă înseamnă încă o implementare a interfeței `Texts`.
 
+## Configurarea API-ului meteo (Open-Meteo)
+
+Adresele și cheia Open-Meteo stau într-un singur loc: `local.properties` (nu intră în git) →
+`app/build.gradle.kts` → `BuildConfig.WEATHER_BASE_URL`, `BuildConfig.WEATHER_GEOCODING_URL`,
+`BuildConfig.WEATHER_API_KEY`. Modelul e în [`local.properties.example`](local.properties.example).
+Un interceptor OkHttp (`data/ApiKeyInterceptor.kt`) adaugă `apikey=` la fiecare cerere doar dacă
+cheia e completată; restul codului nu știe nimic de plan.
+
+**Acum: planul gratuit** (uz necomercial). Nu trebuie completat nimic: implicit
+`https://api.open-meteo.com/` și `https://geocoding-api.open-meteo.com/`, fără cheie.
+
+### Trecerea pe planul plătit Open-Meteo
+
+1. Îți faci abonamentul pe [open-meteo.com/en/pricing](https://open-meteo.com/en/pricing) și
+   primești o cheie API.
+2. În `local.properties` (rădăcina proiectului) adaugi:
+   ```properties
+   weather.baseUrl=https://customer-api.open-meteo.com/
+   weather.geocodingUrl=https://customer-geocoding-api.open-meteo.com/
+   weather.apiKey=CHEIA_TA
+   ```
+3. Recompilezi aplicația (în Android Studio: *Build › Rebuild Project*, apoi Run).
+
+Atât: parametrii și formatul răspunsului sunt identice, codul nu se schimbă. Cheia nu se scrie
+niciodată în cod și nu ajunge pe GitHub (`local.properties` e în `.gitignore`). Dacă adaugi alte
+API-uri Open-Meteo (ex. calitatea aerului), adaugă-le adresa tot aici și folosește același client
+OkHttp, ca să primească automat cheia.
+
+Atribuirea cerută de licența datelor (CC BY 4.0) e rândul „Date meteo: Open-Meteo.com” de la
+finalul paginii principale, care deschide open-meteo.com.
+
 ## Date și locație
 
 - Prognoza vine de la [Open-Meteo](https://open-meteo.com): gratuit pentru uz personal, fără cheie API

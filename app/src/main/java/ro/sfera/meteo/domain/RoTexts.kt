@@ -151,5 +151,7 @@ object RoTexts : Texts {
     override val back = "Înapoi"
     override val clear = "Șterge"
 
+    override val weatherDataAttribution = "Date meteo: Open-Meteo.com"
+
     override val widgetEmpty = "Deschide Sfera ca să încarce vremea"
 }

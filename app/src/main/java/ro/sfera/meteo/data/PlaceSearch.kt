@@ -24,7 +24,7 @@ data class Place(
     val subtitle: String get() = listOfNotNull(region?.takeIf { it != name }, country).joinToString(", ")
 }
 
-/** Geocoding Open-Meteo: nume de oraș → coordonate, în limba cerută. */
+/** Geocoding Open-Meteo: nume de oraș → coordonate, în limba cerută (adresa vine din BuildConfig). */
 interface GeocodingApi {
     @GET("v1/search")
     suspend fun search(
@@ -33,10 +33,6 @@ interface GeocodingApi {
         @Query("language") language: String,
         @Query("format") format: String = "json",
     ): ResponseBody
-
-    companion object {
-        const val BASE_URL = "https://geocoding-api.open-meteo.com/"
-    }
 }
 
 @Serializable

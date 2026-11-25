@@ -1,0 +1,14 @@
+# Model pentru local.properties (fișierul real NU intră în git; Android Studio îl creează
+# singur cu sdk.dir). Copiază liniile de mai jos în local.properties doar dacă vrei să
+# schimbi configurarea API-ului meteo. Lăsate goale = planul GRATUIT Open-Meteo.
+
+# Calea către Android SDK (o completează Android Studio).
+sdk.dir=
+
+# --- Open-Meteo (vezi README, „Trecerea pe planul plătit Open-Meteo”) ---
+# Gol = implicit https://api.open-meteo.com/  (plătit: https://customer-api.open-meteo.com/)
+weather.baseUrl=
+# Gol = implicit https://geocoding-api.open-meteo.com/  (plătit: https://customer-geocoding-api.open-meteo.com/)
+weather.geocodingUrl=
+# Gol pe planul gratuit; pe planul plătit, cheia primită de la Open-Meteo.
+weather.apiKey=

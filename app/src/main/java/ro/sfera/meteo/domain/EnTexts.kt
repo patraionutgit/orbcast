@@ -140,5 +140,7 @@ object EnTexts : Texts {
     override val back = "Back"
     override val clear = "Clear"
 
+    override val weatherDataAttribution = "Weather data: Open-Meteo.com"
+
     override val widgetEmpty = "Open Sfera to load the weather"
 }

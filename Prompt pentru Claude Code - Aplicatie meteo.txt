@@ -38,6 +38,7 @@ corecte: ă, â, î, ș, ț — cu virgulă dedesubt, nu cu sedilă).
 18. Ce e date de exemplu (mock) și ce trebuie să fie real
 19. Plan de implementare pas cu pas + criterii de acceptare
 20. Idei pentru versiunile următoare (NU le implementa acum)
+21. WIDGET-URI pentru ecranul de start (1×2, 2×2, 1×4, 2×4, 3×4, 4×4)
 
 =====================================================================
  1. PROBLEMA ȘI OBIECTIVUL
@@ -136,6 +137,48 @@ Mapare câmpuri → UI:
 
 Dacă API-ul pică: arată ultimele date din cache cu un mic text „Actualizat
 acum X min”; nu un ecran gol.
+
+--- Plan gratuit acum, plan plătit mai târziu (IMPORTANT pentru arhitectură) ---
+
+Pornim pe varianta GRATUITĂ Open-Meteo (uz necomercial: aplicația e
+personală). Caracteristici, de verificat oricum pe open-meteo.com/en/pricing
+și open-meteo.com/en/terms înainte de orice publicare:
+ - fără cont, fără cheie API; adresa: https://api.open-meteo.com
+ - limită orientativă ~10.000 de cereri/zi (fair use) — mult peste nevoile
+   unui singur telefon; nu face polling agresiv: refresh la deschidere,
+   pull-to-refresh și periodic (~1 h), cu cache.
+ - nu are garanții de disponibilitate → cache + mod offline obligatoriu.
+
+E posibil să trec pe un plan PLĂTIT (comercial) dacă public aplicația și
+câștig bani din ea (reclame, abonament, preț) sau o folosesc pentru o firmă.
+Diferențele la nivel de cod sunt DOAR două; parametrii și formatul
+răspunsului rămân identice:
+ - adresa devine https://customer-api.open-meteo.com
+ - se adaugă la fiecare cerere parametrul &apikey=CHEIA_MEA
+
+Ca trecerea să dureze un minut, te rog:
+ 1. Pune adresa de bază și cheia într-UN SINGUR loc de configurare, nu
+    răspândite prin cod. Ex.: `local.properties` (care NU intră în git) →
+    citite în `build.gradle.kts` → expuse ca `BuildConfig.WEATHER_BASE_URL`
+    și `BuildConfig.WEATHER_API_KEY`.
+ 2. Implicit: WEATHER_BASE_URL = "https://api.open-meteo.com",
+    WEATHER_API_KEY = "" (gol).
+ 3. Un interceptor OkHttp (sau echivalent Ktor) adaugă `apikey=` la query
+    DOAR dacă cheia nu e goală. Restul codului nu știe nimic de plan.
+ 4. Cheia nu se scrie niciodată direct în cod și nu se urcă pe GitHub;
+    adaugă `local.properties` în `.gitignore` și un
+    `local.properties.example` cu cheile goale, ca model.
+ 5. Folosește aceeași configurare și pentru alte API-uri Open-Meteo pe care
+    le-am putea adăuga (geocoding pentru căutarea orașelor, calitatea
+    aerului) — pe planul plătit și ele trec pe domeniile „customer-”.
+    Documentează în README exact ce trebuie schimbat la trecerea pe plătit.
+
+Atribuire (obligatorie și pe planul gratuit): datele Open-Meteo sunt sub
+licența CC BY 4.0, deci aplicația trebuie să menționeze sursa. Pune în
+meniu (sau într-un ecran „Despre”) un rând mic, apăsabil:
+ „Date meteo: Open-Meteo.com” → deschide https://open-meteo.com
+Poate fi și un text discret, 11–12, opacitate ~0.7, la finalul paginii
+principale, sub cardul de 14 zile. Nu trebuie să strice designul.
 
 =====================================================================
  4. STRUCTURA ECRANULUI PRINCIPAL (de sus în jos)
@@ -625,8 +668,143 @@ Discutate, încă neaprobate — doar ca să ții arhitectura deschisă:
  - Grafic de temperatură pe 24 h.
  - Apăsare pe o zi → detaliu pe ore.
  - Mai multe orașe, cu swipe stânga-dreapta și punctulețe de paginare.
- - Widget pentru ecranul principal cu sfera în miniatură.
+ - (Widget-urile au fost între timp aprobate: vezi secțiunea 21.)
  - Efecte proprii pentru ceață și furtună.
 
 Mulțumesc! Dacă ceva din descriere e ambiguu, întreabă-mă înainte să
 alegi o variantă vizibil diferită de imagini.
+
+
+=====================================================================
+21. WIDGET-URI PENTRU ECRANUL DE START
+=====================================================================
+
+(Adăugat după ce etapele 1–7 au fost gata. Construiește-le peste aplicația
+existentă, reutilizând logica din `domain/`: SunCalc, DayPhase, Rays,
+Weather, OrbStyle, Texts — NU o duplica.)
+
+Imagini: 14-Widgeturi-Acum.png, 15-Widgeturi-Zi-ora-12.png,
+16-Widgeturi-Noapte-ora-22.png, 17-Widgeturi-Apus.png,
+18-Widgeturi-Rasarit.png (folderul „Imagini”). Fiecare imagine arată toate
+cele 6 mărimi pe un fundal neutru de ecran de start, cu mărimea scrisă
+deasupra (eticheta „1×2” etc. NU face parte din widget).
+
+21.1 Convenția de mărimi
+ „R×C” = R rânduri înălțime × C coloane lățime pe grila launcher-ului.
+ Dimensiunile din mock-up (dp, pe un telefon de 390 dp cu grilă de 4
+ coloane): 1×2 = 168×84 · 2×2 = 168×180 · 1×4 = 348×84 ·
+ 2×4 = 348×180 · 3×4 = 348×276 · 4×4 = 348×372.
+ Pe telefoane reale celulele diferă: folosește layout-uri RESPONSIVE pe
+ praguri de mărime, nu dimensiuni fixe.
+
+21.2 Tehnologie recomandată
+ - Jetpack Glance (androidx.glance:glance-appwidget) + Material 3 pentru
+   Glance; UN SINGUR widget redimensionabil („Sfera”) cu
+   SizeMode.Responsive și cele 6 mărimi ca praguri; în XML:
+   minResizeWidth/Height pentru 1×2, maxResize 4×4,
+   targetCellWidth=2, targetCellHeight=2 (implicit 2×2), resizeMode
+   horizontal|vertical, previewLayout (Android 12+) + previewImage
+   (generează-le din imaginile de mai sus) pentru lista de widget-uri.
+   (Alternativ, dacă e mai simplu de găsit în listă: 3 intrări separate —
+   „mic” 1×2/2×2, „bandă” 1×4/2×4, „mare” 3×4/4×4 — tot responsive.)
+ - Glance NU poate desena gradiente radiale, glow, raze rotite sau arcuri.
+   De aceea SFERA CU RAZE și FUNDALUL (cerul + stelele) se desenează pe un
+   Bitmap cu android.graphics.Canvas (aceleași valori ca în aplicație:
+   OrbStyle, Rays, gradientele cerului) și se afișează ca Image în Glance.
+   Textul (temperatura, orașul, orele etc.) rămâne text Glance, peste
+   imagine, ca să fie clar și accesibil. Bitmap-ul se generează la
+   dimensiunea reală a widget-ului (LocalSize) × densitatea ecranului;
+   ține-l sub ~1 MB (limita RemoteViews) — scalează dacă e nevoie.
+ - Colțuri rotunjite: pe Android 12+ folosește
+   system_app_widget_background_radius; în mock-up raza e 24 dp.
+ - Apăsarea oriunde pe widget deschide aplicația (actionStartActivity).
+ - Fără animații în widget (nori, ploaie, fulgi): Android nu le suportă
+   bine și consumă baterie. Sfera își schimbă totuși CULOAREA după vreme
+   (aceleași chei ca în aplicație: sunClear, sun, warm, moon, pearl,
+   rain, snow + variantele de noapte).
+
+21.3 Actualizare
+ - Datele: din același repository/cache ca aplicația (fără request separat
+   dacă datele sunt proaspete, < 30 min).
+ - WorkManager periodic (~30–60 min) reîmprospătează datele și widget-ul.
+ - Razele și momentul zilei trebuie să se schimbe la timp FĂRĂ rețea:
+   programează (AlarmManager inexact sau un OneTimeWork) o redesenare la
+   fiecare oră întreagă și la granițele de moment (răsărit −40 min,
+   răsărit +60 min, apus −60 min, apus +40 min). Recalcularea e locală.
+ - La schimbarea orei/fusului orar/datei (ACTION_TIME_CHANGED,
+   TIMEZONE_CHANGED, DATE_CHANGED) și după repornire: redesenează.
+ - Dacă nu există date: widget cu sfera goală și textul „Atinge pentru a
+   încărca vremea”.
+
+21.4 Aspect comun (toate mărimile)
+ - Fundal: cerul momentului (gradient vertical), versiune compactă:
+   noapte  #070A24 → #15184A (50%) → #2E2865
+   răsărit #1B2A5C → #6A4C93 (40%) → #E0825A (80%) → #F7C27A
+   zi      #0D3470 → #1F5FAE (55%) → #4A8ED0
+   apus    #1A1446 → #4B2B7A (40%) → #B24D8E (75%) → #F08A6C
+   Noaptea: ~40 de stele mici (1.3–2 dp, opacitate 0.3–0.9), poziții
+   deterministe în procente, ca să arate la fel la orice mărime.
+ - Chenar 1 dp rgba(255,255,255,0.14); umbră discretă (doar dacă
+   launcher-ul o permite).
+ - Text alb, Inter, cu umbra subtilă (ca în aplicație).
+ - Săgeată minimă #BFE0FF, săgeată maximă #FFB49A.
+ - SFERA MINI (3 mărimi): suprafața totală S (cu raze) / diametrul sferei D:
+     S64  → D44, raze 7 lungime × 3 lățime, temperatura 17 sp
+     S100 → D74, raze 9 × 4, temperatura 26 sp
+     S110 → D82, raze 10 × 4, temperatura 28 sp
+   Sfera: umplerea radială OrbStyle, chenar 1 rgba(255,255,255,0.45),
+   glow 14/24/26 dp în culoarea de glow a cheii, arcul de reflexie sus
+   (grosime ≈ 10% din D, rgba(255,255,255,0.22)), temperatura „6°”
+   centrată, 600.
+   Razele: EXACT aceeași regulă ca în aplicație (număr = ore de lumină,
+   aprinse progresiv de sus în sensul acelor de ceasornic, rază aprinsă
+   #FFE08A — la răsărit/apus #FFC48A — cu halou mic, rază în curs umplută
+   parțial, rază stinsă rgba(255,214,140,0.30)). Noaptea: fără raze,
+   sfera devine lună.
+
+21.5 Conținutul fiecărei mărimi (de sus în jos / de la stânga la dreapta)
+ 1×2 (168×84): padding 10/12/10/8 · sfera S64 · coloană: starea vremii
+   13/700 (poate trece pe 2 rânduri), „↓2° 9°↑” 12/600.
+ 2×2 (168×180): padding 12/10, totul centrat, spațiat egal: orașul
+   12/700 · sfera S100 · starea 13/700 · „↓2° 9°↑” 12/600.
+ 1×4 (348×84): padding 10/16/10/8 · sfera S64 · coloană: orașul 14/700,
+   starea 13/600, „Vânt NV 12 km/h · Umiditate 78%” 11/500 · dreapta:
+   „9°↑” deasupra, „2°↓” dedesubt, 13/700.
+ 2×4 (348×180): rândul de sus ca 1×4 (cu „↓2° 9°↑” pe un rând în
+   dreapta) · separator 1 rgba(255,255,255,0.18) · următoarele 6 ore
+   (grilă de 6 coloane egale): ora 11/600, iconița 22, temperatura 14/700.
+ 3×4 (348×276): sfera S110 în stânga · dreapta: orașul 15/700, starea
+   17/700, „↓2° 9°↑”, vânt+umiditate 11/500, „Răsărit 07:23 · Apus 16:41 ·
+   9 h 18 min” 11/600 · separator · 6 ore (ca la 2×4) · rândul-rezumat
+   subliniat, centrat, 12/600 („Ploaie ușoară de la ora 17:00”).
+ 4×4 (348×372): ca 3×4 fără rândul-rezumat, apoi separator și
+   următoarele 4 zile: rânduri de 27 dp, grilă 52 | 26 | rest | auto:
+   ziua 13/700 („Azi”, „Mâine”, „Vin”…), iconița 20, starea 13/500
+   (o linie, „…”), „6°/-1°” 13/700 cu „/min” la opacitate 0.75.
+ Orele: încep cu ora următoare; după apus iconițele trec pe varianta de
+ noapte (exact ca în aplicație). Toate textele vin din Texts (RO/EN).
+
+21.6 Descrierea imaginilor cu widget-uri (data: 25 noiembrie 2026, 9 raze)
+ 14-Widgeturi-Acum — la ora generării (seara) → noapte: cer bleumarin cu
+   stele în fiecare widget, sfera-lună argintie fără raze, „Mai mult senin”,
+   ore cu iconițe de noapte.
+ 15-Widgeturi-Zi-ora-12 — cer albastru, sfera aurie cu 4 raze aprinse +
+   a 5-a pe jumătate, „Parțial înnorat”, orele 13:00–18:00.
+ 16-Widgeturi-Noapte-ora-22 — ca „Acum”, dar la 22:00.
+ 17-Widgeturi-Apus — cer roz-violet-portocaliu, sferă caldă, aproape
+   toate razele aprinse, în nuanța #FFC48A.
+ 18-Widgeturi-Rasarit — cer violet spre piersică, sferă caldă, toate
+   razele stinse, prima abia începe să se aprindă.
+ (Datele sunt mock: 6°, NV 12 km/h, 78% etc. În widget-ul real vin din
+ aceeași sursă ca aplicația.)
+
+21.7 Criterii de acceptare
+ - Widget-ul se poate adăuga din lista de widget-uri cu previzualizare și
+   se poate redimensiona între 1×2 și 4×4; la fiecare prag arată ca în
+   imaginea corespunzătoare.
+ - Razele și cerul se schimbă singure la orele potrivite, fără rețea.
+ - Apăsarea deschide aplicația; TalkBack citește o descriere completă
+   („Popești-Leordeni, 6 grade, parțial înnorat, minim 2, maxim 9”).
+ - Screenshot tests (sau cel puțin previzualizări Glance) pentru cele 6
+   mărimi × 4 momente.
+ - Un commit separat pentru widget-uri; README actualizat.
