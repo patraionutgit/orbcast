@@ -15,7 +15,7 @@ Apăsare lungă pe numele localității deschide setările ascunse: oră fixă (
 moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
 15 septembrie, 21 decembrie) și vreme (parțial înnorat, senin, înnorat, ploaie, ninsoare).
 „Resetează” revine la ora și vremea reale.
-- [ ] Etapa 4: sfera cu toate variantele + raze animate
+- [x] **Etapa 4**: sfera cu toate variantele (tranziție de culoare ~1 s) + reflexie + raze animate
 - [ ] Etapa 5: efecte meteo animate + reduce motion
 - [ ] Etapa 6: date reale (Open-Meteo, locație, cache)
 - [ ] Etapa 7: accesibilitate + screenshot tests

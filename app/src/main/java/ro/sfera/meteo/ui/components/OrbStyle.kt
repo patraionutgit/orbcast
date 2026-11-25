@@ -1,5 +1,11 @@
 package ro.sfera.meteo.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -21,6 +27,29 @@ data class OrbStyle(
     val insetOffset: Dp,
     val insetBlur: Dp,
 )
+
+/** Durata tranziției de culoare a sferei când se schimbă vremea sau momentul. */
+const val ORB_TRANSITION_MS = 1_000
+
+/**
+ * Stilul sferei animat lin (~1 s) spre [target]: fiecare culoare și
+ * dimensiune trece treptat, nu în salt.
+ */
+@Composable
+fun animateOrbStyle(target: OrbStyle): OrbStyle {
+    val colorSpec = tween<Color>(ORB_TRANSITION_MS)
+    val dpSpec = tween<Dp>(ORB_TRANSITION_MS)
+    val fill0 by animateColorAsState(target.fill0, colorSpec, label = "orb-fill0")
+    val fillMid by animateColorAsState(target.fillMid, colorSpec, label = "orb-fillMid")
+    val fill100 by animateColorAsState(target.fill100, colorSpec, label = "orb-fill100")
+    val glow by animateColorAsState(target.glow, colorSpec, label = "orb-glow")
+    val inset by animateColorAsState(target.inset, colorSpec, label = "orb-inset")
+    val midStop by animateFloatAsState(target.midStop, tween(ORB_TRANSITION_MS), label = "orb-mid")
+    val glowBlur by animateDpAsState(target.glowBlur, dpSpec, label = "orb-glowBlur")
+    val insetOffset by animateDpAsState(target.insetOffset, dpSpec, label = "orb-insetOffset")
+    val insetBlur by animateDpAsState(target.insetBlur, dpSpec, label = "orb-insetBlur")
+    return OrbStyle(fill0, fillMid, fill100, midStop, glow, glowBlur, inset, insetOffset, insetBlur)
+}
 
 private fun rgba(r: Int, g: Int, b: Int, a: Float) = Color(r, g, b).copy(alpha = a)
 
