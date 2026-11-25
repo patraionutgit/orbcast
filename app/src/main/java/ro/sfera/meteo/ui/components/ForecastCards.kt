@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.model.DayForecast
 import ro.sfera.meteo.model.HourForecast
-import ro.sfera.meteo.model.WeatherIcon
+import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.ui.icons.SferaIcons
 import ro.sfera.meteo.ui.theme.SferaColors
 
@@ -58,7 +58,7 @@ private fun HourColumn(h: HourForecast) {
         modifier = Modifier
             .width(58.dp)
             .clearAndSetSemantics {
-                contentDescription = "Ora ${h.time}, ${iconLabel(h.icon)}, ${h.temperature} grade, " +
+                contentDescription = "Ora ${h.time}, ${iconLabel(h.icon)}, ${h.temperature.removeSuffix("°")} grade, " +
                     "șanse de precipitații ${h.precipitationPercent}%, vânt ${h.windKmh} km/h"
             },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -68,7 +68,7 @@ private fun HourColumn(h: HourForecast) {
         Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
             Icon(smallIcon(h.icon), null, Modifier.size(30.dp), tint = Color.Unspecified)
         }
-        Text("${h.temperature}°", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(h.temperature, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(SferaIcons.DropFilled, null, Modifier.size(10.dp), tint = Color.Unspecified)
             Spacer(Modifier.width(2.dp))
@@ -128,7 +128,7 @@ private fun DayRow(d: DayForecast) {
             .heightIn(min = 66.dp)
             .clearAndSetSemantics {
                 contentDescription = buildString {
-                    append("${d.name}, ${d.date}, ${d.label}, maxim ${d.max}, minim ${d.min} grade")
+                    append("${d.name}, ${d.date}, ${d.label}, maxim ${d.max.removeSuffix("°")}, minim ${d.min.removeSuffix("°")} grade")
                     if (showRain) append(", șanse de precipitații ${d.precipitationPercent}%")
                 }
             },
@@ -170,9 +170,9 @@ private fun DayRow(d: DayForecast) {
         )
         Text(
             text = buildAnnotatedString {
-                append("${d.max}°")
+                append(d.max)
                 withStyle(SpanStyle(color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)) {
-                    append("/${d.min}°")
+                    append("/${d.min}")
                 }
             },
             fontSize = 17.sp,

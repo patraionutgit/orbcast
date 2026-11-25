@@ -1,14 +1,11 @@
 package ro.sfera.meteo.model
 
-/** Ce iconiță de vreme se desenează (secțiunea 14). */
-enum class WeatherIcon { Sun, Moon, PartlyDay, PartlyNight, Cloud, Rain, Snow }
+import ro.sfera.meteo.domain.DayPhase
+import ro.sfera.meteo.domain.OrbStyleKey
+import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.WeatherIcon
 
-/** Momentul zilei, care decide cerul din fundal (secțiunea 6). */
-enum class DayPhase { Night, Dawn, Day, Dusk }
-
-/** Cheia de aspect a sferei (umplere + glow), secțiunea 7. */
-enum class OrbStyleKey { SunClear, Sun, Warm, Moon, Pearl, PearlNight, Rain, RainNight, Snow, SnowNight }
-
+/** Textele antetului despre soare, deja formatate. */
 data class SunInfo(
     val sunrise: String,
     val sunset: String,
@@ -16,12 +13,15 @@ data class SunInfo(
 )
 
 data class CurrentWeather(
-    val temperature: Int,
-    val feelsLike: Int,
-    val min: Int,
-    val max: Int,
+    val temperature: String,
+    val feelsLike: String,
+    val min: String,
+    val max: String,
     val condition: String,
+    /** „NV”. */
     val windDirection: String,
+    /** „nord-vest”, pentru TalkBack. */
+    val windDirectionName: String,
     /** Direcția din care bate vântul, în grade (0 = nord). */
     val windDegrees: Float,
     val windKmh: Int,
@@ -29,19 +29,10 @@ data class CurrentWeather(
     val icon: WeatherIcon,
 )
 
-/** Starea razelor: câte sunt și cât e umplută fiecare (0..1). */
-data class RayState(
-    val fills: List<Float>,
-    /** Nuanța caldă (#FFC48A) la răsărit/apus, altfel #FFE08A. */
-    val warm: Boolean,
-) {
-    val count: Int get() = fills.size
-}
-
 data class HourForecast(
     val time: String,
     val icon: WeatherIcon,
-    val temperature: Int,
+    val temperature: String,
     val precipitationPercent: Int,
     val windKmh: Int,
 )
@@ -52,10 +43,11 @@ data class DayForecast(
     val icon: WeatherIcon,
     val precipitationPercent: Int,
     val label: String,
-    val max: Int,
-    val min: Int,
+    val max: String,
+    val min: String,
 )
 
+/** Tot ce afișează ecranul principal, gata formatat. */
 data class MainUiState(
     val location: String,
     val sun: SunInfo,

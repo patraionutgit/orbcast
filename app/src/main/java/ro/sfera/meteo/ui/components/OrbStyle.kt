@@ -3,7 +3,7 @@ package ro.sfera.meteo.ui.components
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import ro.sfera.meteo.model.OrbStyleKey
+import ro.sfera.meteo.domain.OrbStyleKey
 
 /**
  * Aspectul sferei: umplere radială (0% → [midStop] → 100%), strălucire

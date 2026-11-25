@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import ro.sfera.meteo.model.DayPhase
+import ro.sfera.meteo.domain.DayPhase
 
 /** Gradientele verticale ale cerului, sus → jos (secțiunea 6). */
 fun skyGradient(phase: DayPhase): Array<Pair<Float, Color>> = when (phase) {

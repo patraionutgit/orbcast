@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.model.CurrentWeather
-import ro.sfera.meteo.model.RayState
-import ro.sfera.meteo.model.WeatherIcon
+import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.ui.icons.SferaIcons
 import ro.sfera.meteo.ui.theme.SferaColors
 import kotlin.math.sqrt
@@ -242,13 +242,13 @@ private fun OrbContent(current: CurrentWeather) {
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
         Text(
-            text = "Se simte ca ${current.feelsLike}°",
+            text = "Se simte ca ${current.feelsLike}",
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.alpha(0.95f),
         )
         Text(
-            text = "${current.temperature}°",
+            text = current.temperature,
             fontSize = 92.sp,
             fontWeight = FontWeight.Light,
             letterSpacing = (-4).sp,
@@ -265,11 +265,11 @@ private fun OrbContent(current: CurrentWeather) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(SferaIcons.ArrowDown, null, Modifier.size(16.dp), tint = Color.Unspecified)
                 Spacer(Modifier.width(2.dp))
-                Text("${current.min}°", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(current.min, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
             Text(current.condition, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${current.max}°", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(current.max, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(2.dp))
                 Icon(SferaIcons.ArrowUp, null, Modifier.size(16.dp), tint = Color.Unspecified)
             }
@@ -321,13 +321,10 @@ private fun orbIcon(icon: WeatherIcon): ImageVector = when (icon) {
     WeatherIcon.Snow -> SferaIcons.OrbSnow
 }
 
-private val WindNames = mapOf(
-    "N" to "nord", "NE" to "nord-est", "E" to "est", "SE" to "sud-est",
-    "S" to "sud", "SV" to "sud-vest", "V" to "vest", "NV" to "nord-vest",
-)
-
 /** Descrierea unică pentru TalkBack (secțiunea 16). */
-private fun describe(c: CurrentWeather): String =
-    "Acum ${c.temperature} grade, se simte ca ${c.feelsLike}, ${c.condition.lowercase()}, " +
-        "minim ${c.min}, maxim ${c.max}, vânt din ${WindNames[c.windDirection] ?: c.windDirection} " +
+private fun describe(c: CurrentWeather): String {
+    fun n(t: String) = t.removeSuffix("°")
+    return "Acum ${n(c.temperature)} grade, se simte ca ${n(c.feelsLike)}, ${c.condition.lowercase()}, " +
+        "minim ${n(c.min)}, maxim ${n(c.max)}, vânt din ${c.windDirectionName} " +
         "${c.windKmh} km/h, umiditate ${c.humidity}%"
+}

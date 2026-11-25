@@ -1,126 +1,116 @@
 package ro.sfera.meteo.model
 
-import kotlin.math.roundToInt
+import ro.sfera.meteo.domain.DayPoint
+import ro.sfera.meteo.domain.HourPoint
+import ro.sfera.meteo.domain.RoFormat
+import ro.sfera.meteo.domain.Scenes
+import ro.sfera.meteo.domain.Summaries
+import ro.sfera.meteo.domain.SunCalc
+import ro.sfera.meteo.domain.WeatherCodes
+import ro.sfera.meteo.domain.isNightAt
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
- * Date de exemplu pentru Etapa 1: exact valorile din imaginea
- * „02-Zi-ora-12”: miercuri 25 noiembrie 2026, ora 12:00, Popești-Leordeni,
- * parțial înnorat. Vor fi înlocuite cu date reale în Etapa 6.
+ * Date de exemplu: valorile din imaginea „02-Zi-ora-12” (miercuri
+ * 25 noiembrie 2026, 12:00, Popești-Leordeni, parțial înnorat), date ca
+ * „răspuns brut” și trecute prin logica din `domain`, exact cum vor trece
+ * datele reale din Open-Meteo în Etapa 6.
  */
 object MockWeather {
 
-    private const val SUNRISE_MIN = 7 * 60 + 23 // 07:23
-    private const val SUNSET_MIN = 16 * 60 + 41 // 16:41
-    private const val NOW_MIN = 12 * 60 // 12:00
+    private const val LAT = 44.38
+    private const val LON = 26.17
+    private val zone: ZoneId = ZoneId.of("Europe/Bucharest")
+    private val today: LocalDate = LocalDate.of(2026, 11, 25)
+    private val now: LocalDateTime = today.atTime(12, 0)
 
-    val state: MainUiState by lazy {
-        MainUiState(
-            location = "Popești-Leordeni",
-            sun = SunInfo(sunrise = "07:23", sunset = "16:41", daylight = "9 h 18 min"),
-            phase = DayPhase.Day,
-            orbStyle = OrbStyleKey.Sun,
-            rays = rays(),
-            current = CurrentWeather(
-                temperature = 6,
-                feelsLike = 4,
-                min = 2,
-                max = 9,
-                condition = "Parțial înnorat",
-                windDirection = "NV",
-                windDegrees = 315f,
-                windKmh = 12,
-                humidity = 78,
-                icon = WeatherIcon.Sun,
-            ),
-            summary = "Ploaie ușoară de la ora 17:00",
-            hours = hours(),
-            daysSummary = "Ploaie de vineri după-amiază până sâmbătă după-amiază. " +
-                "Ninsoare slabă joi, 3 decembrie.",
-            days = days(),
-        )
-    }
+    /** current.*: cod WMO 2 = parțial înnorat. */
+    private const val CURRENT_CODE = 2
+
+    /** hourly 13:00–20:00: (cod WMO, temperatură, % precipitații, vânt km/h). */
+    private val hourly = listOf(
+        Hour(2, 7.0, 0, 12), Hour(2, 7.0, 5, 14), Hour(3, 6.0, 15, 15), Hour(3, 5.0, 35, 16),
+        Hour(61, 4.0, 60, 18), Hour(61, 4.0, 70, 17), Hour(3, 3.0, 30, 13), Hour(2, 2.0, 10, 10),
+    )
 
     /**
-     * Razele pentru 12:00: 9 ore de lumină → 9 raze; 4 aprinse, a 5-a pe jumătate.
-     * (Calculul complet, cu teste, vine în Etapa 2.)
+     * daily 25/11–08/12. Unele texte din imagine („Nori trecători”, „Mai mult
+     * înnorat”) nu există în tabelul WMO, așa că mock-ul le dă explicit.
      */
-    private fun rays(): RayState {
-        val daylight = (SUNSET_MIN - SUNRISE_MIN).toFloat()
-        val count = maxOf(4, (daylight / 60f).roundToInt())
-        val progress = ((NOW_MIN - SUNRISE_MIN) / daylight).coerceIn(0f, 1f) * count
-        return RayState(
-            fills = List(count) { i -> (progress - i).coerceIn(0f, 1f) },
-            warm = false,
-        )
-    }
+    private val daily = listOf(
+        Day(2, 6.0, -1.0, 10), Day(80, 4.0, 2.0, 55), Day(80, 8.0, 3.0, 61),
+        Day(63, 4.0, -4.0, 91), Day(3, -1.0, -5.0, 15, "Mai mult înnorat"), Day(0, -1.0, -6.0, 0),
+        Day(1, 2.0, -5.0, 0), Day(2, 3.0, -4.0, 10, "Nori trecători"), Day(71, 1.0, -3.0, 65),
+        Day(3, 2.0, -4.0, 25, "Mai mult înnorat"), Day(2, 4.0, -3.0, 10, "Nori trecători"),
+        Day(0, 5.0, -4.0, 0), Day(61, 6.0, 0.0, 60), Day(3, 5.0, -1.0, 30),
+    )
 
-    private fun hours(): List<HourForecast> {
-        val base = listOf(
-            WeatherIcon.PartlyDay, WeatherIcon.PartlyDay, WeatherIcon.Cloud, WeatherIcon.Cloud,
-            WeatherIcon.Rain, WeatherIcon.Rain, WeatherIcon.Cloud, WeatherIcon.PartlyDay,
-        )
-        val temps = listOf(7, 7, 6, 5, 4, 4, 3, 2)
-        val rain = listOf(0, 5, 15, 35, 60, 70, 30, 10)
-        val wind = listOf(12, 14, 15, 16, 18, 17, 13, 10)
-        return List(8) { i ->
-            val hour = 13 + i
-            // După apus (16:41) sau înainte de răsărit: varianta de noapte.
-            val isNight = hour * 60 > SUNSET_MIN || hour * 60 < SUNRISE_MIN
-            val icon = when {
-                isNight && base[i] == WeatherIcon.PartlyDay -> WeatherIcon.PartlyNight
-                isNight && base[i] == WeatherIcon.Sun -> WeatherIcon.Moon
-                else -> base[i]
-            }
-            HourForecast(
-                time = "%02d:00".format(hour),
-                icon = icon,
-                temperature = temps[i],
-                precipitationPercent = rain[i],
-                windKmh = wind[i],
-            )
-        }
-    }
+    private data class Hour(val code: Int, val temp: Double, val precip: Int, val wind: Int)
+    private data class Day(val code: Int, val max: Double, val min: Double, val precip: Int, val label: String? = null)
 
-    private fun days(): List<DayForecast> {
-        data class Row(val icon: WeatherIcon, val label: String, val min: Int, val max: Int, val rain: Int)
-        val rows = listOf(
-            Row(WeatherIcon.PartlyDay, "Parțial înnorat", -1, 6, 10),
-            Row(WeatherIcon.Rain, "Averse", 2, 4, 55),
-            Row(WeatherIcon.Rain, "Averse", 3, 8, 61),
-            Row(WeatherIcon.Rain, "Ploaie", -4, 4, 91),
-            Row(WeatherIcon.Cloud, "Mai mult înnorat", -5, -1, 15),
-            Row(WeatherIcon.Sun, "Însorit", -6, -1, 0),
-            Row(WeatherIcon.Sun, "Mai mult însorit", -5, 2, 0),
-            Row(WeatherIcon.PartlyDay, "Nori trecători", -4, 3, 10),
-            Row(WeatherIcon.Snow, "Ninsoare slabă", -3, 1, 65),
-            Row(WeatherIcon.Cloud, "Mai mult înnorat", -4, 2, 25),
-            Row(WeatherIcon.PartlyDay, "Nori trecători", -3, 4, 10),
-            Row(WeatherIcon.Sun, "Însorit", -4, 5, 0),
-            Row(WeatherIcon.Rain, "Ploaie ușoară", 0, 6, 60),
-            Row(WeatherIcon.Cloud, "Înnorat", -1, 5, 30),
+    val state: MainUiState by lazy { build() }
+
+    private fun build(): MainUiState {
+        val sun = SunCalc.sunTimes(today, LAT, LON)
+        val instant = now.atZone(zone).toInstant()
+        val category = WeatherCodes.condition(CURRENT_CODE).category
+        val scene = Scenes.at(instant, sun, category)
+
+        val hourPoints = hourly.mapIndexed { i, h -> HourPoint(now.plusHours(i + 1L), h.code, h.precip) }
+        val dayPoints = daily.mapIndexed { i, d -> DayPoint(today.plusDays(i.toLong()), d.code, d.precip) }
+        val windDegrees = 315.0
+
+        return MainUiState(
+            location = "Popești-Leordeni",
+            sun = SunInfo(
+                sunrise = RoFormat.clock(sun.sunrise, zone),
+                sunset = RoFormat.clock(sun.sunset, zone),
+                daylight = RoFormat.daylight(sun.daylight),
+            ),
+            phase = scene.phase,
+            orbStyle = scene.orbStyle,
+            rays = scene.rays,
+            current = CurrentWeather(
+                temperature = RoFormat.temperature(6.0),
+                feelsLike = RoFormat.temperature(4.0),
+                // În imagine sfera arată 2°/9°, deși lista pe zile zice 6°/-1° (mock incoerent).
+                min = RoFormat.temperature(2.0),
+                max = RoFormat.temperature(9.0),
+                condition = WeatherCodes.currentLabel(CURRENT_CODE, scene.isNight),
+                windDirection = RoFormat.windDirection(windDegrees),
+                windDirectionName = RoFormat.windDirectionName(windDegrees),
+                windDegrees = windDegrees.toFloat(),
+                windKmh = 12,
+                humidity = 78,
+                icon = scene.orbIcon,
+            ),
+            summary = Summaries.nowcast(now, hourPoints),
+            hours = Summaries.nextHours(now, hourPoints).map { p ->
+                val h = hourly[hourPoints.indexOf(p)]
+                val night = isNightAt(p.time.atZone(zone).toInstant(), sun)
+                HourForecast(
+                    time = "%02d:00".format(p.time.hour),
+                    icon = WeatherCodes.icon(WeatherCodes.condition(p.weatherCode).category, night),
+                    temperature = RoFormat.temperature(h.temp),
+                    precipitationPercent = h.precip,
+                    windKmh = h.wind,
+                )
+            },
+            daysSummary = Summaries.fortnight(today, dayPoints),
+            days = daily.mapIndexed { i, d ->
+                val date = today.plusDays(i.toLong())
+                DayForecast(
+                    date = RoFormat.shortDate(date),
+                    name = RoFormat.dayShortName(date, today),
+                    icon = WeatherCodes.icon(WeatherCodes.condition(d.code).category, isNight = false),
+                    precipitationPercent = d.precip,
+                    label = d.label ?: WeatherCodes.dailyLabel(d.code),
+                    max = RoFormat.temperature(d.max),
+                    min = RoFormat.temperature(d.min),
+                )
+            },
         )
-        val start = java.time.LocalDate.of(2026, 11, 25)
-        val names = mapOf(
-            java.time.DayOfWeek.MONDAY to "Lun", java.time.DayOfWeek.TUESDAY to "Mar",
-            java.time.DayOfWeek.WEDNESDAY to "Mie", java.time.DayOfWeek.THURSDAY to "Joi",
-            java.time.DayOfWeek.FRIDAY to "Vin", java.time.DayOfWeek.SATURDAY to "Sâm",
-            java.time.DayOfWeek.SUNDAY to "Dum",
-        )
-        return rows.mapIndexed { i, r ->
-            val date = start.plusDays(i.toLong())
-            DayForecast(
-                date = "%02d/%02d".format(date.dayOfMonth, date.monthValue),
-                name = when (i) {
-                    0 -> "Azi"
-                    1 -> "Mâine"
-                    else -> names.getValue(date.dayOfWeek)
-                },
-                icon = r.icon,
-                precipitationPercent = r.rain,
-                label = r.label,
-                max = r.max,
-                min = r.min,
-            )
-        }
     }
 }

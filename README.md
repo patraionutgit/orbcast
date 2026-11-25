@@ -6,7 +6,7 @@ Aplicație meteo nativă (Kotlin + Jetpack Compose). Specificația completă e �
 ## Stadiu
 
 - [x] **Etapa 1**: schelet, temă, font Inter, ecran principal cu date mock (ca `02-Zi-ora-12`)
-- [ ] Etapa 2: logică pură + teste
+- [x] **Etapa 2**: logică pură + teste (`domain/`, 60 de teste JUnit: `.\gradlew.bat testDebugUnitTest`)
 - [ ] Etapa 3: cer + stele + crossfade + ticker + mod demo
 - [ ] Etapa 4: sfera cu toate variantele + raze animate
 - [ ] Etapa 5: efecte meteo animate + reduce motion
@@ -26,6 +26,8 @@ Din linia de comandă: `.\gradlew.bat assembleDebug` (cu `JAVA_HOME` setat pe JD
 ```
 app/src/main/java/ro/sfera/meteo/
   MainActivity.kt
+  domain/       logică pură, fără Android: SunCalc, DayPhase, Rays, Weather (coduri WMO),
+                Scene (sferă + raze), Summaries (rezumate), RoFormat (texte în română)
   model/        UiModel.kt (stări UI), MockWeather.kt (datele din imagini)
   ui/MainScreen.kt
   ui/components/ Sky, Cloud, Orb, OrbStyle, Header, GlassCard, ForecastCards
