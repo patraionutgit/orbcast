@@ -14,22 +14,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -40,6 +47,15 @@ import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.ui.icons.SferaIcons
 import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaColors
+
+/** Lățimea unei coloane de oră din design; crește cu fontul mărit din sistem. */
+private val HourColumnWidth = 58.dp
+
+/** Lățimea minimă a coloanei cu data și ziua din lista pe 14 zile. */
+private val DateColumnMinWidth = 56.dp
+
+/** Lățimea maximă a coloanei cu data, la font normal (se înmulțește cu scara fontului). */
+private val DateColumnMaxWidth = 64.dp
 
 /** Cardul „Următoarele 8 ore”: coloane de 58, scroll orizontal (secțiunea 12). */
 @Composable
@@ -59,7 +75,7 @@ private fun HourColumn(h: HourForecast) {
     val texts = LocalTexts.current
     Column(
         modifier = Modifier
-            .width(58.dp)
+            .width(HourColumnWidth * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .clearAndSetSemantics {
                 contentDescription = texts.describeHour(
                     time = h.time,
@@ -105,6 +121,23 @@ fun DailyCard(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Coloana cu data și ziua: minim 56 (design), cât e nevoie pentru cel mai lung nume
+    // („Tomorrow”, font mărit), dar cel mult 64 × scara fontului, ca starea vremii să
+    // aibă loc; ce nu încape se micșorează (vezi DayRow).
+    val measurer = rememberTextMeasurer()
+    val baseStyle = LocalTextStyle.current
+    val density = LocalDensity.current
+    val dateColumnWidth = remember(days, density, baseStyle) {
+        val widest = days.maxOfOrNull { d ->
+            maxOf(
+                measurer.measure(d.name, baseStyle.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold)).size.width,
+                measurer.measure(d.date, baseStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)).size.width,
+            )
+        } ?: 0
+        val needed = with(density) { widest.toDp() + 2.dp }
+        val cap = DateColumnMaxWidth * density.fontScale.coerceAtLeast(1f)
+        needed.coerceIn(DateColumnMinWidth, maxOf(DateColumnMinWidth, cap))
+    }
     GlassCard(modifier) {
         CardHeader(SferaIcons.Calendar, LocalTexts.current.next14Days, onMore)
         Text(
@@ -120,7 +153,7 @@ fun DailyCard(
         Divider(SferaColors.DividerStrong)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
             days.forEachIndexed { i, day ->
-                DayRow(day)
+                DayRow(day, dateColumnWidth)
                 if (i != days.lastIndex) Divider(SferaColors.DividerSoft)
             }
         }
@@ -128,7 +161,7 @@ fun DailyCard(
 }
 
 @Composable
-private fun DayRow(d: DayForecast) {
+private fun DayRow(d: DayForecast, dateColumnWidth: Dp) {
     val showRain = d.precipitationPercent >= 30
     val texts = LocalTexts.current
     Row(
@@ -146,17 +179,25 @@ private fun DayRow(d: DayForecast) {
                 )
             },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        // La font mare, spațiile dintre coloane se strâng ca să rămână loc pentru text.
+        horizontalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.15f) 8.dp else 12.dp),
     ) {
-        Column(Modifier.width(56.dp)) {
+        val style = LocalTextStyle.current
+        Column(Modifier.width(dateColumnWidth)) {
             Text(
                 d.date,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 1.25.em,
+                maxLines = 1,
                 modifier = Modifier.alpha(0.9f),
             )
-            Text(d.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 1.25.em, maxLines = 1)
+            BasicText(
+                text = d.name,
+                style = style.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 1.25.em),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 16.sp, stepSize = 0.5.sp),
+            )
         }
         Column(
             modifier = Modifier.width(44.dp),
@@ -173,12 +214,13 @@ private fun DayRow(d: DayForecast) {
                 )
             }
         }
-        Text(
+        // Starea se micșorează (17 → 11 sp) înainte să fie tăiată cu „…”.
+        BasicText(
             text = d.label,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = style.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 17.sp, stepSize = 0.5.sp),
             modifier = Modifier.weight(1f),
         )
         Text(

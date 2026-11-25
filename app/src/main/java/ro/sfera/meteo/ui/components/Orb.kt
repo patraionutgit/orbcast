@@ -10,6 +10,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,15 +22,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -59,9 +68,17 @@ import kotlin.math.sqrt
 private val SectionHeight = 358.dp
 private val OrbDiameter = 316.dp
 
+/** Lățimea de la care sfera are mărimea din design; sub ea se micșorează proporțional. */
+private val FullSizeWidth = 374.dp
+
+/** Cât pot crește textele din sferă cu fontul mărit din sistem (sfera are mărime fixă). */
+private const val ORB_MAX_FONT_SCALE = 1.2f
+
 /**
  * Prima jumătate a ecranului: sfera (soare/lună) cu razele în jur.
  * Culorile sferei trec lin (~1 s) la schimbarea vremii sau a momentului.
+ * Pe ecrane mai înguste de [FullSizeWidth] (ex. 320–360 dp) totul se
+ * micșorează proporțional, ca razele să nu iasă din ecran.
  */
 @Composable
 fun OrbSection(
@@ -72,15 +89,28 @@ fun OrbSection(
     modifier: Modifier = Modifier,
 ) {
     val animated = animateOrbStyle(style)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(SectionHeight),
-        contentAlignment = Alignment.Center,
-    ) {
-        OrbGlow(animated, Modifier.size(OrbDiameter))
-        OrbRays(rays, Modifier.size(SectionHeight))
-        Orb(current, animated, category)
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val scale = (maxWidth / FullSizeWidth).coerceIn(0.7f, 1f)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(SectionHeight * scale),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .requiredSize(SectionHeight)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                OrbGlow(animated, Modifier.size(OrbDiameter))
+                OrbRays(rays, Modifier.size(SectionHeight))
+                Orb(current, animated, category)
+            }
+        }
     }
 }
 
@@ -151,7 +181,13 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
         }
 
         OrbWeatherEffects(category, Modifier.size(OrbDiameter))
-        OrbContent(current)
+        // Fontul mărit din sistem crește textele din sferă cel mult cu 20%.
+        val density = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(ORB_MAX_FONT_SCALE)),
+        ) {
+            OrbContent(current)
+        }
     }
 }
 
@@ -202,9 +238,24 @@ private fun OrbContent(current: CurrentWeather) {
             AnimatedContent(
                 targetState = current.condition,
                 transitionSpec = { fadeIn(tween(ORB_TRANSITION_MS / 2)) togetherWith fadeOut(tween(ORB_TRANSITION_MS / 2)) },
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 6.dp),
                 label = "orb-condition",
             ) { text ->
-                Text(text, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                // Stările lungi („Furtună cu grindină”) se micșorează în loc să iasă din rând.
+                BasicText(
+                    text = text,
+                    style = LocalTextStyle.current.copy(
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    ),
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 21.sp, stepSize = 0.5.sp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(current.max, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

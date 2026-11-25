@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -45,7 +47,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -194,82 +199,109 @@ private fun MainContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scroll),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                Header(
-                    location = state.location,
-                    sun = state.sun,
-                    onMenu = { /* Etapa 2+: meniu */ },
-                    onSearch = onSearch,
-                    onLongPressTitle = onLongPressTitle,
-                )
-                OrbSection(
-                    current = state.current,
-                    rays = state.rays,
-                    style = orbStyle(state.orbStyle),
-                    category = state.category,
-                )
-                Spacer(Modifier.height(8.dp))
-                SummaryLink(
-                    text = state.summary,
-                    onClick = { scrollTo(hourlyCardY.toInt()) },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-                // „Actualizat acum X min”: doar când datele sunt vechi sau actualizarea a eșuat.
-                state.status?.let { status ->
-                    Text(
-                        text = status,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                // Pe tablete și în landscape conținutul nu se întinde pe toată lățimea.
+                Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
+                    Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                    Header(
+                        location = state.location,
+                        sun = state.sun,
+                        onMenu = { /* Etapa 2+: meniu */ },
+                        onSearch = onSearch,
+                        onLongPressTitle = onLongPressTitle,
+                    )
+                    OrbSection(
+                        current = state.current,
+                        rays = state.rays,
+                        style = orbStyle(state.orbStyle),
+                        category = state.category,
+                    )
+                    // Ținta de atingere a rezumatului are 48 dp; spațiile din jur compensează,
+                    // ca textul să stea unde e în design (8 deasupra, 14 dedesubt).
+                    Spacer(Modifier.height(2.dp))
+                    SummaryLink(
+                        text = state.summary,
+                        onClick = { scrollTo(hourlyCardY.toInt()) },
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
-                            .padding(top = 2.dp)
-                            .alpha(0.85f),
+                            .padding(horizontal = 16.dp),
                     )
+                    // „Actualizat acum X min”: doar când datele sunt vechi sau actualizarea a eșuat.
+                    state.status?.let { status ->
+                        Text(
+                            text = status,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(top = 2.dp)
+                                .alpha(0.85f),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    HourlyCard(
+                        hours = state.hours,
+                        onMore = { /* Etapa 2: ecran orar detaliat */ },
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .alpha(skeletonAlpha)
+                            .onGloballyPositioned { hourlyCardY = it.positionInParent().y },
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    DailyCard(
+                        summary = state.daysSummary,
+                        days = state.days,
+                        onMore = { /* Etapa 2: ecran zilnic detaliat */ },
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .alpha(skeletonAlpha),
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
-                Spacer(Modifier.height(14.dp))
-                HourlyCard(
-                    hours = state.hours,
-                    onMore = { /* Etapa 2: ecran orar detaliat */ },
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .alpha(skeletonAlpha)
-                        .onGloballyPositioned { hourlyCardY = it.positionInParent().y },
-                )
-                Spacer(Modifier.height(16.dp))
-                DailyCard(
-                    summary = state.daysSummary,
-                    days = state.days,
-                    onMore = { /* Etapa 2: ecran zilnic detaliat */ },
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .alpha(skeletonAlpha),
-                )
-                Spacer(Modifier.height(24.dp))
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
     }
 }
 
-/** Rândul-rezumat: 17/600, subliniat la 4 dp sub linia de bază, apăsabil. */
+/** Lățimea maximă a conținutului (cardurile nu se întind pe toată tableta). */
+private val MaxContentWidth = 560.dp
+
+/**
+ * Rândul-rezumat: 17/600, centrat, subliniat la 4 dp sub linia de bază,
+ * apăsabil (țintă minimă 48 dp). Dacă nu încape (font mărit, ecran îngust),
+ * trece pe două rânduri, cu sublinierea sub fiecare.
+ */
 @Composable
 private fun SummaryLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    var baseline by remember { mutableFloatStateOf(0f) }
-    Text(
-        text = text,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.SemiBold,
-        onTextLayout = { baseline = it.firstBaseline },
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Box(
         modifier = modifier
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 4.dp)
-            .drawBehind {
-                val y = baseline + 4.dp.toPx()
-                val stroke = 1.2.dp.toPx()
-                drawLine(Color.White, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
-            },
-    )
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { layout = it },
+            modifier = Modifier
+                .padding(vertical = 4.dp)
+                .drawBehind {
+                    val l = layout ?: return@drawBehind
+                    val stroke = 1.2.dp.toPx()
+                    for (line in 0 until l.lineCount) {
+                        val y = l.getLineBaseline(line) + 4.dp.toPx()
+                        drawLine(Color.White, Offset(l.getLineLeft(line), y), Offset(l.getLineRight(line), y), strokeWidth = stroke)
+                    }
+                },
+        )
+    }
 }
 
 @Preview(widthDp = 390, heightDp = 844, showBackground = true)

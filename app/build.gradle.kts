@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -33,6 +34,10 @@ android {
         // Lista de limbi pentru alegerea limbii aplicației din setările Android 13+.
         generateLocaleConfig = true
     }
+    testOptions {
+        // Robolectric (screenshot tests) are nevoie de resursele aplicației: fonturi, culori.
+        unitTests.isIncludeAndroidResources = true
+    }
     buildFeatures {
         compose = true
     }
@@ -62,4 +67,18 @@ dependencies {
     implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
+
+    // Etapa 7: screenshot tests (Roborazzi + Robolectric, rulează pe JVM, fără emulator).
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+roborazzi {
+    // Imaginile de referință stau lângă teste, în git; `recordRoborazziDebug` le regenerează,
+    // `verifyRoborazziDebug` compară ecranul actual cu ele.
+    outputDir.set(file("src/test/screenshots"))
 }

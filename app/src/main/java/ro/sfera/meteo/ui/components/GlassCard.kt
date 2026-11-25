@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -117,7 +118,8 @@ fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+            // 6 + (48 − 36) / 2 = 12: pastila stă la 12 de margini, ca în design.
+            .padding(start = 16.dp, top = 6.dp, end = 12.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(20.dp), tint = Color.Unspecified)
@@ -135,18 +137,26 @@ fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit) {
     Divider(SferaColors.DividerStrong)
 }
 
+/** Pastila „Mai mult”: 36 înălțime vizual, dar ținta de atingere are minim 48 (secțiunea 5). */
 @Composable
 private fun MoreButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(SferaColors.PillFill)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(LocalTexts.current.more, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Box(
+            modifier = Modifier
+                .heightIn(min = 36.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(SferaColors.PillFill)
+                .padding(horizontal = 18.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(LocalTexts.current.more, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
     }
 }
 

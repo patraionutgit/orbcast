@@ -47,7 +47,27 @@ o limbă nouă înseamnă încă o implementare a interfeței `Texts`.
   „Actualizat acum X min” când sunt mai vechi de 30 de minute.
 - Pe emulator, locația implicită e Mountain View; pentru alt loc folosește
   *Extended controls › Location* din emulator.
-- [ ] Etapa 7: accesibilitate + screenshot tests
+- [x] **Etapa 7**: accesibilitate, ecrane mici (360 dp), font mărit (130%), tablete, screenshot tests
+
+## Teste
+
+```powershell
+.\gradlew.bat testDebugUnitTest        # logica + screenshot tests
+.\gradlew.bat verifyRoborazziDebug     # compară ecranele cu referințele din app/src/test/screenshots
+.\gradlew.bat recordRoborazziDebug     # regenerează referințele după o schimbare de design voită
+```
+
+Screenshot tests (Roborazzi + Robolectric, pe JVM, fără emulator) acoperă cele 13 variante din
+`Imagini/`, pagina întreagă, engleza, un ecran de 360 dp cu font la 130% și o tabletă.
+
+## Accesibilitate
+
+- TalkBack: sfera are o descriere completă („Acum 6 grade, se simte ca 4…”), fiecare oră și zi
+  are propoziția ei, butoanele au etichete; cerul, norii și razele nu sunt citite.
+- Ținte de atingere de cel puțin 48 dp; textul crește cu fontul din sistem (până la ~130% fără
+  să se taie): coloanele se lățesc, textele lungi se micșorează, rezumatul trece pe două rânduri.
+- Pe ecrane înguste sfera se micșorează proporțional; pe tablete conținutul are cel mult 560 dp.
+- „Elimină animațiile” din sistem oprește toate efectele (cadru static).
 
 ## Rulare
 
