@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -13,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ro.sfera.meteo.domain.DayPhase
 import ro.sfera.meteo.domain.Stars
-import ro.sfera.meteo.domain.WeatherCategory
 
 /** Gradientele verticale ale cerului, sus → jos (secțiunea 6). */
 fun skyGradient(phase: DayPhase): Array<Pair<Float, Color>> = when (phase) {
@@ -30,12 +28,12 @@ private const val CROSSFADE_MS = 2_500
 private val SkyBase = Color(0xFF070A24)
 
 /**
- * Fundalul fix: cele 4 ceruri suprapuse, fiecare cu alpha 0 sau 1, animat
- * lin în 2,5 s la schimbarea momentului; stelele (doar noaptea) și norii de pe
- * tot ecranul. Norii sunt deocamdată un cadru static (animația vine în Etapa 5).
+ * Cerul fix din spate: cele 4 ceruri suprapuse, fiecare cu alpha 0 sau 1,
+ * animat lin în 2,5 s la schimbarea momentului, plus stelele (doar noaptea).
+ * Norii, ploaia și ninsoarea sunt în stratul separat ScreenWeatherEffects.
  */
 @Composable
-fun SkyBackground(phase: DayPhase, category: WeatherCategory, modifier: Modifier = Modifier) {
+fun SkyBackground(phase: DayPhase, modifier: Modifier = Modifier) {
     val brushes = remember { DayPhase.entries.associateWith { Brush.verticalGradient(colorStops = skyGradient(it)) } }
     val alphas = DayPhase.entries.associateWith { p ->
         animateFloatAsState(
@@ -45,14 +43,6 @@ fun SkyBackground(phase: DayPhase, category: WeatherCategory, modifier: Modifier
         )
     }
     val stars = remember { Stars.generate() }
-    val cloud = remember { cloudPath() }
-    val nightDim by animateFloatAsState(
-        targetValue = if (phase.isNight) WeatherClouds.NIGHT_DIM else 1f,
-        animationSpec = tween(CROSSFADE_MS),
-        label = "cloud-night-dim",
-    )
-    val clouds = WeatherClouds.onScreen(category)
-    val cloudColor = WeatherClouds.color(category)
 
     Canvas(modifier) {
         drawRect(SkyBase)
@@ -72,17 +62,6 @@ fun SkyBackground(phase: DayPhase, category: WeatherCategory, modifier: Modifier
                     alpha = s.alpha * starsAlpha,
                 )
             }
-        }
-
-        clouds.forEach { spec ->
-            drawCloud(
-                path = cloud,
-                left = spec.xAt(timeS = 0f, from = -260f, to = 420f).dp.toPx(),
-                top = spec.top / WeatherClouds.PAGE_HEIGHT * size.height,
-                scale = spec.scale,
-                color = cloudColor,
-                alpha = spec.opacity * nightDim,
-            )
         }
     }
 }

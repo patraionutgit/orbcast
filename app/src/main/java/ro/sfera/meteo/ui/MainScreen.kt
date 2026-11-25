@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,15 +40,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ro.sfera.meteo.domain.DemoSettings
+import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.model.MainUiState
 import ro.sfera.meteo.model.MockWeather
 import ro.sfera.meteo.ui.components.DailyCard
 import ro.sfera.meteo.ui.components.DemoSheet
 import ro.sfera.meteo.ui.components.Header
 import ro.sfera.meteo.ui.components.HourlyCard
+import ro.sfera.meteo.ui.components.LocalBackdrop
 import ro.sfera.meteo.ui.components.OrbSection
 import ro.sfera.meteo.ui.components.SkyBackground
 import ro.sfera.meteo.ui.components.orbStyle
+import ro.sfera.meteo.ui.effects.LocalEffectTime
+import ro.sfera.meteo.ui.effects.ScreenWeatherEffects
+import ro.sfera.meteo.ui.effects.rememberEffectClock
 import ro.sfera.meteo.ui.theme.SferaTheme
 
 /**
@@ -62,15 +69,46 @@ fun MainScreen(
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    var hourlyCardY by remember { mutableFloatStateOf(0f) }
     var showDemo by rememberSaveable { mutableStateOf(false) }
 
     if (showDemo) {
         DemoSheet(settings = demo, onChange = onDemoChange, onDismiss = { showDemo = false })
     }
 
+    // Un singur ceas pentru toate efectele; la cer senin nu e nimic de animat.
+    val effectTime = rememberEffectClock(running = state.category != WeatherCategory.Clear)
+    // Ce se vede estompat prin carduri: cerul + efectele, desenate din nou la mărimea ecranului.
+    val backdrop: (@Composable () -> Unit)? = if (state.category == WeatherCategory.Clear) {
+        null
+    } else {
+        {
+            Box(Modifier.fillMaxSize()) {
+                SkyBackground(state.phase, Modifier.fillMaxSize())
+                ScreenWeatherEffects(state.category, state.phase.isNight, Modifier.fillMaxSize())
+            }
+        }
+    }
+
+    CompositionLocalProvider(LocalEffectTime provides effectTime, LocalBackdrop provides backdrop) {
+        MainContent(state, scroll, modifier, onLongPressTitle = { showDemo = true }) { y ->
+            scope.launch { scroll.animateScrollTo(y) }
+        }
+    }
+}
+
+@Composable
+private fun MainContent(
+    state: MainUiState,
+    scroll: ScrollState,
+    modifier: Modifier,
+    onLongPressTitle: () -> Unit,
+    scrollTo: (Int) -> Unit,
+) {
+    var hourlyCardY by remember { mutableFloatStateOf(0f) }
+
     Box(modifier.fillMaxSize()) {
-        SkyBackground(state.phase, state.category, Modifier.fillMaxSize())
+        SkyBackground(state.phase, Modifier.fillMaxSize())
+        ScreenWeatherEffects(state.category, state.phase.isNight, Modifier.fillMaxSize())
 
         Column(
             modifier = Modifier
@@ -83,7 +121,7 @@ fun MainScreen(
                 sun = state.sun,
                 onMenu = { /* Etapa 2+: meniu */ },
                 onSearch = { /* Etapa 2+: căutare oraș */ },
-                onLongPressTitle = { showDemo = true },
+                onLongPressTitle = onLongPressTitle,
             )
             OrbSection(
                 current = state.current,
@@ -94,7 +132,7 @@ fun MainScreen(
             Spacer(Modifier.height(8.dp))
             SummaryLink(
                 text = state.summary,
-                onClick = { scope.launch { scroll.animateScrollTo(hourlyCardY.toInt()) } },
+                onClick = { scrollTo(hourlyCardY.toInt()) },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
             Spacer(Modifier.height(14.dp))

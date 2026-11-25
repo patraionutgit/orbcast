@@ -16,7 +16,7 @@ moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
 15 septembrie, 21 decembrie) și vreme (parțial înnorat, senin, înnorat, ploaie, ninsoare).
 „Resetează” revine la ora și vremea reale.
 - [x] **Etapa 4**: sfera cu toate variantele (tranziție de culoare ~1 s) + reflexie + raze animate
-- [ ] Etapa 5: efecte meteo animate + reduce motion
+- [x] **Etapa 5**: efecte meteo animate (nori, ploaie, ninsoare) în sferă și pe ecran, blur prin carduri (Android 12+), oprire la „Elimină animațiile” și în fundal
 - [ ] Etapa 6: date reale (Open-Meteo, locație, cache)
 - [ ] Etapa 7: accesibilitate + screenshot tests
 

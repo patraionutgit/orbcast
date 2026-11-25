@@ -1,5 +1,25 @@
 package ro.sfera.meteo.ui.components
 
+import android.os.Build
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,19 +53,61 @@ import ro.sfera.meteo.ui.theme.SferaColors
 private val CardShape = RoundedCornerShape(22.dp)
 
 /**
+ * Ce se vede în spatele cardurilor (cerul + efectele meteo), desenat la mărimea
+ * întregului ecran. null = nimic de estompat (cer senin), cardul rămâne simplu.
+ */
+val LocalBackdrop = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
+
+/** Blur-ul „sticlei” din spatele cardurilor (secțiunea 5). */
+private val BackdropBlur = 12.dp
+
+/**
  * Card „sticlă”: colțuri 22, chenar 1 alb 28%, fundal rgba(10,20,50,0.32).
- * Blur-ul din spate se adaugă când efectele devin animate (Etapa 5).
+ * Pe Android 12+ cardul redesenează în spatele lui fundalul ([LocalBackdrop])
+ * cu blur 12, aliniat cu ecranul, ca norii și ploaia să se vadă estompat prin
+ * el. Pe versiuni mai vechi rămâne doar fundalul semi-transparent.
  */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
+    val backdrop = LocalBackdrop.current.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    var rootSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .background(SferaColors.GlassFill)
-            .border(1.dp, SferaColors.GlassBorder, CardShape),
-        content = content,
-    )
+            .onGloballyPositioned {
+                origin = it.positionInRoot()
+                rootSize = it.findRootCoordinates().size
+            },
+    ) {
+        if (backdrop != null && rootSize != IntSize.Zero) {
+            // Stratul estompat are mărimea cardului (blur ieftin); conținutul lui e
+            // fundalul întregului ecran, mutat cu poziția cardului (citită la layout,
+            // deci scroll-ul nu recompune nimic).
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .blur(BackdropBlur, BlurredEdgeTreatment(CardShape)),
+            ) {
+                Box(
+                    Modifier
+                        .wrapContentSize(Alignment.TopStart, unbounded = true)
+                        .offset { IntOffset(-origin.x.roundToInt(), -origin.y.roundToInt()) }
+                        .requiredSize(with(density) { DpSize(rootSize.width.toDp(), rootSize.height.toDp()) }),
+                ) { backdrop() }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(SferaColors.GlassFill)
+                .border(1.dp, SferaColors.GlassBorder, CardShape),
+            content = content,
+        )
+    }
 }
 
 /** Header de card: [iconiță] titlu … „Mai mult”, cu separator jos. */

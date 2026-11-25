@@ -50,6 +50,7 @@ import ro.sfera.meteo.domain.RayState
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.model.CurrentWeather
+import ro.sfera.meteo.ui.effects.OrbWeatherEffects
 import ro.sfera.meteo.ui.icons.SferaIcons
 import kotlin.math.sqrt
 
@@ -108,12 +109,12 @@ private fun OrbGlow(style: OrbStyle, modifier: Modifier) {
     }
 }
 
-/** Sfera propriu-zisă: umplere, umbră interioară, nori, reflexie, chenar și textele. */
+/**
+ * Sfera propriu-zisă: umplere, umbră interioară, reflexie și chenar; peste ele
+ * efectele meteo (decupate la cerc), apoi textele.
+ */
 @Composable
 private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCategory) {
-    val cloud = remember { cloudPath() }
-    val clouds = WeatherClouds.inOrb(category)
-    val cloudColor = WeatherClouds.color(category)
     val reflection = remember { reflectionPath() }
     Box(
         modifier = Modifier
@@ -137,17 +138,6 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
             // Umbră interioară jos (inset 0 −24 48): lumină care urcă de la marginea de jos.
             val insetTop = d - style.insetOffset.toPx() - style.insetBlur.toPx() * 1.5f
             drawCircle(Brush.verticalGradient(0f to Color.Transparent, 1f to style.inset, startY = insetTop, endY = d))
-            // Norii care trec prin sferă (cadru static; animația vine în Etapa 5).
-            clouds.forEach { spec ->
-                drawCloud(
-                    path = cloud,
-                    left = spec.xAt(timeS = 0f, from = -170f, to = 330f).dp.toPx(),
-                    top = spec.top.dp.toPx(),
-                    scale = spec.scale,
-                    color = cloudColor,
-                    alpha = spec.opacity,
-                )
-            }
             // Reflexia de sticlă: semilună subțire în partea de sus.
             scale(density, density, pivot = Offset.Zero) {
                 drawPath(reflection, Color.White.copy(alpha = 0.22f))
@@ -157,6 +147,7 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
             drawCircle(Color.White.copy(alpha = 0.45f), radius = d / 2f - stroke / 2f, style = Stroke(stroke))
         }
 
+        OrbWeatherEffects(category, Modifier.size(OrbDiameter))
         OrbContent(current)
     }
 }
