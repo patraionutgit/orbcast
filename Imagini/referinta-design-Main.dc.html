@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Vremea – ecran principal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#FFE3A3}
+@keyframes drift{from{transform:translateX(-170px)}to{transform:translateX(330px)}}
+@keyframes slide{0%{transform:translateY(-40px);opacity:0}12%{opacity:0.9}100%{transform:translateY(330px);opacity:0.5}}
+@keyframes flake{0%{transform:translate(0,-20px)}50%{transform:translate(9px,150px)}100%{transform:translate(-6px,330px)}}
+@keyframes driftWide{from{transform:translateX(-260px)}to{transform:translateX(420px)}}
+@keyframes fallWide{0%{transform:translateY(-60px)}100%{transform:translateY(1900px)}}
+@keyframes snowWide{0%{transform:translate(0,-30px)}25%{transform:translate(14px,450px)}50%{transform:translate(-8px,930px)}75%{transform:translate(12px,1410px)}100%{transform:translate(-4px,1900px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1860px; box-sizing: border-box; background: #070A24; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; overflow: hidden; text-shadow: 0 1px 6px rgba(0,0,0,0.25)">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #070A24 0%, #15184A 45%, #2E2865 80%, #3B2F70 100%); transition: opacity 2.5s ease; opacity: {{skyNight}}"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #1B2A5C 0%, #6A4C93 30%, #E0825A 62%, #F7C27A 100%); transition: opacity 2.5s ease; opacity: {{skyDawn}}"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #0D3470 0%, #1F5FAE 40%, #4A8ED0 75%, #79B0DE 100%); transition: opacity 2.5s ease; opacity: {{skyDay}}"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #1A1446 0%, #4B2B7A 32%, #B24D8E 62%, #F08A6C 100%); transition: opacity 2.5s ease; opacity: {{skyDusk}}"></div>
+
+  <sc-if value="{{isNight}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0">
+      <sc-for list="{{stars}}" as="s" hint-placeholder-count="0">
+        <span style="{{s.style}}"></span>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
+    <sc-for list="{{bgClouds}}" as="c" hint-placeholder-count="0">
+      <div style="{{c.outer}}">
+        <div style="{{c.inner}}">
+          <span style="position: absolute; left: 0; bottom: 0; width: 140px; height: 30px; border-radius: 15px; background: {{c.color}}"></span>
+          <span style="position: absolute; left: 22px; bottom: 12px; width: 50px; height: 50px; border-radius: 25px; background: {{c.color}}"></span>
+          <span style="position: absolute; left: 58px; bottom: 6px; width: 62px; height: 62px; border-radius: 31px; background: {{c.color}}"></span>
+        </div>
+      </div>
+    </sc-for>
+    <sc-for list="{{bgDrops}}" as="dr" hint-placeholder-count="0">
+      <span style="{{dr.style}}"></span>
+    </sc-for>
+    <sc-for list="{{bgFlakes}}" as="f" hint-placeholder-count="0">
+      <span style="{{f.style}}"></span>
+    </sc-for>
+  </div>
+
+  <div style="position: relative; height: 100%; display: flex; flex-direction: column">
+
+    <!-- Antet -->
+    <header style="height: 76px; padding: 12px 12px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between">
+      <button aria-label="Meniu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h7"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 700">
+          Popești-Leordeni
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+        </div>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; opacity: 0.95">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.6 10.6l1.6 1.2M18.4 10.6l-1.6 1.2"></path></svg>
+          {{sunrise}} · {{sunset}} · {{daylight}} de soare
+        </span>
+      </div>
+      <button aria-label="Caută oraș" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      </button>
+    </header>
+
+    <!-- PRIMA JUMĂTATE: soarele -->
+    <section aria-label="Vremea acum" style="position: relative; height: 358px; display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{isDay}}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 358px">
+          <sc-for list="{{rays}}" as="ray" hint-placeholder-count="9">
+            <span style="{{ray.style}}"></span>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div style="position: relative; width: 316px; height: 316px; border-radius: 158px; background: {{orbFill}}; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: {{orbGlow}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; left: 14px; top: 10px; width: 288px; height: 288px; box-sizing: border-box; border-radius: 144px; border-top: 26px solid rgba(255,255,255,0.22)"></div>
+
+        <div aria-hidden="true" style="position: absolute; inset: 0">
+          <sc-for list="{{clouds}}" as="c" hint-placeholder-count="0">
+            <div style="{{c.outer}}">
+              <div style="{{c.inner}}">
+                <span style="position: absolute; left: 0; bottom: 0; width: 140px; height: 30px; border-radius: 15px; background: {{c.color}}"></span>
+                <span style="position: absolute; left: 22px; bottom: 12px; width: 50px; height: 50px; border-radius: 25px; background: {{c.color}}"></span>
+                <span style="position: absolute; left: 58px; bottom: 6px; width: 62px; height: 62px; border-radius: 31px; background: {{c.color}}"></span>
+              </div>
+            </div>
+          </sc-for>
+          <sc-for list="{{drops}}" as="dr" hint-placeholder-count="0">
+            <span style="{{dr.style}}"></span>
+          </sc-for>
+          <sc-for list="{{flakes}}" as="f" hint-placeholder-count="0">
+            <span style="{{f.style}}"></span>
+          </sc-for>
+        </div>
+
+        <span style="position: relative; font-size: 15px; font-weight: 600; opacity: 0.95">Se simte ca 4°</span>
+        <span style="position: relative; font-size: 92px; font-weight: 300; line-height: 0.95; letter-spacing: -4px">6°</span>
+        <div style="position: relative; width: 268px; display: flex; align-items: center; justify-content: space-between">
+          <span style="display: flex; align-items: center; gap: 2px; font-size: 17px; font-weight: 600">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8EC5FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"></path></svg>2°
+          </span>
+          <span style="font-size: 21px; font-weight: 700">{{condition}}</span>
+          <span style="display: flex; align-items: center; gap: 2px; font-size: 17px; font-weight: 600">
+            9°<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9A7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M6 10l6-6 6 6"></path></svg>
+          </span>
+        </div>
+        <div style="position: relative; display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-radius: 14px; background: rgba(0,0,0,0.18); font-size: 15px; font-weight: 600">
+          <span style="display: flex; align-items: center; gap: 5px">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="transform: rotate(-45deg)"><path d="M12 3l6 18-6-4-6 4z"></path></svg>NV
+          </span>
+          <span style="display: flex; align-items: center; gap: 5px">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"></path><path d="M3 12h16a3 3 0 1 1-3 3"></path><path d="M3 16h7"></path></svg>12 km/h
+          </span>
+          <span style="display: flex; align-items: center; gap: 5px">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"></path></svg>78%
+          </span>
+        </div>
+        <sc-if value="{{orbSun}}" hint-placeholder-val="{{ true }}">
+          <svg role="img" aria-label="Soare" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round" style="position: relative; margin-top: 4px"><circle cx="12" cy="12" r="4.5" fill="#FFD27A" fill-opacity="0.35"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </sc-if>
+        <sc-if value="{{orbMoon}}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="Lună" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#AFC0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: relative; margin-top: 4px"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path><path d="M17 3.5v3M15.5 5h3" stroke="#FFD27A"></path></svg>
+        </sc-if>
+        <sc-if value="{{orbCloud}}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="Înnorat" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position: relative; margin-top: 4px"><path d="M7 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"></path></svg>
+        </sc-if>
+        <sc-if value="{{orbRain}}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="Ploaie" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position: relative; margin-top: 4px"><path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z" stroke="#FFFFFF"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#BFE0FF"></path></svg>
+        </sc-if>
+        <sc-if value="{{orbSnow}}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="Ninsoare" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" style="position: relative; margin-top: 4px"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"></path></svg>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- A DOUA JUMĂTATE: următoarele 8 ore -->
+    <section aria-label="Următoarele 8 ore" style="padding: 8px 16px 0; display: flex; flex-direction: column; gap: 14px">
+      <a href="#ore" style="align-self: center; color: #FFFFFF; font-size: 17px; font-weight: 600; text-underline-offset: 4px">{{summary}}</a>
+
+      <div id="ore" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.28); background: rgba(10,20,50,0.32); backdrop-filter: blur(12px); overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.18)">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            Următoarele 8 ore
+          </span>
+          <a href="#ore" style="display: flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 18px; background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Mai mult</a>
+        </div>
+
+        <div style="display: flex; overflow-x: auto; padding: 14px 6px 16px">
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="8">
+            <div style="flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+              <span style="font-size: 16px; font-weight: 600">{{h.time}}</span>
+              <span style="display: flex; height: 30px; align-items: center">
+                <sc-if value="{{h.isSun}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Senin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                </sc-if>
+                <sc-if value="{{h.isPartly}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Parțial înnorat" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="7.5" r="3" stroke="#FFD27A"></circle><path d="M15 2v1M20.5 7.5h1M19 3.5l-.7.7" stroke="#FFD27A"></path><path d="M6 20h9a3.5 3.5 0 0 0 0-7 4.5 4.5 0 0 0-8.6 1A3 3 0 0 0 6 20z" stroke="#FFFFFF"></path></svg>
+                </sc-if>
+                <sc-if value="{{h.isPartlyNight}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Parțial înnorat" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 9A4 4 0 0 1 15 3.5 4 4 0 1 0 20.5 9z" stroke="#AFC0FF"></path><path d="M6 20h9a3.5 3.5 0 0 0 0-7 4.5 4.5 0 0 0-8.6 1A3 3 0 0 0 6 20z" stroke="#FFFFFF"></path></svg>
+                </sc-if>
+                <sc-if value="{{h.isMoon}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Senin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#AFC0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+                </sc-if>
+                <sc-if value="{{h.isCloud}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Înnorat" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"></path></svg>
+                </sc-if>
+                <sc-if value="{{h.isRain}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Ploaie ușoară" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z" stroke="#FFFFFF"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#8EC5FF"></path></svg>
+                </sc-if>
+              </span>
+              <span style="font-size: 20px; font-weight: 700">{{h.temp}}</span>
+              <span style="display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: #BFE0FF">
+                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="#8EC5FF"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"></path></svg>{{h.rain}}
+              </span>
+              <span style="font-size: 12px; font-weight: 500; opacity: 0.9">{{h.wind}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- URMĂTOARELE 14 ZILE -->
+    <section aria-label="Următoarele 14 zile" style="padding: 16px 16px 24px">
+      <div style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.28); background: rgba(10,20,50,0.32); backdrop-filter: blur(12px); overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.18)">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+            Următoarele 14 zile
+          </span>
+          <a href="#zile" style="display: flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 18px; background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Mai mult</a>
+        </div>
+        <p style="margin: 0; padding: 12px 16px; font-size: 15px; font-weight: 600; text-align: center; line-height: 1.35; border-bottom: 1px solid rgba(255,255,255,0.18)">Ploaie de vineri după-amiază până sâmbătă după-amiază. Ninsoare slabă joi, 3 decembrie.</p>
+        <div id="zile" style="padding: 0 16px 4px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="14">
+            <div style="display: grid; grid-template-columns: 56px 44px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 66px; border-bottom: {{d.divider}}">
+              <span style="display: flex; flex-direction: column; line-height: 1.25">
+                <span style="font-size: 13px; font-weight: 600; opacity: 0.9">{{d.date}}</span>
+                <span style="font-size: 16px; font-weight: 700">{{d.name}}</span>
+              </span>
+              <span style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+                <sc-if value="{{d.isSun}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Însorit" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                </sc-if>
+                <sc-if value="{{d.isPartly}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Parțial înnorat" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="7.5" r="3" stroke="#FFD27A"></circle><path d="M15 2v1M20.5 7.5h1M19 3.5l-.7.7" stroke="#FFD27A"></path><path d="M6 20h9a3.5 3.5 0 0 0 0-7 4.5 4.5 0 0 0-8.6 1A3 3 0 0 0 6 20z" stroke="#FFFFFF"></path></svg>
+                </sc-if>
+                <sc-if value="{{d.isCloud}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Înnorat" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"></path></svg>
+                </sc-if>
+                <sc-if value="{{d.isRain}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Ploaie" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z" stroke="#FFFFFF"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#8EC5FF"></path></svg>
+                </sc-if>
+                <sc-if value="{{d.isSnow}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Ninsoare" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z" stroke="#FFFFFF"></path><path d="M8 18.5h.01M12 20.5h.01M16 18.5h.01M10 22h.01M14 22h.01" stroke="#E6F2FF" stroke-width="2.6"></path></svg>
+                </sc-if>
+                <sc-if value="{{d.showRain}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 12px; font-weight: 700; color: #BFE0FF">{{d.rain}}</span>
+                </sc-if>
+              </span>
+              <span style="font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.label}}</span>
+              <span style="font-size: 17px; font-weight: 700; white-space: nowrap">{{d.max}}<span style="opacity: 0.75; font-weight: 600">/{{d.min}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"moment":{"editor":"enum","options":["auto","răsărit","zi","apus","noapte"],"default":"auto"},"ora":{"editor":"text","default":""},"vreme":{"editor":"enum","options":["parțial înnorat","senin","înnorat","ploaie","ninsoare"],"default":"parțial înnorat"},"data":{"editor":"enum","options":["azi","21 martie","21 iunie","15 septembrie","21 decembrie"],"default":"azi"},"$preview":{"width":390,"height":1860}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => this.forceUpdate(), 60000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+
+  sunTimes(y, m, d, lat, lon) {
+    const r = Math.PI / 180;
+    const n = Math.round((Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 864e5);
+    const g = 2 * Math.PI / 365 * (n - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(de)) - Math.tan(lat * r) * Math.tan(de)) / r;
+    const base = Date.UTC(y, m, d, 0, 0);
+    return { rise: new Date(base + (720 - 4 * (lon + ha) - eq) * 6e4), set: new Date(base + (720 - 4 * (lon - ha) - eq) * 6e4) };
+  }
+
+  renderVals() {
+    const LAT = 44.38, LON = 26.17; // Popești-Leordeni
+    const moment = this.props.moment ?? 'auto';
+    const dataOpt = this.props.data ?? 'azi';
+    const presets = { '21 martie': [2, 21], '21 iunie': [5, 21], '15 septembrie': [8, 15], '21 decembrie': [11, 21] };
+
+    const real = new Date();
+    const md = presets[dataOpt];
+    const y = real.getFullYear(), m = md ? md[0] : real.getMonth(), d = md ? md[1] : real.getDate();
+    const sun = this.sunTimes(y, m, d, LAT, LON);
+
+    const ora = (this.props.ora ?? '').trim();
+    const om = /^(\d{1,2}):(\d{2})$/.exec(ora);
+    let now;
+    if (om) now = new Date(y, m, d, Number(om[1]), Number(om[2]));
+    else if (moment === 'auto') now = new Date(y, m, d, real.getHours(), real.getMinutes());
+    else if (moment === 'răsărit') now = new Date(sun.rise.getTime() + 10 * 6e4);
+    else if (moment === 'apus') now = new Date(sun.set.getTime() - 10 * 6e4);
+    else if (moment === 'zi') now = new Date(y, m, d, 13, 0);
+    else now = new Date(y, m, d, 22, 0);
+
+    const t = now.getTime(), rise = sun.rise.getTime(), set = sun.set.getTime(), M = 6e4;
+    let phase = 'day';
+    if (t < rise - 40 * M || t > set + 40 * M) phase = 'night';
+    else if (t <= rise + 60 * M) phase = 'dawn';
+    else if (t >= set - 60 * M) phase = 'dusk';
+    const night = phase === 'night';
+
+    // Razele: una pentru fiecare oră de lumină (rotunjit).
+    // Pornesc de sus, în sensul acelor de ceas: orele de soare trecute sunt aprinse,
+    // ora în curs se umple treptat, cele care urmează sunt stinse.
+    const hoursOfLight = (set - rise) / 36e5;
+    const rayCount = Math.max(4, Math.round(hoursOfLight));
+    const elapsed = Math.min(Math.max((t - rise) / (set - rise), 0), 1) * rayCount;
+    const litColor = phase === 'day' ? '#FFE08A' : '#FFC48A';
+    const dimColor = 'rgba(255,214,140,0.28)';
+    const rays = [];
+    for (let i = 0; i < rayCount; i++) {
+      const ang = (360 / rayCount) * i;
+      const fill = Math.min(Math.max(elapsed - i, 0), 1);
+      let look;
+      if (fill >= 1) look = 'background:' + litColor + ';box-shadow:0 0 10px 2px rgba(255,205,110,0.85)';
+      else if (fill > 0) look = 'background:linear-gradient(to top,' + litColor + ' ' + (fill * 100).toFixed(0) + '%,' + dimColor + ' ' + (fill * 100).toFixed(0) + '%);box-shadow:0 0 6px 1px rgba(255,205,110,' + (0.5 * fill).toFixed(2) + ')';
+      else look = 'background:' + dimColor;
+      rays.push({ style: 'position:absolute;left:193px;top:2px;width:4px;height:15px;border-radius:2px;transform-origin:2px 177px;transform:rotate(' + ang.toFixed(2) + 'deg);' + look });
+    }
+    const litCount = Math.floor(elapsed);
+
+    const hhmm = (dt) => String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    const lightH = Math.floor(hoursOfLight), lightM = Math.round((hoursOfLight - lightH) * 60);
+
+    // Următoarele 8 ore, pornind de la ora următoare; iconițele de noapte după apus
+    const conds = ['partly', 'partly', 'cloud', 'cloud', 'rain', 'rain', 'cloud', 'partly'];
+    const temps = [7, 7, 6, 5, 4, 4, 3, 2];
+    const rainP = [0, 5, 15, 35, 60, 70, 30, 10];
+    const winds = [12, 14, 15, 16, 18, 17, 13, 10];
+    const hours = conds.map((c, i) => {
+      const ht = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1 + i, 0);
+      const isN = ht.getTime() < rise || ht.getTime() > set;
+      let kind = c;
+      if (isN && c === 'partly') kind = 'partlyNight';
+      if (isN && c === 'sun') kind = 'moon';
+      return {
+        time: String(ht.getHours()).padStart(2, '0') + ':00',
+        temp: temps[i] + '°', rain: rainP[i] + '%', wind: winds[i] + ' km/h',
+        isSun: kind === 'sun', isPartly: kind === 'partly', isPartlyNight: kind === 'partlyNight',
+        isMoon: kind === 'moon', isCloud: kind === 'cloud', isRain: kind === 'rain'
+      };
+    });
+
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const stars = [];
+    for (let i = 0; i < 90; i++) {
+      const size = rnd() < 0.15 ? 2.5 : 1.5;
+      stars.push({ style: 'position:absolute;left:' + (rnd() * 390).toFixed(1) + 'px;top:' + (rnd() * 1860).toFixed(1) + 'px;width:' + size + 'px;height:' + size + 'px;border-radius:2px;background:#FFFFFF;opacity:' + (0.35 + rnd() * 0.6).toFixed(2) });
+    }
+
+    const dayNames = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
+    const raw14 = [
+      ['partly', 'Parțial înnorat', -1, 6, 10],
+      ['rain', 'Averse', 2, 4, 55],
+      ['rain', 'Averse', 3, 8, 61],
+      ['rain', 'Ploaie', -4, 4, 91],
+      ['cloud', 'Mai mult înnorat', -5, -1, 15],
+      ['sun', 'Însorit', -6, -1, 0],
+      ['sun', 'Mai mult însorit', -5, 2, 0],
+      ['partly', 'Nori trecători', -4, 3, 10],
+      ['snow', 'Ninsoare slabă', -3, 1, 65],
+      ['cloud', 'Mai mult înnorat', -4, 2, 25],
+      ['partly', 'Nori trecători', -3, 4, 10],
+      ['sun', 'Însorit', -4, 5, 0],
+      ['rain', 'Ploaie ușoară', 0, 6, 60],
+      ['cloud', 'Înnorat', -1, 5, 30]
+    ];
+    const days = raw14.map((r, i) => {
+      const dt = new Date(2026, 10, 25 + i);
+      return {
+        name: i === 0 ? 'Azi' : (i === 1 ? 'Mâine' : dayNames[dt.getDay()]),
+        date: String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0'),
+        label: r[1],
+        min: r[2] + '°',
+        max: r[3] + '°',
+        rain: r[4] + '%',
+        showRain: r[4] >= 30,
+        isSun: r[0] === 'sun', isPartly: r[0] === 'partly', isCloud: r[0] === 'cloud',
+        isRain: r[0] === 'rain', isSnow: r[0] === 'snow',
+        divider: i === raw14.length - 1 ? '0' : '1px solid rgba(255,255,255,0.12)'
+      };
+    });
+
+    const warm = phase === 'dawn' || phase === 'dusk';
+
+    // Vremea schimbă sfera
+    const vreme = this.props.vreme ?? 'parțial înnorat';
+    const clear = vreme === 'senin' || vreme === 'parțial înnorat';
+    const conditionText = {
+      'senin': 'Senin', 'parțial înnorat': night ? 'Mai mult senin' : 'Parțial înnorat',
+      'înnorat': 'Înnorat', 'ploaie': 'Ploaie ușoară', 'ninsoare': 'Ninsoare'
+    }[vreme] || 'Parțial înnorat';
+
+    const fills = {
+      sunClear: ['radial-gradient(circle at 50% 30%, rgba(255,226,130,0.62) 0%, rgba(255,184,60,0.38) 55%, rgba(255,140,40,0.22) 100%)', '0 0 120px rgba(255,200,80,0.75), inset 0 -24px 48px rgba(255,210,120,0.3)'],
+      sun: ['radial-gradient(circle at 50% 30%, rgba(255,214,120,0.45) 0%, rgba(255,176,64,0.28) 55%, rgba(255,140,40,0.16) 100%)', '0 0 90px rgba(255,190,80,0.55), inset 0 -24px 48px rgba(255,200,120,0.25)'],
+      warm: ['radial-gradient(circle at 50% 30%, rgba(255,196,130,0.48) 0%, rgba(255,130,90,0.28) 55%, rgba(210,80,120,0.16) 100%)', '0 0 90px rgba(255,140,90,0.55), inset 0 -24px 48px rgba(255,170,120,0.25)'],
+      moon: ['radial-gradient(circle at 50% 30%, rgba(255,255,255,0.16) 0%, rgba(160,170,255,0.08) 60%, rgba(255,255,255,0.04) 100%)', '0 0 60px rgba(150,160,255,0.25), inset 0 -20px 40px rgba(255,255,255,0.06)'],
+      pearl: ['radial-gradient(circle at 50% 30%, rgba(240,244,250,0.42) 0%, rgba(195,204,218,0.3) 55%, rgba(150,160,180,0.22) 100%)', '0 0 60px rgba(220,230,245,0.35), inset 0 -24px 48px rgba(255,255,255,0.12)'],
+      pearlNight: ['radial-gradient(circle at 50% 30%, rgba(200,208,225,0.24) 0%, rgba(150,160,185,0.16) 55%, rgba(110,120,150,0.12) 100%)', '0 0 50px rgba(180,190,220,0.22), inset 0 -20px 40px rgba(255,255,255,0.06)'],
+      rain: ['radial-gradient(circle at 50% 30%, rgba(170,205,255,0.38) 0%, rgba(90,140,210,0.32) 55%, rgba(50,90,160,0.28) 100%)', '0 0 70px rgba(120,170,255,0.45), inset 0 -24px 48px rgba(140,190,255,0.18)'],
+      rainNight: ['radial-gradient(circle at 50% 30%, rgba(130,165,230,0.26) 0%, rgba(70,110,180,0.22) 55%, rgba(40,70,130,0.2) 100%)', '0 0 55px rgba(100,150,240,0.3), inset 0 -20px 40px rgba(140,190,255,0.1)'],
+      snow: ['radial-gradient(circle at 50% 30%, rgba(248,251,255,0.52) 0%, rgba(205,222,245,0.32) 55%, rgba(170,195,230,0.22) 100%)', '0 0 85px rgba(230,240,255,0.55), inset 0 -24px 48px rgba(255,255,255,0.2)'],
+      snowNight: ['radial-gradient(circle at 50% 30%, rgba(225,235,255,0.28) 0%, rgba(180,200,235,0.18) 55%, rgba(140,165,210,0.14) 100%)', '0 0 60px rgba(210,225,255,0.3), inset 0 -20px 40px rgba(255,255,255,0.08)']
+    };
+    let orbKey;
+    if (vreme === 'înnorat') orbKey = night ? 'pearlNight' : 'pearl';
+    else if (vreme === 'ploaie') orbKey = night ? 'rainNight' : 'rain';
+    else if (vreme === 'ninsoare') orbKey = night ? 'snowNight' : 'snow';
+    else if (night) orbKey = 'moon';
+    else if (warm) orbKey = 'warm';
+    else orbKey = vreme === 'senin' ? 'sunClear' : 'sun';
+
+    // Nori care trec prin sferă
+    const cloudSpec = {
+      'parțial înnorat': [[30, 0.55, 26, 4, 0.32]],
+      'înnorat': [[20, 0.8, 22, 3, 0.45], [120, 0.65, 30, 15, 0.38], [205, 0.9, 26, 9, 0.42]],
+      'ploaie': [[16, 0.85, 24, 6, 0.5], [70, 0.7, 32, 18, 0.42]],
+      'ninsoare': [[18, 0.75, 34, 10, 0.4]],
+      'senin': []
+    }[vreme] || [];
+    const cloudColor = vreme === 'ploaie' ? '#C9D6E8' : '#FFFFFF';
+    const clouds = cloudSpec.map((c) => ({
+      outer: 'position:absolute;left:0;top:' + c[0] + 'px;width:140px;height:70px;opacity:' + c[4] + ';animation:drift ' + c[2] + 's linear infinite;animation-delay:-' + c[3] + 's',
+      inner: 'position:relative;width:140px;height:70px;transform:scale(' + c[1] + ');transform-origin:left bottom',
+      color: cloudColor
+    }));
+
+    let sd = 3;
+    const r2 = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+    const drops = [];
+    if (vreme === 'ploaie') {
+      for (let i = 0; i < 24; i++) {
+        const left = 26 + r2() * 264, dur = 1.6 + r2() * 1.6, len = 10 + r2() * 10;
+        drops.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:0;width:3px;height:' + len.toFixed(0) + 'px;border-radius:2px;background:linear-gradient(180deg,rgba(220,238,255,0.15),rgba(220,238,255,0.9));animation:slide ' + dur.toFixed(2) + 's ease-in infinite;animation-delay:-' + (r2() * 3).toFixed(2) + 's' });
+      }
+    }
+    // Pe tot ecranul: nori, ploaie, ninsoare
+    const nightDim = night ? 0.6 : 1;
+    const bgCloudSpec = {
+      'parțial înnorat': [[90, 1.3, 70, 10, 0.22], [700, 1.0, 85, 50, 0.16]],
+      'înnorat': [[40, 1.6, 60, 5, 0.3], [260, 1.2, 75, 40, 0.24], [560, 1.5, 65, 22, 0.26], [980, 1.3, 80, 60, 0.2], [1400, 1.6, 70, 30, 0.22]],
+      'ploaie': [[20, 1.8, 55, 8, 0.34], [180, 1.4, 65, 35, 0.28], [520, 1.6, 60, 20, 0.24], [1100, 1.4, 70, 45, 0.2]],
+      'ninsoare': [[40, 1.5, 70, 12, 0.26], [620, 1.3, 85, 50, 0.2], [1250, 1.5, 75, 30, 0.18]],
+      'senin': []
+    }[vreme] || [];
+    const bgClouds = bgCloudSpec.map((c) => ({
+      outer: 'position:absolute;left:0;top:' + c[0] + 'px;width:140px;height:70px;opacity:' + (c[4] * nightDim).toFixed(2) + ';animation:driftWide ' + c[2] + 's linear infinite;animation-delay:-' + c[3] + 's',
+      inner: 'position:relative;width:140px;height:70px;transform:scale(' + c[1] + ');transform-origin:left bottom',
+      color: cloudColor
+    }));
+    const bgDrops = [];
+    if (vreme === 'ploaie') {
+      for (let i = 0; i < 90; i++) {
+        const left = r2() * 390, dur = 2.2 + r2() * 1.4, len = 14 + r2() * 14;
+        bgDrops.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:0;width:2px;height:' + len.toFixed(0) + 'px;border-radius:1px;background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,' + (0.55 * nightDim + 0.15).toFixed(2) + '));transform:translateY(-60px);animation:fallWide ' + dur.toFixed(2) + 's linear infinite;animation-delay:-' + (r2() * 4).toFixed(2) + 's' });
+      }
+    }
+    const bgFlakes = [];
+    if (vreme === 'ninsoare') {
+      for (let i = 0; i < 110; i++) {
+        const left = r2() * 390, size = 2 + r2() * 4, dur = 14 + r2() * 12;
+        bgFlakes.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:0;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;border-radius:50%;background:#FFFFFF;opacity:' + (0.45 + r2() * 0.5).toFixed(2) + ';transform:translateY(-30px);animation:snowWide ' + dur.toFixed(2) + 's linear infinite;animation-delay:-' + (r2() * 26).toFixed(2) + 's' });
+      }
+    }
+    const flakes = [];
+    if (vreme === 'ninsoare') {
+      for (let i = 0; i < 32; i++) {
+        const left = 20 + r2() * 276, size = 3 + r2() * 4, dur = 5 + r2() * 5;
+        flakes.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:0;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;border-radius:50%;background:#FFFFFF;opacity:' + (0.6 + r2() * 0.4).toFixed(2) + ';animation:flake ' + dur.toFixed(2) + 's linear infinite;animation-delay:-' + (r2() * 10).toFixed(2) + 's' });
+      }
+    }
+    return {
+      days,
+      rays,
+      clouds,
+      bgClouds,
+      bgDrops,
+      bgFlakes,
+      drops,
+      flakes,
+      orbSun: !night && clear,
+      orbMoon: night && clear,
+      orbCloud: vreme === 'înnorat',
+      orbRain: vreme === 'ploaie',
+      orbSnow: vreme === 'ninsoare',
+      hours,
+      stars,
+      isNight: night,
+      isDay: !night,
+      skyNight: night ? 1 : 0,
+      skyDawn: phase === 'dawn' ? 1 : 0,
+      skyDay: phase === 'day' ? 1 : 0,
+      skyDusk: phase === 'dusk' ? 1 : 0,
+      sunrise: 'Răsărit ' + hhmm(sun.rise),
+      sunset: 'Apus ' + hhmm(sun.set),
+      daylight: lightH + ' h ' + String(lightM).padStart(2, '0') + ' min',
+      clock: hhmm(now),
+      condition: conditionText,
+      summary: 'Ploaie ușoară de la ora ' + hours[4].time,
+      orbFill: fills[orbKey][0],
+      orbGlow: fills[orbKey][1]
+    };
+  }
+}
+</script>
+</body>
+</html>

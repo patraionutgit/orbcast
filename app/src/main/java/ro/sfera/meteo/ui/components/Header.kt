@@ -1,0 +1,101 @@
+package ro.sfera.meteo.ui.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ro.sfera.meteo.model.SunInfo
+import ro.sfera.meteo.ui.icons.SferaIcons
+
+/** Antetul: meniu | localitate + răsărit/apus | căutare (secțiunea 10). */
+@Composable
+fun Header(
+    location: String,
+    sun: SunInfo,
+    onMenu: () -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(76.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HeaderButton(SferaIcons.Menu, "Meniu", 26.dp, onMenu)
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = location,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(SferaIcons.Pin, null, Modifier.size(18.dp), tint = Color.Unspecified)
+            }
+            // Pe un singur rând: textul se micșorează (12 → 9 sp) dacă nu încape.
+            Row(
+                modifier = Modifier.alpha(0.95f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(SferaIcons.Sunrise, null, Modifier.size(14.dp), tint = Color.Unspecified)
+                Spacer(Modifier.width(6.dp))
+                BasicText(
+                    text = "Răsărit ${sun.sunrise} · Apus ${sun.sunset} · ${sun.daylight} de soare",
+                    style = LocalTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.25.sp),
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
+        }
+        HeaderButton(SferaIcons.Search, "Caută oraș", 24.dp, onSearch)
+    }
+}
+
+@Composable
+private fun HeaderButton(icon: ImageVector, label: String, iconSize: Dp, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = label, modifier = Modifier.size(iconSize), tint = Color.Unspecified)
+    }
+}

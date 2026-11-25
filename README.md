@@ -1,0 +1,36 @@
+# Sfera – aplicație meteo Android
+
+Aplicație meteo nativă (Kotlin + Jetpack Compose). Specificația completă e în
+`Prompt pentru Claude Code - Aplicatie meteo.txt`, iar referințele vizuale în `Imagini/`.
+
+## Stadiu
+
+- [x] **Etapa 1**: schelet, temă, font Inter, ecran principal cu date mock (ca `02-Zi-ora-12`)
+- [ ] Etapa 2: logică pură + teste
+- [ ] Etapa 3: cer + stele + crossfade + ticker + mod demo
+- [ ] Etapa 4: sfera cu toate variantele + raze animate
+- [ ] Etapa 5: efecte meteo animate + reduce motion
+- [ ] Etapa 6: date reale (Open-Meteo, locație, cache)
+- [ ] Etapa 7: accesibilitate + screenshot tests
+
+## Rulare
+
+1. Android Studio → **File › Open** → alege folderul acesta → **Trust Project**.
+2. Așteaptă Gradle Sync (prima dată descarcă dependențele).
+3. Alege emulatorul `Medium Phone API 37` (sau un telefon cu USB debugging) și apasă **Run ▶**.
+
+Din linia de comandă: `.\gradlew.bat assembleDebug` (cu `JAVA_HOME` setat pe JDK-ul din Android Studio).
+
+## Structură
+
+```
+app/src/main/java/ro/sfera/meteo/
+  MainActivity.kt
+  model/        UiModel.kt (stări UI), MockWeather.kt (datele din imagini)
+  ui/MainScreen.kt
+  ui/components/ Sky, Cloud, Orb, OrbStyle, Header, GlassCard, ForecastCards
+  ui/icons/     SferaIcons.kt (iconițe liniare ImageVector)
+  ui/theme/     Theme.kt (culori, Inter, umbra textului)
+```
+
+Fontul Inter (SIL Open Font License) e în `app/src/main/res/font`, cu licența în `app/INTER-LICENSE.txt`.

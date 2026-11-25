@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sfera (soare) cu 9 raze, în zona sigură de 66dp a pictogramei adaptive. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#66FFD27A"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M54,54m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
+    <group android:pivotX="54" android:pivotY="54" android:rotation="0">
+        <path android:strokeColor="#FFFFE08A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="40">
+        <path android:strokeColor="#FFFFE08A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="80">
+        <path android:strokeColor="#FFFFE08A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="120">
+        <path android:strokeColor="#FFFFE08A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="160">
+        <path android:strokeColor="#47FFD68C" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="200">
+        <path android:strokeColor="#47FFD68C" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="240">
+        <path android:strokeColor="#47FFD68C" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="280">
+        <path android:strokeColor="#47FFD68C" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="320">
+        <path android:strokeColor="#47FFD68C" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,28.5L54,23.5" />
+    </group>
+</vector>

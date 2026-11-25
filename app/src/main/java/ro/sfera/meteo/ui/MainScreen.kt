@@ -1,0 +1,135 @@
+package ro.sfera.meteo.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import ro.sfera.meteo.model.MainUiState
+import ro.sfera.meteo.model.MockWeather
+import ro.sfera.meteo.ui.components.DailyCard
+import ro.sfera.meteo.ui.components.Header
+import ro.sfera.meteo.ui.components.HourlyCard
+import ro.sfera.meteo.ui.components.OrbSection
+import ro.sfera.meteo.ui.components.SkyBackground
+import ro.sfera.meteo.ui.components.orbStyle
+import ro.sfera.meteo.ui.theme.SferaTheme
+
+/**
+ * Ecranul principal (secțiunea 4): fundal fix (cer + efecte) și, peste el,
+ * conținutul scrollabil: antet, sferă, rezumat, 8 ore, 14 zile.
+ */
+@Composable
+fun MainScreen(state: MainUiState, modifier: Modifier = Modifier) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var hourlyCardY by remember { mutableFloatStateOf(0f) }
+
+    Box(modifier.fillMaxSize()) {
+        SkyBackground(state.phase, Modifier.fillMaxSize())
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll),
+        ) {
+            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+            Header(
+                location = state.location,
+                sun = state.sun,
+                onMenu = { /* Etapa 2+: meniu */ },
+                onSearch = { /* Etapa 2+: căutare oraș */ },
+            )
+            OrbSection(
+                current = state.current,
+                rays = state.rays,
+                style = orbStyle(state.orbStyle),
+            )
+            Spacer(Modifier.height(8.dp))
+            SummaryLink(
+                text = state.summary,
+                onClick = { scope.launch { scroll.animateScrollTo(hourlyCardY.toInt()) } },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            Spacer(Modifier.height(14.dp))
+            HourlyCard(
+                hours = state.hours,
+                onMore = { /* Etapa 2: ecran orar detaliat */ },
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .onGloballyPositioned { hourlyCardY = it.positionInParent().y },
+            )
+            Spacer(Modifier.height(16.dp))
+            DailyCard(
+                summary = state.daysSummary,
+                days = state.days,
+                onMore = { /* Etapa 2: ecran zilnic detaliat */ },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+    }
+}
+
+/** Rândul-rezumat: 17/600, subliniat la 4 dp sub linia de bază, apăsabil. */
+@Composable
+private fun SummaryLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var baseline by remember { mutableFloatStateOf(0f) }
+    Text(
+        text = text,
+        fontSize = 17.sp,
+        fontWeight = FontWeight.SemiBold,
+        onTextLayout = { baseline = it.firstBaseline },
+        modifier = modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 4.dp)
+            .drawBehind {
+                val y = baseline + 4.dp.toPx()
+                val stroke = 1.2.dp.toPx()
+                drawLine(Color.White, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
+            },
+    )
+}
+
+@Preview(widthDp = 390, heightDp = 844, showBackground = true)
+@Composable
+private fun MainScreenPreview() {
+    SferaTheme { MainScreen(MockWeather.state) }
+}
+
+@Preview(widthDp = 390, heightDp = 1860, showBackground = true)
+@Composable
+private fun MainScreenFullPreview() {
+    SferaTheme { MainScreen(MockWeather.state, Modifier.fillMaxWidth()) }
+}
