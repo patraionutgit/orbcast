@@ -1,0 +1,39 @@
+{
+  "latitude": 44.375,
+  "longitude": 26.125,
+  "generationtime_ms": 0.12,
+  "utc_offset_seconds": 7200,
+  "timezone": "Europe/Bucharest",
+  "timezone_abbreviation": "GMT+2",
+  "elevation": 70.0,
+  "current_units": { "time": "iso8601", "temperature_2m": "°C" },
+  "current": {
+    "time": "2026-11-25T12:00",
+    "interval": 900,
+    "temperature_2m": 6.4,
+    "apparent_temperature": 3.6,
+    "relative_humidity_2m": 78,
+    "is_day": 1,
+    "weather_code": 2,
+    "wind_speed_10m": 12.3,
+    "wind_direction_10m": 315
+  },
+  "hourly": {
+    "time": ["2026-11-25T12:00", "2026-11-25T13:00", "2026-11-25T14:00", "2026-11-25T17:00", "2026-11-25T18:00", "2026-11-26T03:00"],
+    "temperature_2m": [6.4, 7.1, 6.8, 4.2, 3.9, null],
+    "precipitation_probability": [0, 0, 5, 60, 70, null],
+    "weather_code": [2, 2, 2, 61, 61, 3],
+    "wind_speed_10m": [12.3, 12.0, 14.2, 18.0, 17.1, 9.0],
+    "is_day": [1, 1, 1, 0, 0, 0]
+  },
+  "daily": {
+    "time": ["2026-11-25", "2026-11-26", "2026-11-27"],
+    "weather_code": [2, 80, 71],
+    "temperature_2m_max": [9.2, 4.0, 1.1],
+    "temperature_2m_min": [2.1, 1.6, -3.0],
+    "precipitation_probability_max": [70, 55, 65],
+    "sunrise": ["2026-11-25T07:23", "2026-11-26T07:24", null],
+    "sunset": ["2026-11-25T16:41", "2026-11-26T16:40", null],
+    "daylight_duration": [33480.0, 33360.0, 33300.0]
+  }
+}

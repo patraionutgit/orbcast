@@ -12,6 +12,17 @@ class RoFormatTest {
         assertEquals("10 h 00 min", RoFormat.daylight(Duration.ofSeconds(9 * 3600 + 59 * 60 + 50)))
     }
 
+    @Test fun ago() {
+        assertEquals("acum câteva secunde", RoFormat.ago(Duration.ofSeconds(20)))
+        assertEquals("acum 5 min", RoFormat.ago(Duration.ofMinutes(5)))
+        assertEquals("acum 1 oră", RoFormat.ago(Duration.ofMinutes(75)))
+        assertEquals("acum 3 ore", RoFormat.ago(Duration.ofHours(3)))
+        assertEquals("acum 21 de ore", RoFormat.ago(Duration.ofHours(21)))
+        assertEquals("acum 1 zi", RoFormat.ago(Duration.ofHours(30)))
+        assertEquals("acum 4 zile", RoFormat.ago(Duration.ofDays(4)))
+        assertEquals("acum câteva secunde", RoFormat.ago(Duration.ofMinutes(-3)))
+    }
+
     @Test fun windDirections() {
         assertEquals("N", RoFormat.windDirection(0.0))
         assertEquals("N", RoFormat.windDirection(359.0))

@@ -55,6 +55,24 @@ object RoFormat {
     /** „nord-vest”, pentru TalkBack. */
     fun windDirectionName(degrees: Double): String = WindNames[windSector(degrees)]
 
+    /** „acum 5 min”, „acum 2 ore”, „acum 1 zi”: cât de vechi sunt datele. */
+    fun ago(duration: Duration): String {
+        val minutes = duration.toMinutes().coerceAtLeast(0)
+        return when {
+            minutes < 1 -> "acum câteva secunde"
+            minutes < 60 -> "acum $minutes min"
+            minutes < 24 * 60 -> plural(minutes / 60, "oră", "ore")
+            else -> plural(minutes / (24 * 60), "zi", "zile")
+        }
+    }
+
+    /** „acum 1 oră”, „acum 3 ore”, „acum 21 de ore” (în română, de la 20 se pune „de”). */
+    private fun plural(n: Long, one: String, many: String): String = when {
+        n == 1L -> "acum 1 $one"
+        n % 100 in 1..19 -> "acum $n $many"
+        else -> "acum $n de $many"
+    }
+
     /** „25/11”. */
     fun shortDate(date: LocalDate): String = "%02d/%02d".format(date.dayOfMonth, date.monthValue)
 

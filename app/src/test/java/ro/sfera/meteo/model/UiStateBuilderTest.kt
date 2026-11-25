@@ -1,0 +1,82 @@
+package ro.sfera.meteo.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import ro.sfera.meteo.domain.DayPhase
+import ro.sfera.meteo.domain.OrbStyleKey
+import ro.sfera.meteo.domain.SunCalc
+import ro.sfera.meteo.domain.WeatherCategory
+import ro.sfera.meteo.domain.WeatherIcon
+
+class UiStateBuilderTest {
+
+    private val forecast = MockWeather.forecast
+    private val noon = MockWeather.date.atTime(12, 0)
+
+    /** Datele mock trecute prin constructor dau exact ecranul din „02-Zi-ora-12”. */
+    @Test fun referenceScreen() {
+        val s = MockWeather.reference
+        assertEquals("Popești-Leordeni", s.location)
+        assertEquals("07:23", s.sun.sunrise)
+        assertEquals("16:41", s.sun.sunset)
+        assertEquals("9 h 18 min", s.sun.daylight)
+        assertEquals(DayPhase.Day, s.phase)
+        assertEquals(OrbStyleKey.Sun, s.orbStyle)
+        assertEquals(4, s.rays!!.litCount)
+        assertEquals("6°", s.current.temperature)
+        assertEquals("4°", s.current.feelsLike)
+        assertEquals("Parțial înnorat", s.current.condition)
+        assertEquals("NV", s.current.windDirection)
+        assertEquals("12 km/h", s.current.wind)
+        assertEquals("78%", s.current.humidity)
+        assertEquals("15%", s.hours[2].precipitation)
+        assertEquals("Ploaie ușoară de la ora 17:00", s.summary)
+        assertEquals(listOf("13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"), s.hours.map { it.time })
+        assertEquals(14, s.days.size)
+        assertEquals("Azi", s.days[0].name)
+        assertEquals("Mai mult înnorat", s.days[4].label)
+        assertNull(s.status)
+        assertFalse(s.isPlaceholder)
+    }
+
+    @Test fun hourlyIconsSwitchToNightAfterSunset() {
+        val s = MockWeather.reference
+        assertEquals(WeatherIcon.PartlyDay, s.hours[0].icon) // 13:00
+        assertEquals(WeatherIcon.PartlyNight, s.hours[7].icon) // 20:00, după apus
+    }
+
+    @Test fun demoWeatherOverridesCurrentOnly() {
+        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, weatherCodeOverride = 73)
+        assertEquals(WeatherCategory.Snow, s.category)
+        assertEquals("Ninsoare", s.current.condition)
+        assertEquals(OrbStyleKey.Snow, s.orbStyle)
+        assertEquals("Parțial înnorat", s.days[0].label) // prognoza rămâne cea reală
+    }
+
+    @Test fun nightSceneFromSceneTime() {
+        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, sceneNow = MockWeather.date.atTime(22, 0))
+        assertEquals(DayPhase.Night, s.phase)
+        assertNull(s.rays)
+        assertEquals("Mai mult senin", s.current.condition)
+    }
+
+    @Test fun statusIsPassedThrough() {
+        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, status = "Actualizat acum 2 ore")
+        assertEquals("Actualizat acum 2 ore", s.status)
+    }
+
+    @Test fun placeholderKeepsRealSkyButSkeletonNumbers() {
+        val sun = SunCalc.sunTimes(MockWeather.date, MockWeather.LAT, MockWeather.LON)
+        val s = UiStateBuilder.placeholder("Popești-Leordeni", sun, MockWeather.zone, noon, "Se încarcă vremea…")
+        assertTrue(s.isPlaceholder)
+        assertEquals(DayPhase.Day, s.phase)
+        assertEquals(9, s.rays!!.count)
+        assertEquals("–°", s.current.temperature)
+        assertEquals("Se încarcă vremea…", s.summary)
+        assertEquals(8, s.hours.size)
+        assertEquals(14, s.days.size)
+    }
+}

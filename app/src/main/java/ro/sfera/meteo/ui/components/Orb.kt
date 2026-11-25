@@ -218,8 +218,8 @@ private fun OrbContent(current: CurrentWeather) {
             horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             PillItem(SferaIcons.Direction, current.windDirection, iconRotation = current.windDegrees)
-            PillItem(SferaIcons.Wind, "${current.windKmh} km/h", iconSize = 17.dp)
-            PillItem(SferaIcons.Drop, "${current.humidity}%")
+            PillItem(SferaIcons.Wind, current.wind, iconSize = 17.dp)
+            PillItem(SferaIcons.Drop, current.humidity)
         }
         Crossfade(
             targetState = orbIcon(current.icon),
@@ -262,5 +262,5 @@ private fun describe(c: CurrentWeather): String {
     fun n(t: String) = t.removeSuffix("°")
     return "Acum ${n(c.temperature)} grade, se simte ca ${n(c.feelsLike)}, ${c.condition.lowercase()}, " +
         "minim ${n(c.min)}, maxim ${n(c.max)}, vânt din ${c.windDirectionName} " +
-        "${c.windKmh} km/h, umiditate ${c.humidity}%"
+        "${c.wind}, umiditate ${c.humidity}"
 }

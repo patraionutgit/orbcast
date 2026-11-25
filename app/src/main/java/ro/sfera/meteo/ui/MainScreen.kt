@@ -1,5 +1,10 @@
 package ro.sfera.meteo.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,11 +17,16 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -28,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -66,6 +77,8 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     demo: DemoSettings = DemoSettings(),
     onDemoChange: (DemoSettings) -> Unit = {},
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -90,68 +103,122 @@ fun MainScreen(
     }
 
     CompositionLocalProvider(LocalEffectTime provides effectTime, LocalBackdrop provides backdrop) {
-        MainContent(state, scroll, modifier, onLongPressTitle = { showDemo = true }) { y ->
-            scope.launch { scroll.animateScrollTo(y) }
-        }
+        MainContent(
+            state = state,
+            scroll = scroll,
+            modifier = modifier,
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            onLongPressTitle = { showDemo = true },
+        ) { y -> scope.launch { scroll.animateScrollTo(y) } }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainContent(
     state: MainUiState,
     scroll: ScrollState,
     modifier: Modifier,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     onLongPressTitle: () -> Unit,
     scrollTo: (Int) -> Unit,
 ) {
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
+    val pullState = rememberPullToRefreshState()
+    // Scheletul discret de până la primele date: cardurile pulsează ușor.
+    val skeletonAlpha = if (state.isPlaceholder) {
+        val pulse = rememberInfiniteTransition(label = "skeleton")
+        pulse.animateFloat(
+            initialValue = 0.45f,
+            targetValue = 0.8f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "skeleton-alpha",
+        ).value
+    } else {
+        1f
+    }
 
     Box(modifier.fillMaxSize()) {
         SkyBackground(state.phase, Modifier.fillMaxSize())
         ScreenWeatherEffects(state.category, state.phase.isNight, Modifier.fillMaxSize())
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scroll),
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            state = pullState,
+            modifier = Modifier.fillMaxSize(),
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = isRefreshing,
+                    containerColor = Color(0xFF1E2A5A),
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .windowInsetsPadding(WindowInsets.statusBars),
+                )
+            },
         ) {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-            Header(
-                location = state.location,
-                sun = state.sun,
-                onMenu = { /* Etapa 2+: meniu */ },
-                onSearch = { /* Etapa 2+: căutare oraș */ },
-                onLongPressTitle = onLongPressTitle,
-            )
-            OrbSection(
-                current = state.current,
-                rays = state.rays,
-                style = orbStyle(state.orbStyle),
-                category = state.category,
-            )
-            Spacer(Modifier.height(8.dp))
-            SummaryLink(
-                text = state.summary,
-                onClick = { scrollTo(hourlyCardY.toInt()) },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(14.dp))
-            HourlyCard(
-                hours = state.hours,
-                onMore = { /* Etapa 2: ecran orar detaliat */ },
+            Column(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .onGloballyPositioned { hourlyCardY = it.positionInParent().y },
-            )
-            Spacer(Modifier.height(16.dp))
-            DailyCard(
-                summary = state.daysSummary,
-                days = state.days,
-                onMore = { /* Etapa 2: ecran zilnic detaliat */ },
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            Spacer(Modifier.height(24.dp))
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    .fillMaxSize()
+                    .verticalScroll(scroll),
+            ) {
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                Header(
+                    location = state.location,
+                    sun = state.sun,
+                    onMenu = { /* Etapa 2+: meniu */ },
+                    onSearch = { /* Etapa 2+: căutare oraș */ },
+                    onLongPressTitle = onLongPressTitle,
+                )
+                OrbSection(
+                    current = state.current,
+                    rays = state.rays,
+                    style = orbStyle(state.orbStyle),
+                    category = state.category,
+                )
+                Spacer(Modifier.height(8.dp))
+                SummaryLink(
+                    text = state.summary,
+                    onClick = { scrollTo(hourlyCardY.toInt()) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+                // „Actualizat acum X min”: doar când datele sunt vechi sau actualizarea a eșuat.
+                state.status?.let { status ->
+                    Text(
+                        text = status,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 2.dp)
+                            .alpha(0.85f),
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+                HourlyCard(
+                    hours = state.hours,
+                    onMore = { /* Etapa 2: ecran orar detaliat */ },
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .alpha(skeletonAlpha)
+                        .onGloballyPositioned { hourlyCardY = it.positionInParent().y },
+                )
+                Spacer(Modifier.height(16.dp))
+                DailyCard(
+                    summary = state.daysSummary,
+                    days = state.days,
+                    onMore = { /* Etapa 2: ecran zilnic detaliat */ },
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .alpha(skeletonAlpha),
+                )
+                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
         }
     }
 }

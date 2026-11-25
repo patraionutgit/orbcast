@@ -17,7 +17,18 @@ moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
 „Resetează” revine la ora și vremea reale.
 - [x] **Etapa 4**: sfera cu toate variantele (tranziție de culoare ~1 s) + reflexie + raze animate
 - [x] **Etapa 5**: efecte meteo animate (nori, ploaie, ninsoare) în sferă și pe ecran, blur prin carduri (Android 12+), oprire la „Elimină animațiile” și în fundal
-- [ ] Etapa 6: date reale (Open-Meteo, locație, cache)
+- [x] **Etapa 6**: date reale (Open-Meteo), locație + nume localitate, cache offline, pull-to-refresh, schelet de încărcare, reîmprospătare periodică ~1 h
+
+## Date și locație
+
+- Prognoza vine de la [Open-Meteo](https://open-meteo.com): gratuit pentru uz personal, fără cheie API
+  (verifică termenii înainte de o eventuală publicare).
+- Locația aproximativă e cerută o singură dată, la prima pornire. Fără permisiune se folosește ultima
+  locație salvată, apoi Popești-Leordeni (locația de test).
+- Ultimul răspuns e păstrat local: aplicația arată datele instant la pornire și offline, cu
+  „Actualizat acum X min” când sunt mai vechi de 30 de minute.
+- Pe emulator, locația implicită e Mountain View; pentru alt loc folosește
+  *Extended controls › Location* din emulator.
 - [ ] Etapa 7: accesibilitate + screenshot tests
 
 ## Rulare

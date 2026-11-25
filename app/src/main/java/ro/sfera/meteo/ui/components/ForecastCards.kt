@@ -59,7 +59,7 @@ private fun HourColumn(h: HourForecast) {
             .width(58.dp)
             .clearAndSetSemantics {
                 contentDescription = "Ora ${h.time}, ${iconLabel(h.icon)}, ${h.temperature.removeSuffix("°")} grade, " +
-                    "șanse de precipitații ${h.precipitationPercent}%, vânt ${h.windKmh} km/h"
+                    "șanse de precipitații ${h.precipitation}, vânt ${h.wind}"
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -73,14 +73,14 @@ private fun HourColumn(h: HourForecast) {
             Icon(SferaIcons.DropFilled, null, Modifier.size(10.dp), tint = Color.Unspecified)
             Spacer(Modifier.width(2.dp))
             Text(
-                "${h.precipitationPercent}%",
+                h.precipitation,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = SferaColors.RainText,
             )
         }
         Text(
-            "${h.windKmh} km/h",
+            h.wind,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,

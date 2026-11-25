@@ -25,8 +25,10 @@ data class CurrentWeather(
     val windDirectionName: String,
     /** Direcția din care bate vântul, în grade (0 = nord). */
     val windDegrees: Float,
-    val windKmh: Int,
-    val humidity: Int,
+    /** „12 km/h”. */
+    val wind: String,
+    /** „78%”. */
+    val humidity: String,
     val icon: WeatherIcon,
 )
 
@@ -34,8 +36,10 @@ data class HourForecast(
     val time: String,
     val icon: WeatherIcon,
     val temperature: String,
-    val precipitationPercent: Int,
-    val windKmh: Int,
+    /** „15%”. */
+    val precipitation: String,
+    /** „15 km/h”. */
+    val wind: String,
 )
 
 data class DayForecast(
@@ -63,4 +67,8 @@ data class MainUiState(
     val hours: List<HourForecast>,
     val daysSummary: String,
     val days: List<DayForecast>,
+    /** Text mic sub rezumat când datele sunt vechi sau ultima actualizare a eșuat. */
+    val status: String? = null,
+    /** Încă nu există date: cifrele sunt un schelet discret. */
+    val isPlaceholder: Boolean = false,
 )
