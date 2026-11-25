@@ -10,6 +10,8 @@ class WeatherRepository(
     private val api: OpenMeteoApi,
     private val cache: ForecastCache,
     private val clock: () -> Instant = Instant::now,
+    /** Apelat după fiecare reîmprospătare reușită (ex. actualizarea widget-ului). */
+    private val onUpdated: suspend () -> Unit = {},
 ) {
     /** Ultimele date salvate; se actualizează singur după fiecare reîmprospătare reușită. */
     val cached: Flow<CachedForecast?> = cache.cached
@@ -23,5 +25,6 @@ class WeatherRepository(
         }
         OpenMeteoParser.parse(body) // validează înainte de a suprascrie cache-ul
         cache.save(body, location, clock())
+        runCatching { onUpdated() }
     }
 }

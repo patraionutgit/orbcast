@@ -108,6 +108,10 @@ interface Texts {
     val back: String
     val clear: String
 
+    // --- Widget ---
+    /** Widget-ul înainte de primele date. */
+    val widgetEmpty: String
+
     companion object {
         /** Româna pentru dispozitive în română; engleza pentru orice altă limbă. */
         fun forLocale(locale: Locale): Texts = if (locale.language == "ro") RoTexts else EnTexts

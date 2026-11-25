@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Sfera</string>
+    <string name="widget_name">Sfera · vremea</string>
+    <string name="widget_description">Sfera, rezumatul și orele următoare</string>
 </resources>

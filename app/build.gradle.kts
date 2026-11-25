@@ -66,6 +66,9 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.services.location)
 
+    // Widget-ul de pe ecranul principal.
+    implementation(libs.androidx.glance.appwidget)
+
     testImplementation(libs.junit)
 
     // Etapa 7: screenshot tests (Roborazzi + Robolectric, rulează pe JVM, fără emulator).

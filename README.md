@@ -30,6 +30,19 @@ la locația telefonului.
   orașe mari, în `app/src/main/assets/cities.json`. Lista e generată din același geocoding, care
   folosește date [GeoNames](https://www.geonames.org) (licență CC BY 4.0).
 
+## Widget
+
+Widget-ul mediu (4×2) se adaugă de pe ecranul principal: apăsare lungă › *Widget-uri* › *Sfera*.
+Arată sfera în miniatură (culoarea după vreme, razele aprinse după oră), localitatea, starea cu
+minima/maxima, rândul-rezumat și următoarele 5 ore, pe cerul momentului zilei. La atingere
+deschide aplicația.
+
+- Folosește ultimele date din cache, fără request propriu; se redesenează după fiecare
+  reîmprospătare (la deschiderea aplicației și la ~1 h, prin RefreshWorker) și din 30 în 30 de
+  minute din cache (cer, raze, ore).
+- E făcut cu Jetpack Glance (`widget/SferaWidget.kt`); sfera e desenată ca imagine
+  (`widget/OrbBitmap.kt`), iconițele sunt vectori Android (`res/drawable/ic_w_*.xml`).
+
 ## Limbă
 
 Aplicația folosește limba dispozitivului: română pentru telefoanele în română, engleză pentru

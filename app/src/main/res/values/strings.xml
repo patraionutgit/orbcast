@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Sfera</string>
+    <string name="widget_name">Sfera · weather</string>
+    <string name="widget_description">The sphere, the summary and the next hours</string>
 </resources>

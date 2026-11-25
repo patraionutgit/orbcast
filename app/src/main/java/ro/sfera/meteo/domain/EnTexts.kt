@@ -139,4 +139,6 @@ object EnTexts : Texts {
     override val searchTooShort = "Type at least one letter"
     override val back = "Back"
     override val clear = "Clear"
+
+    override val widgetEmpty = "Open Sfera to load the weather"
 }

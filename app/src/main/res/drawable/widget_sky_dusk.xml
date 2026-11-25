@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cerul widget-ului (apus), sus → jos; aproximarea în 3 culori a gradientului din secțiunea 6. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <gradient android:angle="270" android:startColor="#FF1A1446" android:centerColor="#FF893F86" android:endColor="#FFF08A6C" />
+</shape>

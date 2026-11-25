@@ -12,6 +12,8 @@ import ro.sfera.meteo.data.LocationProvider
 import ro.sfera.meteo.data.OpenMeteoApi
 import ro.sfera.meteo.data.RefreshWorker
 import ro.sfera.meteo.data.WeatherRepository
+import ro.sfera.meteo.widget.SferaWidget
+import androidx.glance.appwidget.updateAll
 import java.util.concurrent.TimeUnit
 
 class SferaApp : Application() {
@@ -48,7 +50,12 @@ class AppContainer(context: Context) {
 
     private val appContext = context.applicationContext
 
-    val repository = WeatherRepository(api, ForecastCache(context))
+    // După fiecare reîmprospătare (din aplicație sau din RefreshWorker), widget-ul se redesenează.
+    val repository = WeatherRepository(
+        api = api,
+        cache = ForecastCache(context),
+        onUpdated = { SferaWidget().updateAll(appContext) },
+    )
     val location = LocationProvider(context)
 
     /** Lista de orașe mari inclusă în aplicație, citită o singură dată, la prima căutare. */

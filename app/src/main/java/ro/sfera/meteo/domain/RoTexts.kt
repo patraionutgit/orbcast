@@ -150,4 +150,6 @@ object RoTexts : Texts {
     override val searchTooShort = "Scrie cel puțin o literă"
     override val back = "Înapoi"
     override val clear = "Șterge"
+
+    override val widgetEmpty = "Deschide Sfera ca să încarce vremea"
 }
