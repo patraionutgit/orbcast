@@ -6,6 +6,8 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.create
 import ro.sfera.meteo.data.ForecastCache
+import ro.sfera.meteo.data.GeocodingApi
+import ro.sfera.meteo.data.PlaceSearch
 import ro.sfera.meteo.data.LocationProvider
 import ro.sfera.meteo.data.OpenMeteoApi
 import ro.sfera.meteo.data.RefreshWorker
@@ -38,6 +40,20 @@ class AppContainer(context: Context) {
         .build()
         .create()
 
+    private val geocoding: GeocodingApi = Retrofit.Builder()
+        .baseUrl(GeocodingApi.BASE_URL)
+        .client(http)
+        .build()
+        .create()
+
+    private val appContext = context.applicationContext
+
     val repository = WeatherRepository(api, ForecastCache(context))
     val location = LocationProvider(context)
+
+    /** Lista de orașe mari inclusă în aplicație, citită o singură dată, la prima căutare. */
+    private val bundledCities by lazy {
+        appContext.assets.open("cities.json").bufferedReader().use { PlaceSearch.parseBundled(it.readText()) }
+    }
+    val placeSearch = PlaceSearch(geocoding) { bundledCities }
 }

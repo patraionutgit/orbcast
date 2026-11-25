@@ -35,15 +35,17 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.model.DayForecast
 import ro.sfera.meteo.model.HourForecast
+import ro.sfera.meteo.domain.WeatherCodes
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.ui.icons.SferaIcons
+import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaColors
 
 /** Cardul „Următoarele 8 ore”: coloane de 58, scroll orizontal (secțiunea 12). */
 @Composable
 fun HourlyCard(hours: List<HourForecast>, onMore: () -> Unit, modifier: Modifier = Modifier) {
     GlassCard(modifier) {
-        CardHeader(SferaIcons.Clock, "Următoarele 8 ore", onMore)
+        CardHeader(SferaIcons.Clock, LocalTexts.current.next8Hours, onMore)
         LazyRow(
             contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 16.dp),
         ) {
@@ -54,12 +56,18 @@ fun HourlyCard(hours: List<HourForecast>, onMore: () -> Unit, modifier: Modifier
 
 @Composable
 private fun HourColumn(h: HourForecast) {
+    val texts = LocalTexts.current
     Column(
         modifier = Modifier
             .width(58.dp)
             .clearAndSetSemantics {
-                contentDescription = "Ora ${h.time}, ${iconLabel(h.icon)}, ${h.temperature.removeSuffix("°")} grade, " +
-                    "șanse de precipitații ${h.precipitation}, vânt ${h.wind}"
+                contentDescription = texts.describeHour(
+                    time = h.time,
+                    condition = texts.condition(WeatherCodes.kindOf(h.icon)),
+                    temperature = h.temperature.removeSuffix("°"),
+                    precipitation = h.precipitation,
+                    wind = h.wind,
+                )
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -98,7 +106,7 @@ fun DailyCard(
     modifier: Modifier = Modifier,
 ) {
     GlassCard(modifier) {
-        CardHeader(SferaIcons.Calendar, "Următoarele 14 zile", onMore)
+        CardHeader(SferaIcons.Calendar, LocalTexts.current.next14Days, onMore)
         Text(
             text = summary,
             fontSize = 15.sp,
@@ -122,15 +130,20 @@ fun DailyCard(
 @Composable
 private fun DayRow(d: DayForecast) {
     val showRain = d.precipitationPercent >= 30
+    val texts = LocalTexts.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 66.dp)
             .clearAndSetSemantics {
-                contentDescription = buildString {
-                    append("${d.name}, ${d.date}, ${d.label}, maxim ${d.max.removeSuffix("°")}, minim ${d.min.removeSuffix("°")} grade")
-                    if (showRain) append(", șanse de precipitații ${d.precipitationPercent}%")
-                }
+                contentDescription = texts.describeDay(
+                    name = d.name,
+                    date = d.date,
+                    condition = d.label,
+                    max = d.max.removeSuffix("°"),
+                    min = d.min.removeSuffix("°"),
+                    precipitation = d.precipitationPercent.takeIf { showRain },
+                )
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -190,12 +203,4 @@ fun smallIcon(icon: WeatherIcon): ImageVector = when (icon) {
     WeatherIcon.Cloud -> SferaIcons.Cloud
     WeatherIcon.Rain -> SferaIcons.Rain
     WeatherIcon.Snow -> SferaIcons.Snow
-}
-
-private fun iconLabel(icon: WeatherIcon): String = when (icon) {
-    WeatherIcon.Sun, WeatherIcon.Moon -> "senin"
-    WeatherIcon.PartlyDay, WeatherIcon.PartlyNight -> "parțial înnorat"
-    WeatherIcon.Cloud -> "înnorat"
-    WeatherIcon.Rain -> "ploaie"
-    WeatherIcon.Snow -> "ninsoare"
 }

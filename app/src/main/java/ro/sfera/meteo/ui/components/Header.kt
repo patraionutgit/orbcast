@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.model.SunInfo
 import ro.sfera.meteo.ui.icons.SferaIcons
+import ro.sfera.meteo.ui.theme.LocalTexts
 
 /** Antetul: meniu | localitate + răsărit/apus | căutare (secțiunea 10). */
 @Composable
@@ -46,6 +47,7 @@ fun Header(
     /** Apăsare lungă pe localitate: deschide modul demo (setări ascunse). */
     onLongPressTitle: () -> Unit = {},
 ) {
+    val texts = LocalTexts.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -53,7 +55,7 @@ fun Header(
             .padding(start = 12.dp, end = 12.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HeaderButton(SferaIcons.Menu, "Meniu", 26.dp, onMenu)
+        HeaderButton(SferaIcons.Menu, texts.menu, 26.dp, onMenu)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -81,7 +83,7 @@ fun Header(
                 Icon(SferaIcons.Sunrise, null, Modifier.size(14.dp), tint = Color.Unspecified)
                 Spacer(Modifier.width(6.dp))
                 BasicText(
-                    text = "Răsărit ${sun.sunrise} · Apus ${sun.sunset} · ${sun.daylight} de soare",
+                    text = texts.sunLine(sun.sunrise, sun.sunset, sun.daylight),
                     style = LocalTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.25.sp),
@@ -89,7 +91,7 @@ fun Header(
                 )
             }
         }
-        HeaderButton(SferaIcons.Search, "Caută oraș", 24.dp, onSearch)
+        HeaderButton(SferaIcons.Search, texts.searchCity, 24.dp, onSearch)
     }
 }
 

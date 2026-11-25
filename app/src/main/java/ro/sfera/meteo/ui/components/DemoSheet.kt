@@ -37,22 +37,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.domain.DemoMoment
 import ro.sfera.meteo.domain.DemoSettings
+import ro.sfera.meteo.domain.WeatherCodes
+import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaColors
 import java.time.LocalTime
 import java.time.MonthDay
 
-private val Moments = listOf(
-    DemoMoment.Auto to "auto", DemoMoment.Dawn to "răsărit", DemoMoment.Day to "zi",
-    DemoMoment.Dusk to "apus", DemoMoment.Night to "noapte",
-)
-private val Dates = listOf(
-    null to "azi", MonthDay.of(3, 21) to "21 martie", MonthDay.of(6, 21) to "21 iunie",
-    MonthDay.of(9, 15) to "15 septembrie", MonthDay.of(12, 21) to "21 decembrie",
-)
-/** Vremea forțată, ca cod WMO; null = din date (mock: parțial înnorat). */
-private val Weathers = listOf(
-    null to "parțial înnorat", 0 to "senin", 3 to "înnorat", 61 to "ploaie", 73 to "ninsoare",
-)
+/** Datele din mock-up: azi (null), echinocții și solstiții. */
+private val Dates = listOf(null, MonthDay.of(3, 21), MonthDay.of(6, 21), MonthDay.of(9, 15), MonthDay.of(12, 21))
+
+/** Vremea forțată, ca cod WMO; null = cea reală. */
+private val Weathers = listOf(null, 0, 2, 3, 61, 73)
 
 private const val TIME_STEP_MIN = 5
 
@@ -68,6 +63,7 @@ fun DemoSheet(
     onChange: (DemoSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val texts = LocalTexts.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -83,16 +79,16 @@ fun DemoSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Mod demo", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Pill("Resetează", selected = false, enabled = settings.isActive) { onChange(DemoSettings()) }
+                Text(texts.demoTitle, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Pill(texts.demoReset, selected = false, enabled = settings.isActive) { onChange(DemoSettings()) }
             }
 
-            Section("Oră") {
+            Section(texts.demoTime) {
                 val fixed = settings.fixedTime
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill("reală", selected = fixed == null) { onChange(settings.copy(fixedTime = null)) }
+                    Pill(texts.demoTimeReal, selected = fixed == null) { onChange(settings.copy(fixedTime = null)) }
                     Pill(
-                        text = fixed?.let { "fixă · %02d:%02d".format(it.hour, it.minute) } ?: "fixă",
+                        text = fixed?.let { "${texts.demoTimeFixed} · %02d:%02d".format(it.hour, it.minute) } ?: texts.demoTimeFixed,
                         selected = fixed != null,
                     ) { onChange(settings.copy(fixedTime = fixed ?: LocalTime.NOON)) }
                 }
@@ -117,27 +113,31 @@ fun DemoSheet(
                 }
             }
 
-            Section("Moment", enabled = settings.fixedTime == null) {
+            Section(texts.demoMoment, enabled = settings.fixedTime == null) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Moments.forEach { (moment, label) ->
-                        Pill(label, selected = settings.moment == moment, enabled = settings.fixedTime == null) {
-                            onChange(settings.copy(moment = moment))
-                        }
+                    DemoMoment.entries.forEach { moment ->
+                        Pill(
+                            texts.demoMomentName(moment),
+                            selected = settings.moment == moment,
+                            enabled = settings.fixedTime == null,
+                        ) { onChange(settings.copy(moment = moment)) }
                     }
                 }
             }
 
-            Section("Dată") {
+            Section(texts.demoDate) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dates.forEach { (date, label) ->
+                    Dates.forEach { date ->
+                        val label = date?.let { texts.longDate(it.atYear(2026)) } ?: texts.today.lowercase()
                         Pill(label, selected = settings.date == date) { onChange(settings.copy(date = date)) }
                     }
                 }
             }
 
-            Section("Vreme") {
+            Section(texts.demoWeather) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Weathers.forEach { (code, label) ->
+                    Weathers.forEach { code ->
+                        val label = code?.let { texts.condition(WeatherCodes.condition(it).kind).lowercase() } ?: "auto"
                         Pill(label, selected = settings.weatherCode == code) { onChange(settings.copy(weatherCode = code)) }
                     }
                 }

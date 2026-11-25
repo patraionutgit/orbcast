@@ -50,10 +50,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import ro.sfera.meteo.data.Place
 import ro.sfera.meteo.domain.DemoSettings
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.model.MainUiState
 import ro.sfera.meteo.model.MockWeather
+import ro.sfera.meteo.ui.components.CitySearchDialog
 import ro.sfera.meteo.ui.components.DailyCard
 import ro.sfera.meteo.ui.components.DemoSheet
 import ro.sfera.meteo.ui.components.Header
@@ -79,13 +81,38 @@ fun MainScreen(
     onDemoChange: (DemoSettings) -> Unit = {},
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
+    search: SearchState = SearchState(),
+    onSearchQuery: (String) -> Unit = {},
+    onSelectPlace: (Place) -> Unit = {},
+    onMyLocation: () -> Unit = {},
+    onCloseSearch: () -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var showDemo by rememberSaveable { mutableStateOf(false) }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
 
     if (showDemo) {
         DemoSheet(settings = demo, onChange = onDemoChange, onDismiss = { showDemo = false })
+    }
+    if (showSearch) {
+        CitySearchDialog(
+            state = search,
+            onQueryChange = onSearchQuery,
+            onSelect = { place ->
+                showSearch = false
+                onSelectPlace(place)
+                scope.launch { scroll.animateScrollTo(0) }
+            },
+            onMyLocation = {
+                showSearch = false
+                onMyLocation()
+            },
+            onDismiss = {
+                showSearch = false
+                onCloseSearch()
+            },
+        )
     }
 
     // Un singur ceas pentru toate efectele; la cer senin nu e nimic de animat.
@@ -110,6 +137,7 @@ fun MainScreen(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             onLongPressTitle = { showDemo = true },
+            onSearch = { showSearch = true },
         ) { y -> scope.launch { scroll.animateScrollTo(y) } }
     }
 }
@@ -123,6 +151,7 @@ private fun MainContent(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onLongPressTitle: () -> Unit,
+    onSearch: () -> Unit,
     scrollTo: (Int) -> Unit,
 ) {
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
@@ -171,7 +200,7 @@ private fun MainContent(
                     location = state.location,
                     sun = state.sun,
                     onMenu = { /* Etapa 2+: meniu */ },
-                    onSearch = { /* Etapa 2+: căutare oraș */ },
+                    onSearch = onSearch,
                     onLongPressTitle = onLongPressTitle,
                 )
                 OrbSection(

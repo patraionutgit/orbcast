@@ -47,11 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.Texts
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.model.CurrentWeather
 import ro.sfera.meteo.ui.effects.OrbWeatherEffects
 import ro.sfera.meteo.ui.icons.SferaIcons
+import ro.sfera.meteo.ui.theme.LocalTexts
 import kotlin.math.sqrt
 
 private val SectionHeight = 358.dp
@@ -115,12 +117,13 @@ private fun OrbGlow(style: OrbStyle, modifier: Modifier) {
  */
 @Composable
 private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCategory) {
+    val texts = LocalTexts.current
     val reflection = remember { reflectionPath() }
     Box(
         modifier = Modifier
             .size(OrbDiameter)
             .clip(CircleShape)
-            .clearAndSetSemantics { contentDescription = describe(current) },
+            .clearAndSetSemantics { contentDescription = describe(current, texts) },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(OrbDiameter)) {
@@ -171,7 +174,7 @@ private fun OrbContent(current: CurrentWeather) {
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
         Text(
-            text = "Se simte ca ${current.feelsLike}",
+            text = LocalTexts.current.feelsLike(current.feelsLike),
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.alpha(0.95f),
@@ -258,9 +261,16 @@ private fun orbIcon(icon: WeatherIcon): ImageVector = when (icon) {
 }
 
 /** Descrierea unică pentru TalkBack (secțiunea 16). */
-private fun describe(c: CurrentWeather): String {
+private fun describe(c: CurrentWeather, texts: Texts): String {
     fun n(t: String) = t.removeSuffix("°")
-    return "Acum ${n(c.temperature)} grade, se simte ca ${n(c.feelsLike)}, ${c.condition.lowercase()}, " +
-        "minim ${n(c.min)}, maxim ${n(c.max)}, vânt din ${c.windDirectionName} " +
-        "${c.wind}, umiditate ${c.humidity}"
+    return texts.describeNow(
+        temperature = n(c.temperature),
+        feelsLike = n(c.feelsLike),
+        condition = c.condition,
+        min = n(c.min),
+        max = n(c.max),
+        windName = c.windDirectionName,
+        wind = c.wind,
+        humidity = c.humidity,
+    )
 }

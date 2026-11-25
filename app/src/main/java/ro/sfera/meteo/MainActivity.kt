@@ -9,13 +9,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import ro.sfera.meteo.domain.Texts
 import ro.sfera.meteo.ui.MainScreen
 import ro.sfera.meteo.ui.WeatherViewModel
+import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,18 +34,30 @@ class MainActivity : ComponentActivity() {
         val location = (application as SferaApp).container.location
 
         setContent {
+            // Limba aplicației = limba dispozitivului (sau cea aleasă pentru aplicație în setări).
+            val locale = LocalConfiguration.current.locales[0]
+            val texts = remember(locale) { Texts.forLocale(locale) }
+
             SferaTheme {
                 val vm: WeatherViewModel = viewModel(factory = WeatherViewModel.Factory)
+                LaunchedEffect(locale) { vm.setLocale(locale) }
+
                 // Se opresc singure când aplicația nu e în prim-plan (ticker-ul nu mai rulează).
                 val state by vm.state.collectAsStateWithLifecycle()
                 val demo by vm.demo.collectAsStateWithLifecycle()
                 val refreshing by vm.isRefreshing.collectAsStateWithLifecycle()
+                val search by vm.search.collectAsStateWithLifecycle()
 
                 // Locația aproximativă: cerută o singură dată, la prima pornire; refuzul nu
                 // blochează aplicația (se folosește ultima locație salvată) și nu mai insistăm.
                 val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
                     vm.start()
                 }
+                // Cerută explicit din căutare („Locația mea”): la acceptare, revenim la locația telefonului.
+                val myLocationPermission =
+                    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                        if (granted) vm.useMyLocation()
+                    }
                 LaunchedEffect(Unit) {
                     if (!vm.started) {
                         val prefs = getPreferences(MODE_PRIVATE)
@@ -59,13 +76,23 @@ class MainActivity : ComponentActivity() {
                     onPauseOrDispose { }
                 }
 
-                MainScreen(
-                    state = state,
-                    demo = demo,
-                    onDemoChange = { new -> vm.updateDemo { new } },
-                    isRefreshing = refreshing,
-                    onRefresh = vm::refresh,
-                )
+                CompositionLocalProvider(LocalTexts provides texts) {
+                    MainScreen(
+                        state = state,
+                        demo = demo,
+                        onDemoChange = { new -> vm.updateDemo { new } },
+                        isRefreshing = refreshing,
+                        onRefresh = vm::refresh,
+                        search = search,
+                        onSearchQuery = vm::onSearchQuery,
+                        onSelectPlace = vm::selectPlace,
+                        onMyLocation = {
+                            if (location.hasPermission()) vm.useMyLocation()
+                            else myLocationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        },
+                        onCloseSearch = vm::clearSearch,
+                    )
+                }
             }
         }
     }

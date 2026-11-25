@@ -24,6 +24,14 @@ object SferaIcons {
         line(circle(11f, 11f, 7f), White, 2.2f)
         line("M20 20l-3.5-3.5", White, 2.2f)
     }
+    val Back = icon("Înapoi") { line("M15 18l-6-6 6-6", White, 2.2f) }
+    val Close = icon("Șterge") { line("M6 6l12 12M18 6L6 18", White, 2.2f) }
+    /** Țintă de localizare („Locația mea”). */
+    val Locate = icon("Locația mea") {
+        line(circle(12f, 12f, 7f), White, 2.2f)
+        line(circle(12f, 12f, 2.5f), White, 2.2f, fill = White)
+        line("M12 2v3M12 19v3M2 12h3M19 12h3", White, 2.2f)
+    }
     val Pin = icon("Pin") {
         line("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", White, 2.2f)
         line(circle(12f, 9.5f, 2.5f), White, 2.2f)

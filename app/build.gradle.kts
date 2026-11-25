@@ -29,6 +29,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    androidResources {
+        // Lista de limbi pentru alegerea limbii aplicației din setările Android 13+.
+        generateLocaleConfig = true
+    }
     buildFeatures {
         compose = true
     }

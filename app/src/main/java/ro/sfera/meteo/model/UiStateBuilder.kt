@@ -2,21 +2,24 @@ package ro.sfera.meteo.model
 
 import ro.sfera.meteo.domain.DayPoint
 import ro.sfera.meteo.domain.Forecast
+import ro.sfera.meteo.domain.Format
 import ro.sfera.meteo.domain.HourPoint
-import ro.sfera.meteo.domain.RoFormat
 import ro.sfera.meteo.domain.Scenes
 import ro.sfera.meteo.domain.Summaries
 import ro.sfera.meteo.domain.SunTimes
+import ro.sfera.meteo.domain.Texts
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherCodes
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.domain.isNightAt
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 /**
- * Transformă o prognoză în starea ecranului. Funcție pură: aceleași date de
- * intrare dau mereu același ecran (testabilă fără Android).
+ * Transformă o prognoză în starea ecranului, în limba [Texts] dată. Funcție
+ * pură: aceleași date de intrare dau mereu același ecran (testabilă fără Android).
  */
 object UiStateBuilder {
 
@@ -30,6 +33,7 @@ object UiStateBuilder {
     fun build(
         forecast: Forecast,
         placeName: String,
+        texts: Texts,
         dataNow: LocalDateTime,
         sceneNow: LocalDateTime = dataNow,
         weatherCodeOverride: Int? = null,
@@ -44,6 +48,7 @@ object UiStateBuilder {
         val days = forecast.daily.filter { it.date >= today }.take(14)
         val todayPoint = days.firstOrNull()
         val c = forecast.current
+        val windSector = Format.windSector(c.windDirection)
 
         val hourPoints = forecast.hourly.map { HourPoint(it.time, it.weatherCode, it.precipitationProbability) }
         val next = forecast.hourly.filter { it.time > dataNow }.sortedBy { it.time }.take(8)
@@ -56,40 +61,48 @@ object UiStateBuilder {
             orbStyle = scene.orbStyle,
             rays = scene.rays,
             current = CurrentWeather(
-                temperature = RoFormat.temperature(c.temperature),
-                feelsLike = RoFormat.temperature(c.apparentTemperature),
-                min = todayPoint?.let { RoFormat.temperature(it.temperatureMin) } ?: "–",
-                max = todayPoint?.let { RoFormat.temperature(it.temperatureMax) } ?: "–",
-                condition = WeatherCodes.currentLabel(code, scene.isNight),
-                windDirection = RoFormat.windDirection(c.windDirection),
-                windDirectionName = RoFormat.windDirectionName(c.windDirection),
+                temperature = Format.temperature(c.temperature),
+                feelsLike = Format.temperature(c.apparentTemperature),
+                min = todayPoint?.let { Format.temperature(it.temperatureMin) } ?: "–",
+                max = todayPoint?.let { Format.temperature(it.temperatureMax) } ?: "–",
+                condition = WeatherCodes.currentLabel(code, scene.isNight, texts),
+                windDirection = texts.windShort(windSector),
+                windDirectionName = texts.windName(windSector),
                 windDegrees = c.windDirection.toFloat(),
-                wind = "${kotlin.math.round(c.windSpeedKmh).toInt()} km/h",
+                wind = "${c.windSpeedKmh.roundToInt()} km/h",
                 humidity = "${c.humidity}%",
                 icon = scene.orbIcon,
             ),
-            summary = Summaries.nowcast(dataNow, hourPoints),
+            summary = Summaries.nowcast(dataNow, hourPoints, texts),
             hours = next.map { h ->
                 // Zi/noapte după răsăritul și apusul din ziua orei respective.
                 val night = isNightAt(h.time.atZone(zone).toInstant(), forecast.sunFor(h.time.toLocalDate()))
                 HourForecast(
                     time = "%02d:00".format(h.time.hour),
                     icon = WeatherCodes.icon(WeatherCodes.condition(h.weatherCode).category, night),
-                    temperature = RoFormat.temperature(h.temperature),
+                    temperature = Format.temperature(h.temperature),
                     precipitation = "${h.precipitationProbability}%",
-                    wind = "${kotlin.math.round(h.windSpeedKmh).toInt()} km/h",
+                    wind = "${h.windSpeedKmh.roundToInt()} km/h",
                 )
             },
-            daysSummary = Summaries.fortnight(today, days.map { DayPoint(it.date, it.weatherCode, it.precipitationProbabilityMax) }),
+            daysSummary = Summaries.fortnight(
+                today,
+                days.map { DayPoint(it.date, it.weatherCode, it.precipitationProbabilityMax) },
+                texts,
+            ),
             days = days.map { d ->
                 DayForecast(
-                    date = RoFormat.shortDate(d.date),
-                    name = RoFormat.dayShortName(d.date, today),
+                    date = texts.shortDate(d.date),
+                    name = when (ChronoUnit.DAYS.between(today, d.date)) {
+                        0L -> texts.today
+                        1L -> texts.tomorrow
+                        else -> texts.weekdayShort(d.date.dayOfWeek)
+                    },
                     icon = WeatherCodes.icon(WeatherCodes.condition(d.weatherCode).category, isNight = false),
                     precipitationPercent = d.precipitationProbabilityMax,
-                    label = d.label ?: WeatherCodes.dailyLabel(d.weatherCode),
-                    max = RoFormat.temperature(d.temperatureMax),
-                    min = RoFormat.temperature(d.temperatureMin),
+                    label = d.label ?: WeatherCodes.dailyLabel(d.weatherCode, texts),
+                    max = Format.temperature(d.temperatureMax),
+                    min = Format.temperature(d.temperatureMin),
                 )
             },
             status = status,
@@ -106,6 +119,7 @@ object UiStateBuilder {
         zone: ZoneId,
         now: LocalDateTime,
         message: String,
+        texts: Texts,
     ): MainUiState {
         val scene = Scenes.at(now.atZone(zone).toInstant(), sun, WeatherCategory.Clear)
         return MainUiState(
@@ -120,9 +134,9 @@ object UiStateBuilder {
                 feelsLike = "–°",
                 min = "–",
                 max = "–",
-                condition = "Se încarcă…",
+                condition = texts.loadingCondition,
                 windDirection = "–",
-                windDirectionName = "necunoscută",
+                windDirectionName = "–",
                 windDegrees = 0f,
                 wind = "– km/h",
                 humidity = "–%",
@@ -138,8 +152,8 @@ object UiStateBuilder {
     }
 
     private fun sunInfo(sun: SunTimes, zone: ZoneId) = SunInfo(
-        sunrise = RoFormat.clock(sun.sunrise, zone),
-        sunset = RoFormat.clock(sun.sunset, zone),
-        daylight = RoFormat.daylight(sun.daylight),
+        sunrise = Format.clock(sun.sunrise, zone),
+        sunset = Format.clock(sun.sunset, zone),
+        daylight = Format.daylight(sun.daylight),
     )
 }

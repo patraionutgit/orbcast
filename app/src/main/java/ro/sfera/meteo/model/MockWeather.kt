@@ -4,6 +4,7 @@ import ro.sfera.meteo.domain.CurrentConditions
 import ro.sfera.meteo.domain.DailyPoint
 import ro.sfera.meteo.domain.Forecast
 import ro.sfera.meteo.domain.HourlyPoint
+import ro.sfera.meteo.domain.RoTexts
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -58,8 +59,8 @@ object MockWeather {
         )
     }
 
-    /** Ecranul din imaginea „02-Zi-ora-12”, pentru preview-uri. */
+    /** Ecranul din imaginea „02-Zi-ora-12”, pentru preview-uri și teste. */
     val reference: MainUiState by lazy {
-        UiStateBuilder.build(forecast, LOCATION, dataNow = date.atTime(12, 0))
+        UiStateBuilder.build(forecast, LOCATION, RoTexts, dataNow = date.atTime(12, 0))
     }
 }

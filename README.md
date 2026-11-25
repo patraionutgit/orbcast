@@ -19,6 +19,24 @@ moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
 - [x] **Etapa 5**: efecte meteo animate (nori, ploaie, ninsoare) în sferă și pe ecran, blur prin carduri (Android 12+), oprire la „Elimină animațiile” și în fundal
 - [x] **Etapa 6**: date reale (Open-Meteo), locație + nume localitate, cache offline, pull-to-refresh, schelet de încărcare, reîmprospătare periodică ~1 h
 
+## Căutare de oraș
+
+Butonul lupă deschide căutarea: sugestiile apar pe măsură ce scrii („Bu” → Buenos Aires,
+București, Budapesta, Buzău…). Orașul ales rămâne fixat și după repornire; „Locația mea” revine
+la locația telefonului.
+
+- De la 3 litere, sugestiile vin din [geocoding-ul Open-Meteo](https://open-meteo.com/en/docs/geocoding-api).
+- Pentru 1–2 litere (unde API-ul caută doar nume exacte), aplicația are o listă proprie cu ~200 de
+  orașe mari, în `app/src/main/assets/cities.json`. Lista e generată din același geocoding, care
+  folosește date [GeoNames](https://www.geonames.org) (licență CC BY 4.0).
+
+## Limbă
+
+Aplicația folosește limba dispozitivului: română pentru telefoanele în română, engleză pentru
+orice altă limbă. Pe Android 13+, limba se poate alege și doar pentru aplicație
+(*Setări › Aplicații › Sfera › Limbă*). Textele sunt în `domain/RoTexts.kt` și `domain/EnTexts.kt`;
+o limbă nouă înseamnă încă o implementare a interfeței `Texts`.
+
 ## Date și locație
 
 - Prognoza vine de la [Open-Meteo](https://open-meteo.com): gratuit pentru uz personal, fără cheie API
@@ -45,7 +63,7 @@ Din linia de comandă: `.\gradlew.bat assembleDebug` (cu `JAVA_HOME` setat pe JD
 app/src/main/java/ro/sfera/meteo/
   MainActivity.kt
   domain/       logică pură, fără Android: SunCalc, DayPhase, Rays, Weather (coduri WMO),
-                Scene (sferă + raze), Summaries (rezumate), RoFormat (texte în română)
+                Scene (sferă + raze), Summaries (rezumate), Texts/RoTexts/EnTexts (texte), Format
   model/        UiModel.kt (stări UI), MockWeather.kt (datele din imagini)
   ui/MainScreen.kt
   ui/components/ Sky, Cloud, Orb, OrbStyle, Header, GlassCard, ForecastCards

@@ -10,57 +10,67 @@ enum class WeatherCategory {
 /** Fenomene care merită pe viitor efecte proprii. */
 enum class WeatherSpecial { None, Fog, Storm }
 
-/** Un cod WMO tradus: categorie vizuală, text și fenomen special. */
+/** Starea vremii, independentă de limbă; textul vine din [Texts]. */
+enum class ConditionKind {
+    Clear, MostlyClear, PartlyCloudy, Cloudy, Fog,
+    Drizzle, FreezingDrizzle, LightRain, Rain, HeavyRain, FreezingRain,
+    LightSnow, Snow, HeavySnow, Showers, HeavyShowers, SnowShowers,
+    Thunderstorm, ThunderstormHail,
+}
+
+/** Un cod WMO tradus: categorie vizuală, stare și fenomen special. */
 data class WeatherCondition(
     val code: Int,
     val category: WeatherCategory,
-    val label: String,
+    val kind: ConditionKind,
     val special: WeatherSpecial = WeatherSpecial.None,
 )
 
 /** Ce iconiță de vreme se desenează. */
 enum class WeatherIcon { Sun, Moon, PartlyDay, PartlyNight, Cloud, Rain, Snow }
 
-/** Maparea codurilor WMO → categorie, text, iconiță (secțiunea 14). */
+/** Maparea codurilor WMO → categorie, stare, iconiță (secțiunea 14). */
 object WeatherCodes {
 
     fun condition(code: Int): WeatherCondition {
-        val (category, label, special) = when (code) {
-            0 -> Triple(WeatherCategory.Clear, "Senin", WeatherSpecial.None)
-            1 -> Triple(WeatherCategory.Clear, "Mai mult senin", WeatherSpecial.None)
-            2 -> Triple(WeatherCategory.PartlyCloudy, "Parțial înnorat", WeatherSpecial.None)
-            3 -> Triple(WeatherCategory.Cloudy, "Înnorat", WeatherSpecial.None)
-            45, 48 -> Triple(WeatherCategory.Cloudy, "Ceață", WeatherSpecial.Fog)
-            51, 53, 55 -> Triple(WeatherCategory.Rain, "Burniță", WeatherSpecial.None)
-            56, 57 -> Triple(WeatherCategory.Rain, "Burniță înghețată", WeatherSpecial.None)
-            61 -> Triple(WeatherCategory.Rain, "Ploaie ușoară", WeatherSpecial.None)
-            63 -> Triple(WeatherCategory.Rain, "Ploaie", WeatherSpecial.None)
-            65 -> Triple(WeatherCategory.Rain, "Ploaie torențială", WeatherSpecial.None)
-            66, 67 -> Triple(WeatherCategory.Rain, "Ploaie înghețată", WeatherSpecial.None)
-            71 -> Triple(WeatherCategory.Snow, "Ninsoare slabă", WeatherSpecial.None)
-            73 -> Triple(WeatherCategory.Snow, "Ninsoare", WeatherSpecial.None)
-            75, 77 -> Triple(WeatherCategory.Snow, "Ninsoare abundentă", WeatherSpecial.None)
-            80, 81 -> Triple(WeatherCategory.Rain, "Averse", WeatherSpecial.None)
-            82 -> Triple(WeatherCategory.Rain, "Averse puternice", WeatherSpecial.None)
-            85, 86 -> Triple(WeatherCategory.Snow, "Averse de ninsoare", WeatherSpecial.None)
-            95 -> Triple(WeatherCategory.Rain, "Furtună", WeatherSpecial.Storm)
-            96, 99 -> Triple(WeatherCategory.Rain, "Furtună cu grindină", WeatherSpecial.Storm)
+        val (category, kind) = when (code) {
+            0 -> WeatherCategory.Clear to ConditionKind.Clear
+            1 -> WeatherCategory.Clear to ConditionKind.MostlyClear
+            2 -> WeatherCategory.PartlyCloudy to ConditionKind.PartlyCloudy
+            3 -> WeatherCategory.Cloudy to ConditionKind.Cloudy
+            45, 48 -> WeatherCategory.Cloudy to ConditionKind.Fog
+            51, 53, 55 -> WeatherCategory.Rain to ConditionKind.Drizzle
+            56, 57 -> WeatherCategory.Rain to ConditionKind.FreezingDrizzle
+            61 -> WeatherCategory.Rain to ConditionKind.LightRain
+            63 -> WeatherCategory.Rain to ConditionKind.Rain
+            65 -> WeatherCategory.Rain to ConditionKind.HeavyRain
+            66, 67 -> WeatherCategory.Rain to ConditionKind.FreezingRain
+            71 -> WeatherCategory.Snow to ConditionKind.LightSnow
+            73 -> WeatherCategory.Snow to ConditionKind.Snow
+            75, 77 -> WeatherCategory.Snow to ConditionKind.HeavySnow
+            80, 81 -> WeatherCategory.Rain to ConditionKind.Showers
+            82 -> WeatherCategory.Rain to ConditionKind.HeavyShowers
+            85, 86 -> WeatherCategory.Snow to ConditionKind.SnowShowers
+            95 -> WeatherCategory.Rain to ConditionKind.Thunderstorm
+            96, 99 -> WeatherCategory.Rain to ConditionKind.ThunderstormHail
             // Cod necunoscut: cea mai neutră variantă.
-            else -> Triple(WeatherCategory.Cloudy, "Înnorat", WeatherSpecial.None)
+            else -> WeatherCategory.Cloudy to ConditionKind.Cloudy
         }
-        return WeatherCondition(code, category, label, special)
+        val special = when (kind) {
+            ConditionKind.Fog -> WeatherSpecial.Fog
+            ConditionKind.Thunderstorm, ConditionKind.ThunderstormHail -> WeatherSpecial.Storm
+            else -> WeatherSpecial.None
+        }
+        return WeatherCondition(code, category, kind, special)
     }
 
     /** Textul stării curente (în sferă). Noaptea, codurile 1–2 devin „Mai mult senin”. */
-    fun currentLabel(code: Int, isNight: Boolean): String =
-        if (isNight && (code == 1 || code == 2)) "Mai mult senin" else condition(code).label
+    fun currentLabel(code: Int, isNight: Boolean, texts: Texts): String =
+        if (isNight && (code == 1 || code == 2)) texts.condition(ConditionKind.MostlyClear)
+        else texts.condition(condition(code).kind)
 
-    /** Textul din lista pe 14 zile: „Însorit” în loc de „Senin”. */
-    fun dailyLabel(code: Int): String = when (code) {
-        0 -> "Însorit"
-        1 -> "Mai mult însorit"
-        else -> condition(code).label
-    }
+    /** Textul din lista pe 14 zile („Însorit” în loc de „Senin”). */
+    fun dailyLabel(code: Int, texts: Texts): String = texts.dailyCondition(condition(code).kind)
 
     /** Iconița mică (ore, zile). Noaptea: soare → lună, parțial înnorat → lună + nor. */
     fun icon(category: WeatherCategory, isNight: Boolean): WeatherIcon = when (category) {
@@ -77,5 +87,14 @@ object WeatherCodes {
         WeatherCategory.Cloudy -> WeatherIcon.Cloud
         WeatherCategory.Rain -> WeatherIcon.Rain
         WeatherCategory.Snow -> WeatherIcon.Snow
+    }
+
+    /** Starea reprezentată de o iconiță (pentru descrierile TalkBack). */
+    fun kindOf(icon: WeatherIcon): ConditionKind = when (icon) {
+        WeatherIcon.Sun, WeatherIcon.Moon -> ConditionKind.Clear
+        WeatherIcon.PartlyDay, WeatherIcon.PartlyNight -> ConditionKind.PartlyCloudy
+        WeatherIcon.Cloud -> ConditionKind.Cloudy
+        WeatherIcon.Rain -> ConditionKind.Rain
+        WeatherIcon.Snow -> ConditionKind.Snow
     }
 }

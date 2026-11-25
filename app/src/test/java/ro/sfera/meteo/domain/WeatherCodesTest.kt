@@ -18,12 +18,12 @@ class WeatherCodesTest {
     }
 
     @Test fun labels() {
-        assertEquals("Parțial înnorat", WeatherCodes.condition(2).label)
-        assertEquals("Ceață", WeatherCodes.condition(45).label)
-        assertEquals("Ploaie ușoară", WeatherCodes.condition(61).label)
-        assertEquals("Averse", WeatherCodes.condition(80).label)
-        assertEquals("Ninsoare slabă", WeatherCodes.condition(71).label)
-        assertEquals("Furtună cu grindină", WeatherCodes.condition(99).label)
+        assertEquals("Parțial înnorat", RoTexts.condition(WeatherCodes.condition(2).kind))
+        assertEquals("Ceață", RoTexts.condition(WeatherCodes.condition(45).kind))
+        assertEquals("Ploaie ușoară", RoTexts.condition(WeatherCodes.condition(61).kind))
+        assertEquals("Averse", RoTexts.condition(WeatherCodes.condition(80).kind))
+        assertEquals("Ninsoare slabă", RoTexts.condition(WeatherCodes.condition(71).kind))
+        assertEquals("Furtună cu grindină", RoTexts.condition(WeatherCodes.condition(99).kind))
     }
 
     @Test fun specials() {
@@ -35,17 +35,17 @@ class WeatherCodesTest {
     @Test fun unknownCodeFallsBackToCloudy() = assertEquals(WeatherCategory.Cloudy, category(42))
 
     @Test fun currentLabelAtNight() {
-        assertEquals("Parțial înnorat", WeatherCodes.currentLabel(2, isNight = false))
-        assertEquals("Mai mult senin", WeatherCodes.currentLabel(2, isNight = true))
-        assertEquals("Mai mult senin", WeatherCodes.currentLabel(1, isNight = true))
-        assertEquals("Senin", WeatherCodes.currentLabel(0, isNight = true))
-        assertEquals("Ploaie", WeatherCodes.currentLabel(63, isNight = true))
+        assertEquals("Parțial înnorat", WeatherCodes.currentLabel(2, isNight = false, RoTexts))
+        assertEquals("Mai mult senin", WeatherCodes.currentLabel(2, isNight = true, RoTexts))
+        assertEquals("Mai mult senin", WeatherCodes.currentLabel(1, isNight = true, RoTexts))
+        assertEquals("Senin", WeatherCodes.currentLabel(0, isNight = true, RoTexts))
+        assertEquals("Ploaie", WeatherCodes.currentLabel(63, isNight = true, RoTexts))
     }
 
     @Test fun dailyLabels() {
-        assertEquals("Însorit", WeatherCodes.dailyLabel(0))
-        assertEquals("Mai mult însorit", WeatherCodes.dailyLabel(1))
-        assertEquals("Înnorat", WeatherCodes.dailyLabel(3))
+        assertEquals("Însorit", WeatherCodes.dailyLabel(0, RoTexts))
+        assertEquals("Mai mult însorit", WeatherCodes.dailyLabel(1, RoTexts))
+        assertEquals("Înnorat", WeatherCodes.dailyLabel(3, RoTexts))
     }
 
     @Test fun iconsSwitchAtNight() {

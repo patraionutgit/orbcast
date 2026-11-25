@@ -23,6 +23,9 @@ object Summaries {
     /** Pragul de la care o oră/zi „are” precipitații. */
     const val PRECIPITATION_THRESHOLD = 50
 
+    /** Câte ore înainte se uită rândul-rezumat (trece și peste miezul nopții, ca în mock-up). */
+    const val NOWCAST_HOURS = 12
+
     /**
      * Primele [count] ore strict după [now], începând cu ora următoare întreagă
      * (la 12:00 → 13:00…; la 13:40 → 14:00…).
@@ -30,40 +33,30 @@ object Summaries {
     fun nextHours(now: LocalDateTime, hours: List<HourPoint>, count: Int = 8): List<HourPoint> =
         hours.filter { it.time > now }.sortedBy { it.time }.take(count)
 
-    /** Câte ore înainte se uită rândul-rezumat (trece și peste miezul nopții, ca în mock-up). */
-    const val NOWCAST_HOURS = 12
-
     /**
      * Se uită la următoarele [NOWCAST_HOURS] ore:
      * - prima oră cu precipitații ≥ 50% → „Ploaie ușoară de la ora 17:00”
-     *   (textul vine din codul WMO al acelei ore: „Ninsoare…”, „Averse…”);
+     *   (starea vine din codul WMO al acelei ore: „Ninsoare…”, „Averse…”);
      * - altfel „Fără precipitații în următoarele 12 ore”.
      */
-    fun nowcast(now: LocalDateTime, hours: List<HourPoint>): String {
+    fun nowcast(now: LocalDateTime, hours: List<HourPoint>, texts: Texts): String {
         val horizon = hours.filter { it.time > now }.sortedBy { it.time }.take(NOWCAST_HOURS)
-
         val first = horizon.firstOrNull { it.precipitationProbability >= PRECIPITATION_THRESHOLD }
-        if (first != null) {
-            return "${precipitationLabel(first.weatherCode)} de la ora %02d:00".format(first.time.hour)
-        }
-        return when (val n = horizon.size) {
-            0 -> "Fără date pentru orele următoare"
-            1 -> "Fără precipitații în următoarea oră"
-            in 2..19 -> "Fără precipitații în următoarele $n ore"
-            else -> "Fără precipitații în următoarele $n de ore"
-        }
+        if (first != null) return texts.precipitationFrom(precipitationLabel(first.weatherCode, texts), first.time.hour)
+        return if (horizon.isEmpty()) texts.noHourlyData else texts.noPrecipitationHours(horizon.size)
     }
 
     /**
      * Grupează primele zile consecutive cu ploaie și menționează prima zi cu
      * ninsoare, ex.: „Ploaie de mâine până sâmbătă. Ninsoare slabă joi, 3 decembrie.”
      */
-    fun fortnight(today: LocalDate, days: List<DayPoint>): String {
+    fun fortnight(today: LocalDate, days: List<DayPoint>, texts: Texts): String {
         val sorted = days.sortedBy { it.date }
         fun category(d: DayPoint) = WeatherCodes.condition(d.weatherCode).category
         fun wet(d: DayPoint) = d.precipitationProbability >= PRECIPITATION_THRESHOLD
 
-        val sentences = mutableListOf<String>()
+        // (data, propoziție): la final, în ordine cronologică („Ninsoare azi. Ploaie mâine.”).
+        val sentences = mutableListOf<Pair<LocalDate, String>>()
 
         val rainStart = sorted.indexOfFirst { wet(it) && category(it) == WeatherCategory.Rain }
         if (rainStart >= 0) {
@@ -72,29 +65,29 @@ object Summaries {
                 sorted[rainEnd + 1].date == sorted[rainEnd].date.plusDays(1) &&
                 wet(sorted[rainEnd + 1]) && category(sorted[rainEnd + 1]) == WeatherCategory.Rain
             ) rainEnd++
-            val from = RoFormat.dayReference(sorted[rainStart].date, today)
-            sentences += if (rainEnd == rainStart) {
-                "Ploaie $from."
+            val from = DayRef.of(sorted[rainStart].date, today)
+            sentences += sorted[rainStart].date to if (rainEnd == rainStart) {
+                texts.rainOn(from)
             } else {
-                "Ploaie de $from până ${RoFormat.dayReference(sorted[rainEnd].date, today)}."
+                texts.rainFromTo(from, DayRef.of(sorted[rainEnd].date, today))
             }
         }
 
         val snow = sorted.firstOrNull { wet(it) && category(it) == WeatherCategory.Snow }
         if (snow != null) {
-            val label = WeatherCodes.condition(snow.weatherCode).label
-            sentences += "$label ${RoFormat.dayReference(snow.date, today, alwaysWithDate = true)}."
+            val label = texts.condition(WeatherCodes.condition(snow.weatherCode).kind)
+            sentences += snow.date to texts.snowOn(label, DayRef.of(snow.date, today, alwaysWithDate = true))
         }
 
         return if (sentences.isEmpty()) {
-            "Fără precipitații în următoarele ${sorted.size} zile."
+            texts.noPrecipitationDays(sorted.size)
         } else {
-            sentences.joinToString(" ")
+            sentences.sortedBy { it.first }.joinToString(" ") { it.second }
         }
     }
 
-    private fun precipitationLabel(code: Int): String {
+    private fun precipitationLabel(code: Int, texts: Texts): String {
         val condition = WeatherCodes.condition(code)
-        return if (condition.category.isPrecipitation) condition.label else "Precipitații"
+        return if (condition.category.isPrecipitation) texts.condition(condition.kind) else texts.precipitationGeneric
     }
 }

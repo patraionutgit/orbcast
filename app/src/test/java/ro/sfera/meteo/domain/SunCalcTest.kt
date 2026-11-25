@@ -10,8 +10,8 @@ class SunCalcTest {
 
     private fun assertSun(date: LocalDate, rise: String, set: String) {
         val sun = SunCalc.sunTimes(date, LAT, LON)
-        assertEquals("răsărit $date", rise, RoFormat.clock(sun.sunrise, BUCHAREST))
-        assertEquals("apus $date", set, RoFormat.clock(sun.sunset, BUCHAREST))
+        assertEquals("răsărit $date", rise, Format.clock(sun.sunrise, BUCHAREST))
+        assertEquals("apus $date", set, Format.clock(sun.sunset, BUCHAREST))
     }
 
     // Exemplele verificate din secțiunea 8 (Popești-Leordeni).

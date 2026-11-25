@@ -6,7 +6,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ro.sfera.meteo.domain.DayPhase
+import ro.sfera.meteo.domain.EnTexts
 import ro.sfera.meteo.domain.OrbStyleKey
+import ro.sfera.meteo.domain.RoTexts
 import ro.sfera.meteo.domain.SunCalc
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
@@ -49,7 +51,7 @@ class UiStateBuilderTest {
     }
 
     @Test fun demoWeatherOverridesCurrentOnly() {
-        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, weatherCodeOverride = 73)
+        val s = UiStateBuilder.build(forecast, "X", RoTexts, dataNow = noon, weatherCodeOverride = 73)
         assertEquals(WeatherCategory.Snow, s.category)
         assertEquals("Ninsoare", s.current.condition)
         assertEquals(OrbStyleKey.Snow, s.orbStyle)
@@ -57,20 +59,34 @@ class UiStateBuilderTest {
     }
 
     @Test fun nightSceneFromSceneTime() {
-        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, sceneNow = MockWeather.date.atTime(22, 0))
+        val s = UiStateBuilder.build(forecast, "X", RoTexts, dataNow = noon, sceneNow = MockWeather.date.atTime(22, 0))
         assertEquals(DayPhase.Night, s.phase)
         assertNull(s.rays)
         assertEquals("Mai mult senin", s.current.condition)
     }
 
+    /** Același ecran, în engleză. */
+    @Test fun englishScreen() {
+        val s = UiStateBuilder.build(forecast, "Bucharest", EnTexts, dataNow = noon)
+        assertEquals("Partly cloudy", s.current.condition)
+        assertEquals("NW", s.current.windDirection)
+        assertEquals("north-west", s.current.windDirectionName)
+        assertEquals("Light rain from 17:00", s.summary)
+        assertEquals("Today", s.days[0].name)
+        assertEquals("Tomorrow", s.days[1].name)
+        assertEquals("Fri", s.days[2].name)
+        assertEquals("Showers", s.days[1].label)
+        assertEquals("Rain from tomorrow to Saturday. Light snow on Thursday, December 3.", s.daysSummary)
+    }
+
     @Test fun statusIsPassedThrough() {
-        val s = UiStateBuilder.build(forecast, "X", dataNow = noon, status = "Actualizat acum 2 ore")
+        val s = UiStateBuilder.build(forecast, "X", RoTexts, dataNow = noon, status = "Actualizat acum 2 ore")
         assertEquals("Actualizat acum 2 ore", s.status)
     }
 
     @Test fun placeholderKeepsRealSkyButSkeletonNumbers() {
         val sun = SunCalc.sunTimes(MockWeather.date, MockWeather.LAT, MockWeather.LON)
-        val s = UiStateBuilder.placeholder("Popești-Leordeni", sun, MockWeather.zone, noon, "Se încarcă vremea…")
+        val s = UiStateBuilder.placeholder("Popești-Leordeni", sun, MockWeather.zone, noon, "Se încarcă vremea…", RoTexts)
         assertTrue(s.isPlaceholder)
         assertEquals(DayPhase.Day, s.phase)
         assertEquals(9, s.rays!!.count)

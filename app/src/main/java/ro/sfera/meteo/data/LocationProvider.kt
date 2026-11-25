@@ -16,6 +16,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import ro.sfera.meteo.domain.Format
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.math.cos
@@ -51,10 +52,10 @@ class LocationProvider(context: Context) {
         }.getOrNull()?.let { Coordinates(it.latitude, it.longitude) }
     }
 
-    /** Numele localității („Popești-Leordeni”); null dacă nu există geocoder sau rețea. */
+    /** Numele localității, în limba dispozitivului; null dacă nu există geocoder sau rețea. */
     suspend fun placeName(at: Coordinates): String? = withContext(Dispatchers.IO) {
         if (!Geocoder.isPresent()) return@withContext null
-        val geocoder = Geocoder(context, Locale.forLanguageTag("ro-RO"))
+        val geocoder = Geocoder(context, Locale.getDefault())
         val address: Address? = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 withTimeoutOrNull(8_000) {
@@ -70,7 +71,9 @@ class LocationProvider(context: Context) {
                 geocoder.getFromLocation(at.latitude, at.longitude, 1)?.firstOrNull()
             }
         }.getOrNull()
-        address?.let { it.locality ?: it.subAdminArea ?: it.adminArea }
+        address?.let { it.locality ?: it.subAdminArea ?: it.adminArea }?.let { name ->
+            if (address.countryCode == "RO" || address.countryCode == "MD") Format.fixRomanianDiacritics(name) else name
+        }
     }
 }
 
