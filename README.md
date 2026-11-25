@@ -32,9 +32,10 @@ la locația telefonului.
 
 ## Widget-uri
 
-Un singur widget „Sfera”, redimensionabil între **1×2 și 4×4** (rânduri × coloane), cu câte un
-aranjament pe prag, după imaginile 14–18: se adaugă de pe ecranul principal (apăsare lungă ›
-*Widget-uri* › *Sfera*, implicit 2×2) și se trage de margini ca să treci prin mărimi.
+Widget-ul „Sfera”, în **6 mărimi, de la 1×2 la 4×4** (rânduri × coloane), cu câte un
+aranjament pe mărime, după imaginile 14–18. În lista de widget-uri apare câte o intrare pe mărime
+(„Sfera 1×2” … „Sfera 4×4”, pentru launcher-ele care arată o singură mărime pe intrare, ca
+Xiaomi); toate sunt același widget responsive și, unde launcher-ul permite, se pot redimensiona.
 
 | Mărime | Conținut |
 |---|---|

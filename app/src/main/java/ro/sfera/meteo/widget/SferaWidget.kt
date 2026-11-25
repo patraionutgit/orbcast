@@ -85,7 +85,27 @@ class SferaWidget : GlanceAppWidget() {
     }
 }
 
+/**
+ * Intrările din lista de widget-uri, câte una pe mărime (unele launcher-e, ex. Xiaomi,
+ * arată o singură mărime pe intrare). Toate afișează același [SferaWidget] responsive.
+ * [SferaWidgetReceiver] e intrarea 2×4 (numele vechi, ca widget-urile deja puse să meargă).
+ */
 class SferaWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SferaWidget()
+}
+class SferaWidget1x2Receiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SferaWidget()
+}
+class SferaWidget2x2Receiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SferaWidget()
+}
+class SferaWidget1x4Receiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SferaWidget()
+}
+class SferaWidget3x4Receiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SferaWidget()
+}
+class SferaWidget4x4Receiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SferaWidget()
 }
 

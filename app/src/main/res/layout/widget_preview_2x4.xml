@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Previzualizarea scalabilă din lista de widget-uri (Android 12+): widget-ul 2×2 din imaginea 15. -->
+<!-- Previzualizarea scalabilă (Android 12+) a widget-ului 2×4, din imaginea 15. -->
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:contentDescription="@string/widget_description"
     android:scaleType="fitCenter"
-    android:src="@drawable/widget_preview" />
+    android:src="@drawable/widget_preview_2x4" />

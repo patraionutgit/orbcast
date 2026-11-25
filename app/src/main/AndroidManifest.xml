@@ -26,17 +26,72 @@
             </intent-filter>
         </activity>
 
-        <!-- Widget-ul de pe ecranul principal (4×2). -->
+        <!-- Widget-urile: câte o intrare pe mărime (R rânduri × C coloane), același widget responsive. -->
         <receiver
-            android:name=".widget.SferaWidgetReceiver"
+            android:name=".widget.SferaWidget1x2Receiver"
             android:exported="true"
-            android:label="@string/widget_name">
+            android:label="@string/widget_name_1x2">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/sfera_widget_info" />
+                android:resource="@xml/sfera_widget_1x2" />
+        </receiver>
+        <receiver
+            android:name=".widget.SferaWidget2x2Receiver"
+            android:exported="true"
+            android:label="@string/widget_name_2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sfera_widget_2x2" />
+        </receiver>
+        <receiver
+            android:name=".widget.SferaWidget1x4Receiver"
+            android:exported="true"
+            android:label="@string/widget_name_1x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sfera_widget_1x4" />
+        </receiver>
+        <receiver
+            android:name=".widget.SferaWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name_2x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sfera_widget_2x4" />
+        </receiver>
+        <receiver
+            android:name=".widget.SferaWidget3x4Receiver"
+            android:exported="true"
+            android:label="@string/widget_name_3x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sfera_widget_3x4" />
+        </receiver>
+        <receiver
+            android:name=".widget.SferaWidget4x4Receiver"
+            android:exported="true"
+            android:label="@string/widget_name_4x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sfera_widget_4x4" />
         </receiver>
 
         <!--
