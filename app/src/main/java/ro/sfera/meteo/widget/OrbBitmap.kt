@@ -13,66 +13,82 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import ro.sfera.meteo.domain.OrbStyleKey
 import ro.sfera.meteo.domain.RayState
+import ro.sfera.meteo.domain.Stars
 import ro.sfera.meteo.ui.components.orbStyle
 import ro.sfera.meteo.ui.theme.SferaColors
 import kotlin.math.sqrt
 
 /**
- * Sfera în miniatură pentru widget, desenată într-un Bitmap (Glance nu poate desena
- * liber). Aceleași proporții și culori ca în aplicație: totul e în „unități de
- * design” pe un pătrat de 358 (sfera are 316, razele 162–177 de la centru).
+ * Mărimile sferei mini din widget (secțiunea 21.4): suprafața totală S (cu raze),
+ * diametrul sferei D, razele (lungime × lățime), glow-ul și mărimea temperaturii.
+ */
+enum class OrbSpec(
+    val sizeDp: Int,
+    val diameterDp: Int,
+    val rayLengthDp: Float,
+    val rayWidthDp: Float,
+    val glowDp: Float,
+    val temperatureSp: Int,
+) {
+    S64(64, 44, 7f, 3f, 14f, 17),
+    S100(100, 74, 9f, 4f, 24f, 26),
+    S110(110, 82, 10f, 4f, 26f, 28),
+}
+
+/**
+ * Desenul widget-ului pe Bitmap (Glance nu poate desena gradiente radiale, glow sau
+ * raze rotite). Aceleași valori ca în aplicație: OrbStyle (culorile pe vreme și
+ * moment), RayState (câte raze, cât e aprinsă fiecare), Stars (poziții deterministe).
  */
 object OrbBitmap {
 
-    private const val BOX = 358f
-    private const val ORB = 316f
-    private const val RAY_INNER = 162f
-    private const val RAY_LENGTH = 15f
-    private const val RAY_WIDTH = 4f
+    /** Densitatea maximă la care se desenează (bitmap-urile widget-ului trebuie să rămână mici). */
+    private const val MAX_DENSITY = 2.5f
 
-    fun render(key: OrbStyleKey, rays: RayState?, sizePx: Int): Bitmap {
-        val style = orbStyle(key)
+    fun render(key: OrbStyleKey, rays: RayState?, spec: OrbSpec, density: Float): Bitmap {
+        val d = density.coerceAtMost(MAX_DENSITY)
+        val sizePx = (spec.sizeDp * d).toInt()
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val u = sizePx / BOX // pixeli pe unitate de design
+        val style = orbStyle(key)
         val c = sizePx / 2f
-        val r = ORB / 2f * u
+        val r = spec.diameterDp / 2f * d
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        // Strălucirea exterioară: inel care se stinge în afara sferei (mai scurt decât în
-        // aplicație, ca să încapă în pătrat).
-        val outer = (r + style.glowBlur.value * u * 0.5f).coerceAtMost(c)
+        // Glow: inel în culoarea de glow a cheii, de la marginea sferei spre exterior.
+        val outer = (r + spec.glowDp * d).coerceAtMost(c)
         val edge = r / outer
         paint.shader = RadialGradient(
             c, c, outer,
-            intArrayOf(0, 0, style.glow.withAlpha(0.5f), style.glow.withAlpha(0.16f), 0),
+            intArrayOf(0, 0, style.glow.withAlpha(0.55f), style.glow.withAlpha(0.18f), 0),
             floatArrayOf(0f, edge - 0.001f, edge, edge + (1 - edge) * 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(c, c, outer, paint)
 
-        // Umplerea: gradient radial centrat la (50%, 30%) din sferă, „farthest-corner”.
+        // Umplerea radială, centrată la (50%, 30%) din sferă, „farthest-corner”.
         val top = c - r
-        val d = 2 * r
-        val farthest = sqrt((d * 0.5f) * (d * 0.5f) + (d * 0.7f) * (d * 0.7f))
+        val diameter = 2 * r
+        val farthest = sqrt((diameter * 0.5f) * (diameter * 0.5f) + (diameter * 0.7f) * (diameter * 0.7f))
         paint.shader = RadialGradient(
-            c, top + d * 0.3f, farthest,
+            c, top + diameter * 0.3f, farthest,
             intArrayOf(style.fill0.toArgb(), style.fillMid.toArgb(), style.fill100.toArgb()),
             floatArrayOf(0f, style.midStop, 1f),
             Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(c, c, r, paint)
 
-        // Umbra interioară jos.
-        val insetTop = top + d - (style.insetOffset.value + style.insetBlur.value * 1.5f) * u
-        paint.shader = LinearGradient(0f, insetTop, 0f, top + d, 0, style.inset.toArgb(), Shader.TileMode.CLAMP)
+        // Umbra interioară jos (proporțională cu cea din sfera de 316 a aplicației).
+        val scale = diameter / 316f
+        val insetTop = top + diameter - (style.insetOffset.value + style.insetBlur.value * 1.5f) * scale
+        paint.shader = LinearGradient(0f, insetTop, 0f, top + diameter, 0, style.inset.toArgb(), Shader.TileMode.CLAMP)
         canvas.drawCircle(c, c, r, paint)
         paint.shader = null
 
-        // Reflexia de sticlă (semiluna de sus), în coordonatele sferei de 316.
+        // Arcul de reflexie sus (aceeași formă ca în aplicație, scalată la D).
         canvas.save()
         canvas.translate(c - r, top)
-        canvas.scale(u, u)
+        canvas.scale(scale, scale)
         val reflection = Path().apply {
             moveTo(14f, 154f)
             arcTo(RectF(14f, 10f, 302f, 298f), 180f, 180f, false)
@@ -83,46 +99,66 @@ object OrbBitmap {
         canvas.drawPath(reflection, paint)
         canvas.restore()
 
-        // Chenarul.
+        // Chenar 1 rgba(255,255,255,0.45).
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (1.5f * u).coerceAtLeast(1f)
+        paint.strokeWidth = d.coerceAtLeast(1f)
         paint.color = Color.White.withAlpha(0.45f)
         canvas.drawCircle(c, c, r - paint.strokeWidth / 2, paint)
         paint.style = Paint.Style.FILL
 
-        // Razele (doar ziua): aprinse, în curs (umplute dinspre sferă) sau stinse.
-        if (rays != null) drawRays(canvas, rays, c, u)
+        // Razele: doar ziua, aceeași regulă ca în aplicație.
+        if (rays != null) drawRays(canvas, rays, spec, c, d)
         return bitmap
     }
 
-    private fun drawRays(canvas: Canvas, rays: RayState, c: Float, u: Float) {
+    private fun drawRays(canvas: Canvas, rays: RayState, spec: OrbSpec, c: Float, d: Float) {
         val lit = (if (rays.warm) SferaColors.RayLitWarm else SferaColors.RayLitDay).toArgb()
-        val dim = SferaColors.RayDim.toArgb()
-        val width = RAY_WIDTH * u
-        val length = RAY_LENGTH * u
+        val dim = Color(255, 214, 140).copy(alpha = 0.30f).toArgb()
+        val width = spec.rayWidthDp * d
+        val length = spec.rayLengthDp * d
+        val outer = c - d // 1 dp de margine
         val left = c - width / 2
-        val top = c - RAY_INNER * u - length
+        val top = c - outer
         val corner = width / 2
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            maskFilter = BlurMaskFilter((6f * u).coerceAtLeast(1f), BlurMaskFilter.Blur.NORMAL)
+            maskFilter = BlurMaskFilter((2.5f * d).coerceAtLeast(1f), BlurMaskFilter.Blur.NORMAL)
         }
         rays.fills.forEachIndexed { i, fill ->
             canvas.save()
             canvas.rotate(i * 360f / rays.count, c, c)
             if (fill > 0f) {
-                glow.color = SferaColors.RayGlow.withAlpha(0.85f * fill)
-                val s = 2f * u
-                canvas.drawRoundRect(left - s, top - s, left + width + s, top + length + s, corner + s, corner + s, glow)
+                glow.color = SferaColors.RayGlow.withAlpha(0.8f * fill)
+                canvas.drawRoundRect(left - d, top - d, left + width + d, top + length + d, corner + d, corner + d, glow)
             }
             paint.color = dim
             canvas.drawRoundRect(left, top, left + width, top + length, corner, corner, paint)
             if (fill > 0f) {
+                // Se umple de la capătul dinspre sferă spre exterior.
                 paint.color = lit
                 canvas.drawRoundRect(left, top + length * (1 - fill), left + width, top + length, corner, corner, paint)
             }
             canvas.restore()
         }
+    }
+
+    /**
+     * Stelele de noapte (~40, poziții deterministe din [Stars]), ca mască ALPHA_8 (1 octet
+     * pe pixel), colorată alb în widget și decupată la mărimea lui, ca să arate la fel
+     * la orice mărime fără să se deformeze.
+     */
+    fun stars(widthPx: Int = 720, heightPx: Int = 480): Bitmap {
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ALPHA_8)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val pxPerDp = widthPx / 360f
+        Stars.generate(count = 40, seed = 11).forEach { s ->
+            // 1,3–2 dp, opacitate 0,3–0,9.
+            val sizeDp = if (s.sizeDp > 2f) 2f else 1.3f
+            paint.alpha = ((0.3f + (s.alpha - 0.35f) / 0.6f * 0.6f) * 255).toInt().coerceIn(0, 255)
+            canvas.drawCircle(s.x * widthPx, s.y * heightPx, sizeDp / 2 * pxPerDp, paint)
+        }
+        return bitmap
     }
 
     private fun Color.withAlpha(factor: Float): Int = copy(alpha = alpha * factor).toArgb()

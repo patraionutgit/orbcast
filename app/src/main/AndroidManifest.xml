@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Locația aproximativă e suficientă pentru vreme (secțiunea 2). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Widget-ul se redesenează după repornirea telefonului (cer, raze). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".SferaApp"
@@ -35,6 +37,22 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/sfera_widget_info" />
+        </receiver>
+
+        <!--
+          Redesenarea widget-ului fără rețea: alarma de la ora întreagă / granița de moment,
+          plus schimbarea orei, a fusului orar, a datei și repornirea telefonului.
+          (Acțiunile sistemului sunt protejate; alarma folosește un PendingIntent explicit.)
+        -->
+        <receiver
+            android:name=".widget.WidgetTickReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
         </receiver>
     </application>
 

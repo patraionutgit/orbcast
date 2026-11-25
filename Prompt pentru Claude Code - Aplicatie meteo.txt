@@ -667,9 +667,41 @@ Discutate, încă neaprobate — doar ca să ții arhitectura deschisă:
    portocaliu/roșu) afișate doar când există.
  - Grafic de temperatură pe 24 h.
  - Apăsare pe o zi → detaliu pe ore.
- - Mai multe orașe, cu swipe stânga-dreapta și punctulețe de paginare.
  - (Widget-urile au fost între timp aprobate: vezi secțiunea 21.)
  - Efecte proprii pentru ceață și furtună.
+
+ - BANNER DE RECLAMĂ (idee, în mock-up există deja o variantă):
+   o bandă fixă la baza ecranului, care NU se mișcă la scroll: fundal
+   rgba(8,12,30,0.78) cu blur, chenar sus 1 rgba(255,255,255,0.12),
+   înălțime 60, cu o reclamă standard 320×50 centrată (ex. Google AdMob,
+   banner ancorat adaptiv). Conținutul paginii primește spațiu jos (+60)
+   ca ultimul rând să nu fie acoperit. Fără reclame în widget-uri.
+   ATENȚIE înainte de implementare: reclamele fac aplicația COMERCIALĂ →
+   Open-Meteo trebuie trecut pe planul plătit (vezi secțiunea 3), cont
+   AdMob, iar pentru utilizatori din UE e obligatoriu acordul pentru
+   reclame (ecran de consimțământ, ex. Google UMP).
+
+ - LOCAȚII SALVATE (de detaliat și pus în mock-up în sesiunea următoare;
+   înlocuiește ideea „mai multe orașe”):
+   * Butonul de MENIU din stânga sus deschide un SERTAR care glisează de
+     la stânga la dreapta și acoperă 75% din lățimea ecranului (restul
+     ecranului se întunecă; atingerea lui sau glisarea înapoi închide
+     sertarul). În sertar: lista LOCAȚIILOR SALVATE (prima e mereu
+     „Locația mea”, cea curentă, după GPS).
+   * Lângă fiecare locație salvată: buton de ȘTERGERE — un minus alb
+     într-un cerc roșu. (De decis: confirmare înainte de ștergere sau
+     „Anulează” într-un mesaj scurt.) „Locația mea” nu se poate șterge.
+   * ȚINÂND APĂSAT pe o locație și trăgând-o în sus sau în jos se
+     schimbă ORDINEA (drag & drop, cu ridicare vizuală a rândului).
+   * La CĂUTARE: când apeși pe un rezultat, apare întrebarea dacă vrei
+     să salvezi locația (ex. „Salvezi București în locațiile tale?” —
+     Salvează / Doar vizualizează).
+   * SWIPE pe ecranul principal de la DREAPTA la STÂNGA: trece de la
+     „Locația mea” la prima locație salvată, apoi la a doua etc., în
+     ordinea din sertar (stânga-dreapta te întoarce). Indicator de
+     pagină: punctulețe sub numele orașului.
+   * Fiecare locație își are propriul cer, sferă și raze calculate după
+     răsăritul/apusul ei și fusul ei orar.
 
 Mulțumesc! Dacă ceva din descriere e ambiguu, întreabă-mă înainte să
 alegi o variantă vizibil diferită de imagini.

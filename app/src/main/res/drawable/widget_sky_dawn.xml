@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cerul widget-ului (răsărit), sus → jos; aproximarea în 3 culori a gradientului din secțiunea 6. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="24dp" />
-    <gradient android:angle="270" android:startColor="#FF1B2A5C" android:centerColor="#FFB46E6F" android:endColor="#FFF7C27A" />
-</shape>
+<!-- Cerul widget-ului (răsărit), gradient vertical compact din secțiunea 21.4. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M0,0h100v100h-100z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="100">
+                <item android:offset="0" android:color="#FF1B2A5C" />
+                <item android:offset="0.4" android:color="#FF6A4C93" />
+                <item android:offset="0.8" android:color="#FFE0825A" />
+                <item android:offset="1" android:color="#FFF7C27A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -30,18 +30,31 @@ la locația telefonului.
   orașe mari, în `app/src/main/assets/cities.json`. Lista e generată din același geocoding, care
   folosește date [GeoNames](https://www.geonames.org) (licență CC BY 4.0).
 
-## Widget
+## Widget-uri
 
-Widget-ul mediu (4×2) se adaugă de pe ecranul principal: apăsare lungă › *Widget-uri* › *Sfera*.
-Arată sfera în miniatură (culoarea după vreme, razele aprinse după oră), localitatea, starea cu
-minima/maxima, rândul-rezumat și următoarele 5 ore, pe cerul momentului zilei. La atingere
-deschide aplicația.
+Un singur widget „Sfera”, redimensionabil între **1×2 și 4×4** (rânduri × coloane), cu câte un
+aranjament pe prag, după imaginile 14–18: se adaugă de pe ecranul principal (apăsare lungă ›
+*Widget-uri* › *Sfera*, implicit 2×2) și se trage de margini ca să treci prin mărimi.
 
-- Folosește ultimele date din cache, fără request propriu; se redesenează după fiecare
-  reîmprospătare (la deschiderea aplicației și la ~1 h, prin RefreshWorker) și din 30 în 30 de
-  minute din cache (cer, raze, ore).
-- E făcut cu Jetpack Glance (`widget/SferaWidget.kt`); sfera e desenată ca imagine
-  (`widget/OrbBitmap.kt`), iconițele sunt vectori Android (`res/drawable/ic_w_*.xml`).
+| Mărime | Conținut |
+|---|---|
+| 1×2 | sfera mică, starea, ↓min ↑max |
+| 2×2 | orașul, sfera, starea, ↓min ↑max |
+| 1×4 | sfera, orașul, starea, vânt + umiditate, max/min |
+| 2×4 | ca 1×4 + următoarele 6 ore |
+| 3×4 | sfera mare, detalii + răsărit/apus, 6 ore, rândul-rezumat |
+| 4×4 | ca 3×4, cu următoarele 4 zile în loc de rezumat |
+
+- Aceeași logică ca aplicația (`UiStateBuilder`, `Scenes`, `Rays`, `Texts`, `OrbStyle`); datele
+  vin din același cache, fără request propriu. Textele sunt RO/EN, după limba telefonului.
+- Sfera (culoare după vreme, raze aprinse după oră) și stelele sunt desenate ca imagini
+  (`widget/OrbBitmap.kt`); cerul e un gradient vectorial pe moment (`res/drawable/widget_sky_*.xml`).
+- Se redesenează singur, fără rețea, la fiecare oră întreagă și la granițele momentelor zilei
+  (răsărit −40/+60 min, apus −60/+40 min) — `domain/Redraws.kt` + o alarmă inexactă
+  (`widget/WidgetUpdates.kt`); la fel la schimbarea orei, a fusului orar, a datei și după
+  repornire; plus după fiecare reîmprospătare a datelor.
+- Screenshot tests: cele 6 mărimi × 4 momente, în `app/src/test/screenshots/widget/`.
+- TalkBack citește „Popești-Leordeni, 6 grade, parțial înnorat, minim 2, maxim 9”.
 
 ## Limbă
 

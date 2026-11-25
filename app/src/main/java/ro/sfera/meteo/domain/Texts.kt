@@ -114,6 +114,12 @@ interface Texts {
     // --- Widget ---
     /** Widget-ul înainte de primele date. */
     val widgetEmpty: String
+    /** „Vânt NV 12 km/h · Umiditate 78%”. */
+    fun windHumidity(direction: String, wind: String, humidity: String): String
+    /** „Răsărit 07:23 · Apus 16:41 · 9 h 18 min” (fără „de soare”). */
+    fun sunLineShort(sunrise: String, sunset: String, daylight: String): String
+    /** Descrierea TalkBack a widget-ului: „Popești-Leordeni, 6 grade, parțial înnorat, minim 2, maxim 9”. */
+    fun describeWidget(place: String, temperature: String, condition: String, min: String, max: String): String
 
     companion object {
         /** Româna pentru dispozitive în română; engleza pentru orice altă limbă. */

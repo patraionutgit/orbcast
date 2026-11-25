@@ -142,5 +142,9 @@ object EnTexts : Texts {
 
     override val weatherDataAttribution = "Weather data: Open-Meteo.com"
 
-    override val widgetEmpty = "Open Sfera to load the weather"
+    override val widgetEmpty = "Tap to load the weather"
+    override fun windHumidity(direction: String, wind: String, humidity: String) = "Wind $direction $wind · Humidity $humidity"
+    override fun sunLineShort(sunrise: String, sunset: String, daylight: String) = "Sunrise $sunrise · Sunset $sunset · $daylight"
+    override fun describeWidget(place: String, temperature: String, condition: String, min: String, max: String) =
+        "$place, $temperature degrees, ${condition.lowercase()}, low $min, high $max"
 }

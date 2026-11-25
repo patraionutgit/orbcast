@@ -153,5 +153,9 @@ object RoTexts : Texts {
 
     override val weatherDataAttribution = "Date meteo: Open-Meteo.com"
 
-    override val widgetEmpty = "Deschide Sfera ca să încarce vremea"
+    override val widgetEmpty = "Atinge pentru a încărca vremea"
+    override fun windHumidity(direction: String, wind: String, humidity: String) = "Vânt $direction $wind · Umiditate $humidity"
+    override fun sunLineShort(sunrise: String, sunset: String, daylight: String) = "Răsărit $sunrise · Apus $sunset · $daylight"
+    override fun describeWidget(place: String, temperature: String, condition: String, min: String, max: String) =
+        "$place, $temperature grade, ${condition.lowercase()}, minim $min, maxim $max"
 }

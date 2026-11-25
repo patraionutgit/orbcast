@@ -13,8 +13,7 @@ import ro.sfera.meteo.data.LocationProvider
 import ro.sfera.meteo.data.OpenMeteoApi
 import ro.sfera.meteo.data.RefreshWorker
 import ro.sfera.meteo.data.WeatherRepository
-import ro.sfera.meteo.widget.SferaWidget
-import androidx.glance.appwidget.updateAll
+import ro.sfera.meteo.widget.WidgetUpdates
 import java.util.concurrent.TimeUnit
 
 class SferaApp : Application() {
@@ -57,7 +56,7 @@ class AppContainer(context: Context) {
     val repository = WeatherRepository(
         api = api,
         cache = ForecastCache(context),
-        onUpdated = { SferaWidget().updateAll(appContext) },
+        onUpdated = { WidgetUpdates.refreshAll(appContext) },
     )
     val location = LocationProvider(context)
 
