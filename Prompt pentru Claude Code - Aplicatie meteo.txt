@@ -8,7 +8,8 @@ pas cu pas cu Claude (Cowork). Acest fișier conține TOT: ideea, fiecare ecran,
 fiecare culoare, fiecare regulă de logică și ce imagine din folder arată ce.
 
 Imaginile sunt în subfolderul „Imagini” de lângă acest fișier. Tot acolo e și
-„referinta-design-Main.dc.html”: e sursa mock-up-ului (HTML + JavaScript).
+„referinta-design-Main.dc.html” (ecranul principal) și
+„referinta-design-Widgets.dc.html” (widget-urile): sursa mock-up-ului (HTML + JS).
 Folosește-l ca REFERINȚĂ EXACTĂ pentru valori (culori, dimensiuni, formule),
 dar NU îl porta ca WebView: aplicația trebuie să fie nativă (Kotlin + Compose).
 
@@ -130,13 +131,28 @@ Mapare câmpuri → UI:
           umiditate = current.relative_humidity_2m („78%”)
  - Antet: răsărit/apus = daily.sunrise[0] / daily.sunset[0];
           durata = daily.daylight_duration[0] (secunde) → „9 h 18 min”
- - 8 ore: primele 8 intrări din hourly cu ora > ora curentă (începe cu
-          ORA URMĂTOARE întreagă: la 12:00 → 13:00…20:00; la 13:40 → 14:00…)
- - 14 zile: daily[0..13].
+ - Ore: primele 8 intrări din hourly cu ora > ora curentă (începe cu
+          ORA URMĂTOARE întreagă: la 12:00 → 13:00…20:00; la 13:40 → 14:00…);
+          cu „Mai mult” → primele 24 (cere deci cel puțin 2 zile de hourly).
+ - Zile: implicit daily[0..6] (7 zile); cu „Mai mult” → daily[0..13].
  - Rezumat ploaie: din hourly.precipitation_probability (vezi secțiunea 11).
 
 Dacă API-ul pică: arată ultimele date din cache cu un mic text „Actualizat
 acum X min”; nu un ecran gol.
+
+--- Căutarea de locații: întâi rezultatele din țara mea ---
+Când caut o locație, rezultatele din ȚARA ÎN CARE MĂ AFLU apar PRIMELE.
+Ex.: scriu „Per” → întâi „Periș” (România), abia apoi „Perth” (Australia).
+ - Țara curentă: codul ISO (ex. „RO”) din locația GPS (reverse geocoding)
+   sau, dacă nu există, din ultima locație salvată, apoi din limba/regiunea
+   telefonului.
+ - Geocoding-ul Open-Meteo acceptă filtrul `countryCode`. Fă DOUĂ cereri în
+   paralel pentru același text: una cu `&countryCode=RO`, una fără; afișează
+   întâi rezultatele din țară, apoi restul, fără duplicate (după id).
+ - Pentru 1–2 litere (lista locală cities.json): sortează la fel, întâi
+   orașele din țara curentă.
+ - În fiecare grup, ordinea rămâne cea primită (populație/relevanță).
+ - Afișează țara lângă fiecare rezultat (ex. „Periș · Ilfov, România”).
 
 --- Plan gratuit acum, plan plătit mai târziu (IMPORTANT pentru arhitectură) ---
 
@@ -434,8 +450,11 @@ de ore). Text generat din date:
 
 Card sticlă (secțiunea 5), margini 16.
 Header (padding 12 12 12 16, separator jos): [ceas 20] „Următoarele 8 ore”
-18/700 … buton „Mai mult” (deschide ecran orar detaliat — etapa 2).
-Corp: rând ORIZONTAL scrollabil (LazyRow), padding 14 6 16; 8 coloane a câte
+18/700 … buton „Mai mult”.
+„MAI MULT”: lista se extinde de la 8 la 24 de ore (titlul devine
+„Următoarele 24 de ore”, butonul devine „Mai puțin” și strânge înapoi la 8).
+Butonul e un buton real (aria-expanded / stare „extins” pentru TalkBack).
+Corp: rând ORIZONTAL scrollabil (LazyRow), padding 14 6 16; 8 (sau 24) coloane a câte
 58 lățime, centrate, spațiu vertical 10:
  1. ora „13:00” 16/600
  2. iconiță 30 (zi/noapte în funcție de ora respectivă vs răsărit/apus!)
@@ -447,16 +466,19 @@ Regulă iconițe: dacă ora e după apus sau înainte de răsărit,
 „parțial înnorat” devine varianta cu LUNĂ, iar „senin” devine LUNĂ.
 
 =====================================================================
-13. CARDUL „URMĂTOARELE 14 ZILE”
+13. CARDUL „URMĂTOARELE 7 ZILE” (extensibil la 14)
 =====================================================================
 
 Card sticlă, margini 16, sub cardul de ore (spațiu 16), margine jos 24.
-Header: [calendar 20] „Următoarele 14 zile” 18/700 … „Mai mult”.
+Header: [calendar 20] „Următoarele 7 zile” 18/700 … „Mai mult”.
+IMPLICIT se văd 7 zile. „MAI MULT” extinde lista la 14 zile (titlul devine
+„Următoarele 14 zile”, butonul „Mai puțin”). Extinderea e animată
+(animateContentSize), iar pagina se lungește.
 Sub header, un paragraf-rezumat centrat 15/600, separator jos, ex.:
  „Ploaie de vineri după-amiază până sâmbătă după-amiază. Ninsoare slabă joi,
   3 decembrie.” — generat din daily (grupează zilele consecutive cu
   precipitații; menționează prima zi cu ninsoare).
-Listă (padding 0 16 4), 14 rânduri, fiecare min. 66 înălțime, separator
+Listă (padding 0 16 4), 7 (sau 14) rânduri, fiecare min. 66 înălțime, separator
 1 rgba(255,255,255,0.12) între rânduri (nu după ultimul). Grilă pe 4 coloane
 (56 | 44 | rest | auto), spațiu 12:
  1. două rânduri: data „25/11” 13/600 (opac 0.9) + ziua 16/700:
@@ -468,6 +490,10 @@ Listă (padding 0 16 4), 14 rânduri, fiecare min. 66 înălțime, separator
     „Înnorat”, „Ploaie ușoară”)
  4. „6°/-1°” — max 17/700 + „/min” cu opacitate 0.75
 Lista nu scrollează separat: face parte din scroll-ul paginii.
+
+Sub cardul de zile, centrat, margine sus 14: rândul „Date meteo:
+Open-Meteo.com” (12/500, alb 75%, subliniat, link) și, LÂNGĂ el (spațiu 10),
+butonul de test pentru reclamă (vezi secțiunea 20, „Banner de reclamă”).
 
 =====================================================================
 14. MAPARE COD WMO → CATEGORIE, TEXT, ICONIȚĂ
@@ -600,8 +626,11 @@ RÂNDUL 3 — VREMEA ÎN SFERĂ, NOAPTEA (ora 22:00, fără raze)
     stele. „Ninsoare”.
 
 Partea de jos (identică în toate, se vede în imaginile complete):
- rândul-rezumat, cardul „Următoarele 8 ore” și cardul „Următoarele 14 zile”
- (25/11 Azi … 08/12), descrise în secțiunile 11–13.
+ rândul-rezumat, cardul „Următoarele 8 ore”, cardul „Următoarele 7 zile”
+ (Azi … +6 zile) și rândul „Date meteo: Open-Meteo.com” + butonul de test
+ „Pornește reclama (test)”, descrise în secțiunile 11–13 și 20.
+ Bannerul de reclamă e OPRIT în imagini (așa vine implicit).
+ Pe canvas-ul de design, „Mai mult” extinde efectiv la 24 de ore / 14 zile.
 
 =====================================================================
 18. CE E MOCK ȘI CE TREBUIE SĂ FIE REAL
@@ -670,12 +699,23 @@ Discutate, încă neaprobate — doar ca să ții arhitectura deschisă:
  - (Widget-urile au fost între timp aprobate: vezi secțiunea 21.)
  - Efecte proprii pentru ceață și furtună.
 
- - BANNER DE RECLAMĂ (idee, în mock-up există deja o variantă):
+ - BANNER DE RECLAMĂ (idee; în mock-up există deja, OPRIT implicit):
    o bandă fixă la baza ecranului, care NU se mișcă la scroll: fundal
    rgba(8,12,30,0.78) cu blur, chenar sus 1 rgba(255,255,255,0.12),
    înălțime 60, cu o reclamă standard 320×50 centrată (ex. Google AdMob,
    banner ancorat adaptiv). Conținutul paginii primește spațiu jos (+60)
-   ca ultimul rând să nu fie acoperit. Fără reclame în widget-uri.
+   ca ultimul rând să nu fie acoperit — DOAR când bannerul e pornit.
+   Fără reclame în widget-uri.
+   IMPLICIT RECLAMA E OPRITĂ (nu apare nici bannerul, nici spațiul lui).
+   Lângă „Date meteo: Open-Meteo.com” există un buton mic de TEST
+   „Pornește reclama (test)” / „Oprește reclama (test)” (EN: „Turn on test
+   ad” / „Turn off test ad”), care pornește/oprește bannerul pentru
+   probă. Alegerea se păstrează (DataStore). Butonul apare DOAR în
+   versiunea de test (BuildConfig.DEBUG). Cât timp nu există un cont de
+   reclame, bannerul pornit arată doar spațiul rezervat (fundalul benzii
+   + o casetă 320×50 „Spațiu publicitar”), fără reclame reale.
+   Aspect buton: pastilă înălțime 28 dp (zonă de atingere ≥ 48 dp),
+   chenar 1 dp alb 30%, fundal alb 10%, text 11 sp / 600, iconiță mică.
    ATENȚIE înainte de implementare: reclamele fac aplicația COMERCIALĂ →
    Open-Meteo trebuie trecut pe planul plătit (vezi secțiunea 3), cont
    AdMob, iar pentru utilizatori din UE e obligatoriu acordul pentru
@@ -689,8 +729,10 @@ Discutate, încă neaprobate — doar ca să ții arhitectura deschisă:
      sertarul). În sertar: lista LOCAȚIILOR SALVATE (prima e mereu
      „Locația mea”, cea curentă, după GPS).
    * Lângă fiecare locație salvată: buton de ȘTERGERE — un minus alb
-     într-un cerc roșu. (De decis: confirmare înainte de ștergere sau
-     „Anulează” într-un mesaj scurt.) „Locația mea” nu se poate șterge.
+     într-un cerc roșu. Apăsarea deschide un POP-UP de confirmare:
+     „Dorești să ștergi locația din lista ta?” cu două butoane: „Da” și
+     „Nu” (EN: „Remove this location from your list?” — „Yes” / „No”).
+     „Da” șterge, „Nu” închide pop-up-ul. „Locația mea” nu se poate șterge.
    * ȚINÂND APĂSAT pe o locație și trăgând-o în sus sau în jos se
      schimbă ORDINEA (drag & drop, cu ridicare vizuală a rândului).
    * La CĂUTARE: când apeși pe un rezultat, apare întrebarea dacă vrei
@@ -797,24 +839,34 @@ deasupra (eticheta „1×2” etc. NU face parte din widget).
 21.5 Conținutul fiecărei mărimi (de sus în jos / de la stânga la dreapta)
  1×2 (168×84): padding 10/12/10/8 · sfera S64 · coloană: starea vremii
    13/700 (poate trece pe 2 rânduri), „↓2° 9°↑” 12/600.
- 2×2 (168×180): padding 12/10, totul centrat, spațiat egal: orașul
-   12/700 · sfera S100 · starea 13/700 · „↓2° 9°↑” 12/600.
+ 2×2 (168×180): padding 10/8/11, totul centrat, spațiat egal: orașul
+   12/700 · sfera S88 (D66, raze 8×3, temperatura 24, glow 20) ·
+   starea 13/700 · „↓2° 9°↑” 12/600 · EVENIMENTUL URMĂTOR 11/600 cu
+   iconiță mică de nor cu ploaie: „Ploaie de la 17:00”.
  1×4 (348×84): padding 10/16/10/8 · sfera S64 · coloană: orașul 14/700,
    starea 13/600, „Vânt NV 12 km/h · Umiditate 78%” 11/500 · dreapta:
    „9°↑” deasupra, „2°↓” dedesubt, 13/700.
- 2×4 (348×180): rândul de sus ca 1×4 (cu „↓2° 9°↑” pe un rând în
-   dreapta) · separator 1 rgba(255,255,255,0.18) · următoarele 6 ore
-   (grilă de 6 coloane egale): ora 11/600, iconița 22, temperatura 14/700.
+ 2×4 (348×180): padding 6/14/9/8, spațiu 6 · rândul de sus ca 1×4, cu
+   „↓2° 9°↑” pe un rând în dreapta · separator 1 rgba(255,255,255,0.18) · următoarele 6 ore
+   (grilă de 6 coloane egale): ora 11/600, iconița 22, temperatura 14/700 ·
+   sub ore, centrat, EVENIMENTUL URMĂTOR subliniat 12/600
+   („Ploaie ușoară de la ora 17:00”).
  3×4 (348×276): sfera S110 în stânga · dreapta: orașul 15/700, starea
    17/700, „↓2° 9°↑”, vânt+umiditate 11/500, „Răsărit 07:23 · Apus 16:41 ·
    9 h 18 min” 11/600 · separator · 6 ore (ca la 2×4) · rândul-rezumat
    subliniat, centrat, 12/600 („Ploaie ușoară de la ora 17:00”).
- 4×4 (348×372): ca 3×4 fără rândul-rezumat, apoi separator și
+ 4×4 (348×372): ca 3×4 (inclusiv rândul-rezumat sub ore), apoi separator și
    următoarele 4 zile: rânduri de 27 dp, grilă 52 | 26 | rest | auto:
    ziua 13/700 („Azi”, „Mâine”, „Vin”…), iconița 20, starea 13/500
    (o linie, „…”), „6°/-1°” 13/700 cu „/min” la opacitate 0.75.
  Orele: încep cu ora următoare; după apus iconițele trec pe varianta de
  noapte (exact ca în aplicație). Toate textele vin din Texts (RO/EN).
+ EVENIMENTUL URMĂTOR apare în TOATE widget-urile ≥ 2×2 (2×2, 2×4, 3×4,
+ 4×4), NU în 1×2 și 1×4. E exact același text ca rândul-rezumat din
+ aplicație (secțiunea 11), din aceeași funcție (ex. acum aplicația arată
+ „Light rain from 16:00” / „Ploaie ușoară de la ora 16:00”); în 2×2
+ se folosește forma scurtă („Ploaie de la 16:00”). Se actualizează odată
+ cu widget-ul; dacă nu urmează nimic, arată „Fără precipitații azi”.
 
 21.6 Descrierea imaginilor cu widget-uri (data: 25 noiembrie 2026, 9 raze)
  14-Widgeturi-Acum — la ora generării (seara) → noapte: cer bleumarin cu
