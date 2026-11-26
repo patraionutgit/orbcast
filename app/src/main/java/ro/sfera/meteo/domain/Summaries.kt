@@ -47,6 +47,28 @@ object Summaries {
     }
 
     /**
+     * Evenimentul următor din widget-uri (secțiunea 21.5): același text ca rândul-rezumat
+     * ([nowcast]), plus forma scurtă pentru 2×2 („Ploaie de la 17:00”). Dacă nu urmează
+     * precipitații: „Fără precipitații azi”.
+     */
+    fun nextEvent(now: LocalDateTime, hours: List<HourPoint>, texts: Texts): NextEvent {
+        val horizon = hours.filter { it.time > now }.sortedBy { it.time }.take(NOWCAST_HOURS)
+        val first = horizon.firstOrNull { it.precipitationProbability >= PRECIPITATION_THRESHOLD }
+            ?: return NextEvent(texts.noPrecipitationToday, texts.noPrecipitationToday, null)
+        val category = WeatherCodes.condition(first.weatherCode).category
+        val shortLabel = when (category) {
+            WeatherCategory.Snow -> texts.snowShort
+            WeatherCategory.Rain -> texts.rainShort
+            else -> texts.precipitationGeneric
+        }
+        return NextEvent(
+            text = texts.precipitationFrom(precipitationLabel(first.weatherCode, texts), first.time.hour),
+            short = texts.precipitationFromShort(shortLabel, first.time.hour),
+            category = category,
+        )
+    }
+
+    /**
      * Grupează primele zile consecutive cu ploaie și menționează prima zi cu
      * ninsoare, ex.: „Ploaie de mâine până sâmbătă. Ninsoare slabă joi, 3 decembrie.”
      */
@@ -91,3 +113,6 @@ object Summaries {
         return if (condition.category.isPrecipitation) texts.condition(condition.kind) else texts.precipitationGeneric
     }
 }
+
+/** Evenimentul următor: textul complet, forma scurtă și tipul precipitației (null = nimic). */
+data class NextEvent(val text: String, val short: String, val category: WeatherCategory?)

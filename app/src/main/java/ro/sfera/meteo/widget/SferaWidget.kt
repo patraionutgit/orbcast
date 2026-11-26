@@ -50,6 +50,7 @@ import ro.sfera.meteo.SferaApp
 import ro.sfera.meteo.domain.DayPhase
 import ro.sfera.meteo.domain.OrbStyleKey
 import ro.sfera.meteo.domain.Texts
+import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.domain.WeatherIcon
 import ro.sfera.meteo.model.MainUiState
 import ro.sfera.meteo.model.UiStateBuilder
@@ -274,19 +275,46 @@ private fun Small(state: MainUiState, art: WidgetArt) {
     }
 }
 
-/** 2×2: orașul, sfera, starea și min/max, centrate. */
+/** Evenimentul următor, subliniat și centrat (2×4, 3×4, 4×4): „Ploaie ușoară de la ora 17:00”. */
+@Composable
+private fun NextEventLine(state: MainUiState) {
+    Text(
+        state.nextEvent.text,
+        maxLines = 1,
+        style = TextStyle(
+            color = White,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            textDecoration = TextDecoration.Underline,
+        ),
+        modifier = GlanceModifier.fillMaxWidth(),
+    )
+}
+
+/** 2×2: orașul, sfera S88, starea, min/max și evenimentul următor (forma scurtă), centrate. */
 @Composable
 private fun Square(state: MainUiState, art: WidgetArt) {
+    val event = state.nextEvent
     Column(
-        GlanceModifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 12.dp),
+        GlanceModifier.fillMaxSize().padding(start = 8.dp, top = 10.dp, end = 8.dp, bottom = 11.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(state.location, maxLines = 1, style = style(12.sp, FontWeight.Bold, align = TextAlign.Center))
         Spacer(GlanceModifier.defaultWeight())
-        Orb(OrbSpec.S100, art, state.current.temperature)
+        Orb(OrbSpec.S88, art, state.current.temperature)
         Spacer(GlanceModifier.defaultWeight())
         Text(state.current.condition, maxLines = 1, style = style(13.sp, FontWeight.Bold, align = TextAlign.Center))
         MinMax(state, 12.sp)
+        Spacer(GlanceModifier.defaultWeight())
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            event.category?.let { category ->
+                val res = if (category == WeatherCategory.Snow) R.drawable.ic_w_snow else R.drawable.ic_w_rain
+                Image(ImageProvider(res), null, GlanceModifier.size(13.dp))
+                Spacer(GlanceModifier.width(4.dp))
+            }
+            Text(event.short, maxLines = 1, style = style(11.sp, FontWeight.Medium))
+        }
     }
 }
 
@@ -328,16 +356,17 @@ private fun Band(state: MainUiState, art: WidgetArt, texts: Texts) {
     ) { BandTop(state, art, texts, stackedMinMax = true) }
 }
 
-/** 2×4: banda + următoarele 6 ore. */
+/** 2×4: banda, următoarele 6 ore și evenimentul următor. */
 @Composable
 private fun BandWithHours(state: MainUiState, art: WidgetArt, texts: Texts) {
-    Column(GlanceModifier.fillMaxSize().padding(start = 10.dp, top = 10.dp, end = 16.dp, bottom = 10.dp)) {
+    Column(GlanceModifier.fillMaxSize().padding(start = 8.dp, top = 6.dp, end = 14.dp, bottom = 9.dp)) {
         BandTop(state, art, texts, stackedMinMax = false)
         Spacer(GlanceModifier.defaultWeight())
         Divider()
         Spacer(GlanceModifier.defaultWeight())
         Hours(state)
         Spacer(GlanceModifier.defaultWeight())
+        NextEventLine(state)
     }
 }
 
@@ -365,12 +394,17 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
         // 3×4 împarte spațiul rămas egal.
         if (showDays) Spacer(GlanceModifier.height(8.dp)) else Spacer(GlanceModifier.defaultWeight())
         Divider()
-        if (showDays) Spacer(GlanceModifier.height(8.dp)) else Spacer(GlanceModifier.defaultWeight())
-        Hours(state)
-        if (showDays) Spacer(GlanceModifier.height(8.dp)) else Spacer(GlanceModifier.defaultWeight())
+        if (showDays) Spacer(GlanceModifier.height(6.dp)) else Spacer(GlanceModifier.defaultWeight())
+        // Coloană separată: Glance acceptă cel mult 10 elemente într-un Row/Column.
+        Column(GlanceModifier.fillMaxWidth()) {
+            Hours(state)
+            Spacer(GlanceModifier.height(if (showDays) 6.dp else 14.dp))
+            NextEventLine(state)
+        }
         if (showDays) {
+            Spacer(GlanceModifier.height(6.dp))
             Divider()
-            Spacer(GlanceModifier.height(4.dp))
+            Spacer(GlanceModifier.height(3.dp))
             // Coloană separată: Glance acceptă cel mult 10 elemente într-un Row/Column.
             Column(GlanceModifier.fillMaxWidth()) { state.days.take(4).forEach { d ->
                 Row(GlanceModifier.fillMaxWidth().height(27.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -385,18 +419,6 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
                 }
             } }
         } else {
-            Text(
-                state.summary,
-                maxLines = 1,
-                style = TextStyle(
-                    color = White,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    textDecoration = TextDecoration.Underline,
-                ),
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
             Spacer(GlanceModifier.height(2.dp))
         }
     }

@@ -29,6 +29,24 @@ class SummariesTest {
         assertEquals("Light rain from 17:00", Summaries.nowcast(noon, mockHours, EnTexts))
     }
 
+    /** Widget-urile (secțiunea 21.5): același text ca rândul-rezumat, plus forma scurtă din 2×2. */
+    @Test fun widgetNextEvent() {
+        val e = Summaries.nextEvent(noon, mockHours, RoTexts)
+        assertEquals(Summaries.nowcast(noon, mockHours, RoTexts), e.text)
+        assertEquals("Ploaie de la 17:00", e.short)
+        assertEquals(WeatherCategory.Rain, e.category)
+        assertEquals("Rain from 17:00", Summaries.nextEvent(noon, mockHours, EnTexts).short)
+
+        val snow = Summaries.nextEvent(noon, hours(NOV_25.atTime(13, 0), 3 to 10, 71 to 55), RoTexts)
+        assertEquals("Ninsoare de la 14:00", snow.short)
+        assertEquals(WeatherCategory.Snow, snow.category)
+
+        val dry = Summaries.nextEvent(noon, hours(NOV_25.atTime(13, 0), 3 to 10, 3 to 20), RoTexts)
+        assertEquals("Fără precipitații azi", dry.text)
+        assertEquals("Fără precipitații azi", dry.short)
+        assertEquals(null, dry.category)
+    }
+
     @Test fun snowUsesSnowLabel() {
         val h = hours(NOV_25.atTime(13, 0), 3 to 10, 71 to 55, 73 to 80)
         assertEquals("Ninsoare slabă de la ora 14:00", Summaries.nowcast(noon, h, RoTexts))

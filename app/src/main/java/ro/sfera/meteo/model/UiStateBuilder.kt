@@ -74,6 +74,7 @@ object UiStateBuilder {
                 icon = scene.orbIcon,
             ),
             summary = Summaries.nowcast(dataNow, hourPoints, texts),
+            nextEvent = Summaries.nextEvent(dataNow, hourPoints, texts),
             hours = next.map { h ->
                 // Zi/noapte după răsăritul și apusul din ziua orei respective.
                 val night = isNightAt(h.time.atZone(zone).toInstant(), forecast.sunFor(h.time.toLocalDate()))

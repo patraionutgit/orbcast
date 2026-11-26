@@ -50,6 +50,12 @@ interface Texts {
     fun precipitationFrom(label: String, hour: Int): String
     val precipitationGeneric: String
     fun noPrecipitationHours(hours: Int): String
+    /** Forma scurtă din widget-ul 2×2: „Ploaie de la 17:00”. */
+    fun precipitationFromShort(label: String, hour: Int): String
+    val rainShort: String
+    val snowShort: String
+    /** Widget-uri, când nu urmează precipitații. */
+    val noPrecipitationToday: String
     val noHourlyData: String
     fun rainOn(day: DayRef): String
     fun rainFromTo(from: DayRef, to: DayRef): String

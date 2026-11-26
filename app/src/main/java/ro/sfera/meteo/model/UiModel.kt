@@ -1,6 +1,7 @@
 package ro.sfera.meteo.model
 
 import ro.sfera.meteo.domain.DayPhase
+import ro.sfera.meteo.domain.NextEvent
 import ro.sfera.meteo.domain.OrbStyleKey
 import ro.sfera.meteo.domain.RayState
 import ro.sfera.meteo.domain.WeatherCategory
@@ -64,6 +65,8 @@ data class MainUiState(
     val rays: RayState?,
     val current: CurrentWeather,
     val summary: String,
+    /** Evenimentul următor din widget-uri (același text ca [summary] când urmează precipitații). */
+    val nextEvent: NextEvent = NextEvent("", "", null),
     val hours: List<HourForecast>,
     val daysSummary: String,
     val days: List<DayForecast>,

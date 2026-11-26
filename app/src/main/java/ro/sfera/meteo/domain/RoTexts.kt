@@ -69,6 +69,10 @@ object RoTexts : Texts {
 
     override fun precipitationFrom(label: String, hour: Int) = "$label de la ora %02d:00".format(hour)
     override val precipitationGeneric = "Precipitații"
+    override fun precipitationFromShort(label: String, hour: Int) = "$label de la %02d:00".format(hour)
+    override val rainShort = "Ploaie"
+    override val snowShort = "Ninsoare"
+    override val noPrecipitationToday = "Fără precipitații azi"
     override fun noPrecipitationHours(hours: Int) = when {
         hours == 1 -> "Fără precipitații în următoarea oră"
         else -> "Fără precipitații în următoarele ${count(hours, "ore")}"

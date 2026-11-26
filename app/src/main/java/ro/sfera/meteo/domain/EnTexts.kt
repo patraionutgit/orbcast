@@ -66,6 +66,10 @@ object EnTexts : Texts {
 
     override fun precipitationFrom(label: String, hour: Int) = "$label from %02d:00".format(hour)
     override val precipitationGeneric = "Precipitation"
+    override fun precipitationFromShort(label: String, hour: Int) = "$label from %02d:00".format(hour)
+    override val rainShort = "Rain"
+    override val snowShort = "Snow"
+    override val noPrecipitationToday = "No precipitation today"
     override fun noPrecipitationHours(hours: Int) =
         if (hours == 1) "No precipitation in the next hour" else "No precipitation in the next $hours hours"
     override val noHourlyData = "No data for the coming hours"

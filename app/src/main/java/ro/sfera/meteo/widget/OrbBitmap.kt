@@ -31,6 +31,7 @@ enum class OrbSpec(
     val temperatureSp: Int,
 ) {
     S64(64, 44, 7f, 3f, 14f, 17),
+    S88(88, 66, 8f, 3f, 20f, 24),
     S100(100, 74, 9f, 4f, 24f, 26),
     S110(110, 82, 10f, 4f, 26f, 28),
 }
