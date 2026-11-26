@@ -85,6 +85,10 @@ interface Texts {
     val next8Hours: String
     val next14Days: String
     val more: String
+    val next24Hours: String
+    val less: String
+    val expandedState: String
+    val collapsedState: String
     fun describeHour(time: String, condition: String, temperature: String, precipitation: String, wind: String): String
     fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?): String
 

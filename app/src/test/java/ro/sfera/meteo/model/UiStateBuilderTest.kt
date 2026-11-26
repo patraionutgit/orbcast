@@ -36,7 +36,9 @@ class UiStateBuilderTest {
         assertEquals("78%", s.current.humidity)
         assertEquals("15%", s.hours[2].precipitation)
         assertEquals("Ploaie ușoară de la ora 17:00", s.summary)
-        assertEquals(listOf("13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"), s.hours.map { it.time })
+        assertEquals(listOf("13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"), s.hours.take(8).map { it.time })
+        assertEquals(24, s.hours.size)
+        assertEquals("12:00", s.hours.last().time)
         assertEquals(14, s.days.size)
         assertEquals("Azi", s.days[0].name)
         assertEquals("Mai mult înnorat", s.days[4].label)
@@ -92,7 +94,7 @@ class UiStateBuilderTest {
         assertEquals(9, s.rays!!.count)
         assertEquals("–°", s.current.temperature)
         assertEquals("Se încarcă vremea…", s.summary)
-        assertEquals(8, s.hours.size)
+        assertEquals(24, s.hours.size)
         assertEquals(14, s.days.size)
     }
 }

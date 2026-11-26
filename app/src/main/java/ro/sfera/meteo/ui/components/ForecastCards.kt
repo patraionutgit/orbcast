@@ -20,7 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,15 +61,34 @@ private val DateColumnMinWidth = 56.dp
 /** Lățimea maximă a coloanei cu data, la font normal (se înmulțește cu scara fontului). */
 private val DateColumnMaxWidth = 64.dp
 
-/** Cardul „Următoarele 8 ore”: coloane de 58, scroll orizontal (secțiunea 12). */
+/** Orele afișate implicit; „Mai mult” le arată pe toate (24). */
+const val HOURS_COLLAPSED = 8
+
+/**
+ * Cardul „Următoarele 8 ore” (secțiunea 12): coloane de 58, scroll orizontal.
+ * „Mai mult” extinde la 24 de ore („Următoarele 24 de ore”, buton „Mai puțin”).
+ */
 @Composable
-fun HourlyCard(hours: List<HourForecast>, onMore: () -> Unit, modifier: Modifier = Modifier) {
+fun HourlyCard(
+    hours: List<HourForecast>,
+    modifier: Modifier = Modifier,
+    initiallyExpanded: Boolean = false,
+) {
+    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    val texts = LocalTexts.current
+    val isExpanded = expanded && hours.size > HOURS_COLLAPSED
+    val shown = if (isExpanded) hours else hours.take(HOURS_COLLAPSED)
     GlassCard(modifier) {
-        CardHeader(SferaIcons.Clock, LocalTexts.current.next8Hours, onMore)
+        CardHeader(
+            icon = SferaIcons.Clock,
+            title = if (isExpanded) texts.next24Hours else texts.next8Hours,
+            onMore = { if (hours.size > HOURS_COLLAPSED) expanded = !expanded },
+            expanded = isExpanded,
+        )
         LazyRow(
             contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            items(hours) { HourColumn(it) }
+            items(shown) { HourColumn(it) }
         }
     }
 }

@@ -110,6 +110,10 @@ object EnTexts : Texts {
     override val next8Hours = "Next 8 hours"
     override val next14Days = "Next 14 days"
     override val more = "More"
+    override val next24Hours = "Next 24 hours"
+    override val less = "Less"
+    override val expandedState = "Expanded"
+    override val collapsedState = "Collapsed"
     override fun describeHour(time: String, condition: String, temperature: String, precipitation: String, wind: String) =
         "$time, ${condition.lowercase()}, $temperature degrees, chance of precipitation $precipitation, wind $wind"
     override fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?) =

@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,7 +115,7 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
 
 /** Header de card: [iconiță] titlu … „Mai mult”, cu separator jos. */
 @Composable
-fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit) {
+fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit, expanded: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -132,19 +133,22 @@ fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit) {
                 .weight(1f)
                 .semantics { heading() },
         )
-        MoreButton(onMore)
+        MoreButton(onMore, expanded)
     }
     Divider(SferaColors.DividerStrong)
 }
 
 /** Pastila „Mai mult”: 36 înălțime vizual, dar ținta de atingere are minim 48 (secțiunea 5). */
 @Composable
-private fun MoreButton(onClick: () -> Unit) {
+private fun MoreButton(onClick: () -> Unit, expanded: Boolean) {
+    val texts = LocalTexts.current
     Box(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            // Echivalentul aria-expanded: TalkBack anunță „Extins” / „Restrâns”.
+            .semantics { stateDescription = if (expanded) texts.expandedState else texts.collapsedState },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -155,7 +159,7 @@ private fun MoreButton(onClick: () -> Unit) {
                 .padding(horizontal = 18.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(LocalTexts.current.more, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(if (expanded) texts.less else texts.more, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }

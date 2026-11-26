@@ -51,7 +51,7 @@ object UiStateBuilder {
         val windSector = Format.windSector(c.windDirection)
 
         val hourPoints = forecast.hourly.map { HourPoint(it.time, it.weatherCode, it.precipitationProbability) }
-        val next = forecast.hourly.filter { it.time > dataNow }.sortedBy { it.time }.take(8)
+        val next = forecast.hourly.filter { it.time > dataNow }.sortedBy { it.time }.take(24)
 
         return MainUiState(
             location = placeName,
@@ -143,7 +143,7 @@ object UiStateBuilder {
                 icon = scene.orbIcon,
             ),
             summary = message,
-            hours = List(8) { HourForecast("--:--", WeatherIcon.Cloud, "–", "–%", "–") },
+            hours = List(24) { HourForecast("--:--", WeatherIcon.Cloud, "–", "–%", "–") },
             daysSummary = "",
             days = List(14) { DayForecast("--/--", "–", WeatherIcon.Cloud, 0, "–", "–", "–") },
             status = null,

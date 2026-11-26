@@ -261,7 +261,6 @@ private fun MainContent(
                     Spacer(Modifier.height(8.dp))
                     HourlyCard(
                         hours = state.hours,
-                        onMore = { /* Etapa 2: ecran orar detaliat */ },
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .alpha(skeletonAlpha)

@@ -121,6 +121,10 @@ object RoTexts : Texts {
     override val next8Hours = "Următoarele 8 ore"
     override val next14Days = "Următoarele 14 zile"
     override val more = "Mai mult"
+    override val next24Hours = "Următoarele 24 de ore"
+    override val less = "Mai puțin"
+    override val expandedState = "Extins"
+    override val collapsedState = "Restrâns"
     override fun describeHour(time: String, condition: String, temperature: String, precipitation: String, wind: String) =
         "Ora $time, ${condition.lowercase()}, $temperature grade, șanse de precipitații $precipitation, vânt $wind"
     override fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?) =
