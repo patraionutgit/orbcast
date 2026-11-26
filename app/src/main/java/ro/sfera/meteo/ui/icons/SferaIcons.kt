@@ -42,6 +42,13 @@ object SferaIcons {
         line("M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", White, 2f)
         line("M4 4l16 16", White, 2f)
     }
+    /** Ștergere: minus alb într-un cerc roșu (sertarul cu locații). */
+    val Remove = icon("Șterge") {
+        fill(circle(12f, 12f, 10f), Color(0xFFE5484D))
+        line("M7.5 12h9", White, 2.4f)
+    }
+    /** Mâner pentru schimbarea ordinii (ține apăsat și trage). */
+    val DragHandle = icon("Mută") { line("M5 9h14M5 15h14", White, 2f) }
     val Pin = icon("Pin") {
         line("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", White, 2.2f)
         line(circle(12f, 9.5f, 2.5f), White, 2.2f)

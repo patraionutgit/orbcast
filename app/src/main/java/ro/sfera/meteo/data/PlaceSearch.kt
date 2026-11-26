@@ -116,7 +116,7 @@ class PlaceSearch(
         }.map(::parseGeocoding)
 
     companion object {
-        const val MAX_RESULTS = 10
+        const val MAX_RESULTS = 20
         private val json = Json { ignoreUnknownKeys = true }
 
         /** Orașele din lista proprie al căror nume (în orice limbă) începe cu [query]. */

@@ -91,6 +91,22 @@ interface Texts {
     val next8Hours: String
     val next14Days: String
     val more: String
+
+    // --- Locațiile salvate (secțiunea 20) ---
+    val myLocations: String
+    val noSavedLocations: String
+    val reorderHint: String
+    val removeLocationQuestion: String
+    val yes: String
+    val no: String
+    fun saveLocationQuestion(name: String): String
+    val save: String
+    val justView: String
+    fun removeLocation(name: String): String
+    val moveUp: String
+    val moveDown: String
+    fun pageOf(index: Int, count: Int): String
+    val closeMenu: String
     val next24Hours: String
     val next7Days: String
     val less: String

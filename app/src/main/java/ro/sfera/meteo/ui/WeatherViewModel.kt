@@ -9,6 +9,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,6 +33,7 @@ import ro.sfera.meteo.data.LocationProvider
 import ro.sfera.meteo.data.Place
 import ro.sfera.meteo.data.PlaceSearch
 import ro.sfera.meteo.data.SavedLocation
+import ro.sfera.meteo.data.SavedPlace
 import ro.sfera.meteo.data.WeatherRepository
 import ro.sfera.meteo.data.distanceKmTo
 import ro.sfera.meteo.domain.DemoSettings
@@ -44,6 +48,17 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
+
+/** Ce fel de pagină e în swipe-ul ecranului principal (secțiunea 20). */
+enum class PageKind { MyLocation, Saved, Preview }
+
+/** O pagină din swipe: „Locația mea”, o locație salvată sau una doar vizualizată. */
+data class LocationPage(val key: String, val kind: PageKind, val state: MainUiState) {
+    companion object {
+        const val MY_LOCATION = "me"
+        const val PREVIEW = "preview"
+    }
+}
 
 /** Starea căutării de oraș. */
 data class SearchState(
@@ -108,6 +123,19 @@ class WeatherViewModel(
         }
     }
 
+    /** Locația doar vizualizată din căutare (nesalvată), cu datele ei odată sosite. */
+    private data class Preview(val place: Place, val cached: CachedForecast? = null, val failed: Boolean = false)
+
+    private val preview = MutableStateFlow<Preview?>(null)
+
+    /** Locațiile salvate a căror ultimă reîmprospătare a eșuat. */
+    private val placeFailures = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Locațiile salvate, în ordinea din sertar. */
+    val savedPlaces: StateFlow<List<SavedPlace>> = repository.places
+        .map { list -> list.map { it.place } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val state: StateFlow<MainUiState> =
         combine(minuteTicks, _demo, repository.cached, refreshState, _texts, ::build)
             .flowOn(Dispatchers.Default)
@@ -115,6 +143,37 @@ class WeatherViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = build(Instant.now(), DemoSettings(), null, RefreshState(isRefreshing = true), _texts.value),
+            )
+
+    /** Paginile din swipe: „Locația mea”, apoi locațiile salvate, apoi cea vizualizată. */
+    val pages: StateFlow<List<LocationPage>> =
+        combine(
+            state,
+            combine(minuteTicks, _demo, repository.places, preview, combine(_texts, placeFailures, ::Pair)) {
+                now, demo, places, shown, (texts, failures) ->
+                val saved = places.map { (place, cached) ->
+                    LocationPage(
+                        key = place.id,
+                        kind = PageKind.Saved,
+                        state = buildPage(now, demo, cached, place.id in failures, texts, SavedLocation(place.coordinates, place.name)),
+                    )
+                }
+                // O locație vizualizată care între timp a fost salvată nu mai apare de două ori.
+                val extra = shown?.takeIf { s -> places.none { it.place.id == SavedPlace.from(s.place).id } }?.let { s ->
+                    LocationPage(
+                        key = LocationPage.PREVIEW,
+                        kind = PageKind.Preview,
+                        state = buildPage(now, demo, s.cached, s.failed, texts, SavedLocation(s.place.coordinates, s.place.name)),
+                    )
+                }
+                saved + listOfNotNull(extra)
+            },
+        ) { me, others -> listOf(LocationPage(LocationPage.MY_LOCATION, PageKind.MyLocation, me)) + others }
+            .flowOn(Dispatchers.Default)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = listOf(LocationPage(LocationPage.MY_LOCATION, PageKind.MyLocation, state.value)),
             )
 
     fun updateDemo(transform: (DemoSettings) -> DemoSettings) = _demo.update(transform)
@@ -128,13 +187,36 @@ class WeatherViewModel(
     fun start() {
         if (started) return
         started = true
-        refresh()
+        viewModelScope.launch {
+            // Versiunile vechi „fixau” orașul ales din căutare; acum el devine o locație salvată.
+            repository.savedLocation()?.takeIf { it.pinned && it.name.isNotEmpty() }?.let {
+                repository.addPlace(SavedPlace(it.name, it.coordinates.latitude, it.coordinates.longitude))
+            }
+            refresh()
+        }
     }
 
     /** Pull-to-refresh sau după ce s-a răspuns la cererea de permisiune. */
     fun refresh() {
         if (refreshJob?.isActive == true) return
-        launchRefresh { runRefresh(ignorePinned = false) }
+        launchRefresh {
+            val ok = runRefresh()
+            refreshPlaces(onlyStale = false)
+            ok
+        }
+    }
+
+    /** Reîmprospătează locațiile salvate (în paralel); la eșec pagina arată „Offline · actualizat…”. */
+    private suspend fun refreshPlaces(onlyStale: Boolean) = coroutineScope {
+        repository.places.first()
+            .filter { !onlyStale || it.cached == null || Duration.between(it.cached.fetchedAt, Instant.now()) > STALE_AFTER }
+            .map { entry -> async { refreshPlace(entry.place) } }
+            .awaitAll()
+    }
+
+    private suspend fun refreshPlace(place: SavedPlace) {
+        val ok = repository.refreshPlace(place).isSuccess
+        placeFailures.update { if (ok) it - place.id else it + place.id }
     }
 
     /** La revenirea în aplicație: reîmprospătează doar dacă datele au peste 30 de minute. */
@@ -143,6 +225,7 @@ class WeatherViewModel(
         viewModelScope.launch {
             val cached = repository.cached.first()
             if (cached == null || Duration.between(cached.fetchedAt, Instant.now()) > STALE_AFTER) refresh()
+            else refreshPlaces(onlyStale = true)
         }
     }
 
@@ -190,16 +273,44 @@ class WeatherViewModel(
         _search.value = SearchState()
     }
 
-    /** Un oraș ales din sugestii: rămâne fixat (și după repornire) până la „Locația mea”. */
-    fun selectPlace(place: Place) {
+    // --- Locațiile salvate (secțiunea 20) ---
+
+    /** „Salvează” după căutare: locația intră la sfârșitul listei și primește date proprii. */
+    fun savePlace(place: Place) {
         clearSearch()
-        launchRefresh { repository.refresh(SavedLocation(place.coordinates, place.name, pinned = true)).isSuccess }
+        val saved = SavedPlace.from(place)
+        preview.update { p -> p?.takeIf { SavedPlace.from(it.place).id != saved.id } }
+        viewModelScope.launch {
+            repository.addPlace(saved)
+            refreshPlace(saved)
+        }
+    }
+
+    /** „Doar vizualizează”: o pagină temporară, la sfârșit, nesalvată. */
+    fun previewPlace(place: Place) {
+        clearSearch()
+        preview.value = Preview(place)
+        viewModelScope.launch {
+            val result = repository.preview(place.coordinates, place.name)
+            preview.update { p ->
+                if (p?.place != place) p
+                else Preview(place, result.getOrNull(), failed = result.isFailure)
+            }
+        }
+    }
+
+    fun removePlace(id: String) {
+        viewModelScope.launch { repository.removePlace(id) }
+    }
+
+    fun reorderPlaces(ids: List<String>) {
+        viewModelScope.launch { repository.reorderPlaces(ids) }
     }
 
     /** Înapoi la locația telefonului. */
     fun useMyLocation() {
         clearSearch()
-        launchRefresh { runRefresh(ignorePinned = true) }
+        launchRefresh { runRefresh() }
     }
 
     private fun launchRefresh(block: suspend () -> Boolean) {
@@ -211,10 +322,9 @@ class WeatherViewModel(
         }
     }
 
-    private suspend fun runRefresh(ignorePinned: Boolean): Boolean {
-        val saved = repository.savedLocation()
-        // Oraș ales din căutare: rămâne până la „Locația mea”.
-        if (saved != null && saved.pinned && !ignorePinned) return repository.refresh(saved).isSuccess
+    /** „Locația mea” (prima pagină): mereu după GPS. */
+    private suspend fun runRefresh(): Boolean {
+        val saved = repository.savedLocation()?.takeUnless { it.pinned }
         val here = location.currentLocation()
         val target: SavedLocation = when {
             // Fără locație (permisiune refuzată / fără semnal): ultima salvată, apoi locația de test.
@@ -234,19 +344,31 @@ class WeatherViewModel(
         cached: CachedForecast?,
         refresh: RefreshState,
         texts: Texts,
+    ): MainUiState = buildPage(now, demo, cached, refresh.failed, texts, DEFAULT_LOCATION)
+
+    /**
+     * O pagină: cerul, sfera și razele după răsăritul/apusul și fusul orar ale locației.
+     * Fără date încă: cer și raze reale pentru [fallback], cifre-schelet.
+     */
+    private fun buildPage(
+        now: Instant,
+        demo: DemoSettings,
+        cached: CachedForecast?,
+        failed: Boolean,
+        texts: Texts,
+        fallback: SavedLocation,
     ): MainUiState {
         if (cached == null) {
-            // Încă nu avem date: cer, sferă și raze reale pentru locația implicită, cifre-schelet.
             val zone = ZoneId.systemDefault()
-            val c = DEFAULT_LOCATION.coordinates
+            val c = fallback.coordinates
             val sunFor = { d: LocalDate -> SunCalc.sunTimes(d, c.latitude, c.longitude) }
             val local = DemoTime.resolve(demo, LocalDateTime.ofInstant(now, zone), zone, sunFor)
             return UiStateBuilder.placeholder(
-                placeName = DEFAULT_LOCATION.name,
+                placeName = fallback.name,
                 sun = sunFor(local.toLocalDate()),
                 zone = zone,
                 now = local,
-                message = if (refresh.failed) texts.loadFailed else texts.loadingWeather,
+                message = if (failed) texts.loadFailed else texts.loadingWeather,
                 texts = texts,
             )
         }
@@ -259,7 +381,7 @@ class WeatherViewModel(
         val dataNow = realNow.toLocalDate().atTime(sceneNow.toLocalTime())
         val age = Duration.between(cached.fetchedAt, now)
         val status = when {
-            refresh.failed -> texts.offlineUpdated(texts.ago(age))
+            failed -> texts.offlineUpdated(texts.ago(age))
             age > STALE_AFTER -> texts.updated(texts.ago(age))
             else -> null
         }

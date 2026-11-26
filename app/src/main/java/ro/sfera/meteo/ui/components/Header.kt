@@ -1,5 +1,6 @@
 package ro.sfera.meteo.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,6 +54,9 @@ fun Header(
     modifier: Modifier = Modifier,
     /** Apăsare lungă pe localitate: deschide modul demo (setări ascunse). */
     onLongPressTitle: () -> Unit = {},
+    /** Câte pagini are swipe-ul (locația mea + salvate) și care e cea curentă. */
+    pageCount: Int = 1,
+    pageIndex: Int = 0,
 ) {
     val texts = LocalTexts.current
     Row(
@@ -105,8 +109,31 @@ fun Header(
                         .clearAndSetSemantics { },
                 )
             }
+            if (pageCount > 1) PageDots(pageCount, pageIndex)
         }
         HeaderButton(SferaIcons.Search, texts.searchCity, 24.dp, onSearch)
+    }
+}
+
+/** Indicatorul de pagină: punctulețe sub numele orașului (secțiunea 20). */
+@Composable
+private fun PageDots(count: Int, index: Int) {
+    val description = LocalTexts.current.pageOf(index + 1, count)
+    Row(
+        modifier = Modifier
+            .padding(top = 1.dp)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count) { i ->
+            Box(
+                Modifier
+                    .size(if (i == index) 6.dp else 5.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = if (i == index) 0.95f else 0.4f)),
+            )
+        }
     }
 }
 

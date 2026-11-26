@@ -4,6 +4,9 @@ import android.provider.Settings
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import ro.sfera.meteo.data.SavedPlace
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
@@ -96,6 +99,34 @@ class ScreenshotTest {
     @Test fun v02_ecranMicFont130() {
         RuntimeEnvironment.setFontScale(1.3f)
         capture("02-Zi-ora-12-360dp-font130", LocalTime.NOON, PARTLY, EnTexts)
+    }
+
+    // Locațiile salvate (secțiunea 20): sertarul deschis, cu „Locația mea” și două locații.
+    @Test fun v20_sertarLocatii() = captureSaved("20-Sertar-locatii", drawerOpen = true)
+
+    // Pagina unei locații salvate: punctulețe sub numele orașului (a doua din trei).
+    @Test fun v20_paginaSalvata() = captureSaved("20-Pagina-salvata", drawerOpen = false)
+
+    private fun captureSaved(name: String, drawerOpen: Boolean) {
+        val me = UiStateBuilder.build(MockWeather.forecast, MockWeather.LOCATION, RoTexts, dataNow = MockWeather.date.atTime(12, 0))
+        val places = listOf(
+            SavedPlace("București", 44.4323, 26.1063, "București, România"),
+            SavedPlace("Budapesta", 47.4980, 19.0399, "Ungaria"),
+        )
+        val pages = listOf(LocationPage(LocationPage.MY_LOCATION, PageKind.MyLocation, me)) +
+            places.map { LocationPage(it.id, PageKind.Saved, me.copy(location = it.name)) }
+        compose.setContent {
+            SferaTheme {
+                CompositionLocalProvider(LocalTexts provides RoTexts) {
+                    MainScreen(me, pages = pages, savedPlaces = places, initialDrawerOpen = drawerOpen)
+                }
+            }
+        }
+        if (!drawerOpen) {
+            compose.onRoot().performTouchInput { swipeLeft() }
+            compose.waitForIdle()
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
     // Tabletă: conținutul rămâne centrat, la cel mult 560 dp

@@ -48,6 +48,8 @@ class MainActivity : ComponentActivity() {
                 val refreshing by vm.isRefreshing.collectAsStateWithLifecycle()
                 val search by vm.search.collectAsStateWithLifecycle()
                 val testAd by vm.testAdEnabled.collectAsStateWithLifecycle()
+                val pages by vm.pages.collectAsStateWithLifecycle()
+                val savedPlaces by vm.savedPlaces.collectAsStateWithLifecycle()
 
                 // Locația aproximativă: cerută o singură dată, la prima pornire; refuzul nu
                 // blochează aplicația (se folosește ultima locație salvată) și nu mai insistăm.
@@ -86,7 +88,6 @@ class MainActivity : ComponentActivity() {
                         onRefresh = vm::refresh,
                         search = search,
                         onSearchQuery = vm::onSearchQuery,
-                        onSelectPlace = vm::selectPlace,
                         onMyLocation = {
                             if (location.hasPermission()) vm.useMyLocation()
                             else myLocationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -94,6 +95,12 @@ class MainActivity : ComponentActivity() {
                         onCloseSearch = vm::clearSearch,
                         testAdEnabled = testAd,
                         onToggleTestAd = vm::toggleTestAd,
+                        pages = pages,
+                        savedPlaces = savedPlaces,
+                        onSavePlace = vm::savePlace,
+                        onPreviewPlace = vm::previewPlace,
+                        onRemovePlace = vm::removePlace,
+                        onReorderPlaces = vm::reorderPlaces,
                     )
                 }
             }

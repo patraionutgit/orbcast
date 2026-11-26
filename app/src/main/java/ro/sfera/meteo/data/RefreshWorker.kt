@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.flow.first
 import ro.sfera.meteo.SferaApp
 import java.util.concurrent.TimeUnit
 
@@ -20,8 +21,11 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     override suspend fun doWork(): Result {
         val repository = (applicationContext as SferaApp).container.repository
-        val location = repository.savedLocation() ?: return Result.success()
-        return if (repository.refresh(location).isSuccess) Result.success() else Result.retry()
+        val location = repository.savedLocation()
+        val main = location?.let { repository.refresh(it).isSuccess } ?: true
+        // Și locațiile salvate, ca paginile lor să fie proaspete la deschidere.
+        repository.places.first().forEach { repository.refreshPlace(it.place) }
+        return if (main) Result.success() else Result.retry()
     }
 
     companion object {

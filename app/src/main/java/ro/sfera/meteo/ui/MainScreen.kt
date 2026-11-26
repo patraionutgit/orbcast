@@ -6,6 +6,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,13 +28,17 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +55,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDecoration
@@ -61,11 +69,14 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ro.sfera.meteo.BuildConfig
 import ro.sfera.meteo.data.Place
+import ro.sfera.meteo.data.SavedPlace
 import ro.sfera.meteo.domain.DemoSettings
 import ro.sfera.meteo.domain.WeatherCategory
 import ro.sfera.meteo.model.MainUiState
 import ro.sfera.meteo.model.MockWeather
 import ro.sfera.meteo.ui.components.CitySearchDialog
+import ro.sfera.meteo.ui.components.ConfirmDialog
+import ro.sfera.meteo.ui.components.LocationsDrawer
 import ro.sfera.meteo.ui.components.DailyCard
 import ro.sfera.meteo.ui.components.DemoSheet
 import ro.sfera.meteo.ui.components.Header
@@ -85,8 +96,13 @@ import ro.sfera.meteo.ui.theme.SferaTheme
 
 /**
  * Ecranul principal (secțiunea 4): fundal fix (cer + efecte) și, peste el,
- * conținutul scrollabil: antet, sferă, rezumat, 8 ore, 14 zile.
+ * conținutul scrollabil: antet, sferă, rezumat, 8 ore, 7 zile.
+ *
+ * Locațiile salvate (secțiunea 20): butonul de meniu deschide sertarul „Locațiile mele”
+ * (75% din lățime); swipe dreapta → stânga trece de la „Locația mea” la locațiile
+ * salvate, fiecare cu cerul, sfera și razele ei.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     state: MainUiState,
@@ -97,16 +113,41 @@ fun MainScreen(
     onRefresh: () -> Unit = {},
     search: SearchState = SearchState(),
     onSearchQuery: (String) -> Unit = {},
-    onSelectPlace: (Place) -> Unit = {},
     onMyLocation: () -> Unit = {},
     onCloseSearch: () -> Unit = {},
     testAdEnabled: Boolean = false,
     onToggleTestAd: () -> Unit = {},
+    /** Toate paginile; null = doar [state] (preview-uri și teste). */
+    pages: List<LocationPage>? = null,
+    savedPlaces: List<SavedPlace> = emptyList(),
+    onSavePlace: (Place) -> Unit = {},
+    onPreviewPlace: (Place) -> Unit = {},
+    onRemovePlace: (String) -> Unit = {},
+    onReorderPlaces: (List<String>) -> Unit = {},
+    initialDrawerOpen: Boolean = false,
 ) {
-    val scroll = rememberScrollState()
+    val allPages = pages ?: listOf(LocationPage(LocationPage.MY_LOCATION, PageKind.MyLocation, state))
+    val texts = LocalTexts.current
     val scope = rememberCoroutineScope()
     var showDemo by rememberSaveable { mutableStateOf(false) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
+    /** Rezultatul ales din căutare, cât timp se întreabă dacă se salvează. */
+    var placeToConfirm by remember { mutableStateOf<Place?>(null) }
+    /** Pagina la care trebuie să ajungem după ce apare în listă (ex. o locație abia salvată). */
+    var pendingKey by remember { mutableStateOf<String?>(null) }
+
+    val pagerState = rememberPagerState { allPages.size }
+    val drawerState = rememberDrawerState(if (initialDrawerOpen) DrawerValue.Open else DrawerValue.Closed)
+    val currentKey = allPages.getOrNull(pagerState.currentPage)?.key ?: LocationPage.MY_LOCATION
+
+    LaunchedEffect(pendingKey, allPages) {
+        val key = pendingKey ?: return@LaunchedEffect
+        val index = allPages.indexOfFirst { it.key == key }
+        if (index >= 0) {
+            pagerState.animateScrollToPage(index)
+            pendingKey = null
+        }
+    }
 
     if (showDemo) {
         DemoSheet(settings = demo, onChange = onDemoChange, onDismiss = { showDemo = false })
@@ -117,12 +158,19 @@ fun MainScreen(
             onQueryChange = onSearchQuery,
             onSelect = { place ->
                 showSearch = false
-                onSelectPlace(place)
-                scope.launch { scroll.animateScrollTo(0) }
+                val id = SavedPlace.from(place).id
+                if (allPages.any { it.key == id }) {
+                    // Deja salvată: mergem direct la pagina ei.
+                    onCloseSearch()
+                    pendingKey = id
+                } else {
+                    placeToConfirm = place
+                }
             },
             onMyLocation = {
                 showSearch = false
                 onMyLocation()
+                pendingKey = LocationPage.MY_LOCATION
             },
             onDismiss = {
                 showSearch = false
@@ -130,8 +178,96 @@ fun MainScreen(
             },
         )
     }
+    placeToConfirm?.let { place ->
+        ConfirmDialog(
+            question = texts.saveLocationQuestion(place.name),
+            confirmLabel = texts.save,
+            dismissLabel = texts.justView,
+            onConfirm = {
+                placeToConfirm = null
+                onSavePlace(place)
+                pendingKey = SavedPlace.from(place).id
+            },
+            onDismissButton = {
+                placeToConfirm = null
+                onPreviewPlace(place)
+                pendingKey = LocationPage.PREVIEW
+            },
+            onDismissRequest = {
+                placeToConfirm = null
+                onCloseSearch()
+            },
+        )
+    }
 
-    // Un singur ceas pentru toate efectele; la cer senin nu e nimic de animat.
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        // Deschis doar din butonul de meniu; glisarea închide (nu se bate cu swipe-ul între pagini).
+        gesturesEnabled = drawerState.isOpen,
+        scrimColor = Color.Black.copy(alpha = 0.5f),
+        drawerContent = {
+            LocationsDrawer(
+                myLocationName = allPages.first().state.location,
+                places = savedPlaces,
+                currentKey = currentKey,
+                myLocationKey = LocationPage.MY_LOCATION,
+                onSelect = { key ->
+                    scope.launch { drawerState.close() }
+                    pendingKey = key
+                },
+                onRemove = onRemovePlace,
+                onReorder = onReorderPlaces,
+                modifier = Modifier
+                    .fillMaxWidth(0.75f)
+                    .widthIn(max = 420.dp)
+                    .semantics { paneTitle = texts.myLocations },
+            )
+        },
+        modifier = modifier,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            HorizontalPager(
+                state = pagerState,
+                key = { allPages.getOrNull(it)?.key ?: it },
+                modifier = Modifier.fillMaxSize(),
+            ) { index ->
+                val page = allPages.getOrNull(index) ?: return@HorizontalPager
+                LocationPageContent(
+                    state = page.state,
+                    isRefreshing = isRefreshing,
+                    onRefresh = onRefresh,
+                    onMenu = { scope.launch { drawerState.open() } },
+                    onLongPressTitle = { showDemo = true },
+                    onSearch = { showSearch = true },
+                    testAdEnabled = testAdEnabled,
+                    onToggleTestAd = onToggleTestAd,
+                    pageCount = allPages.size,
+                    pageIndex = index,
+                )
+            }
+            // Banda de reclamă: fixă jos, doar când e pornită (implicit OPRITĂ).
+            if (testAdEnabled) TestAdBanner(Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** O pagină din swipe: cerul, efectele și conținutul unei locații. */
+@Composable
+private fun LocationPageContent(
+    state: MainUiState,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    onMenu: () -> Unit,
+    onLongPressTitle: () -> Unit,
+    onSearch: () -> Unit,
+    testAdEnabled: Boolean,
+    onToggleTestAd: () -> Unit,
+    pageCount: Int,
+    pageIndex: Int,
+) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    // Un singur ceas pentru toate efectele paginii; la cer senin nu e nimic de animat.
     val effectTime = rememberEffectClock(running = state.category != WeatherCategory.Clear)
     // Ce se vede estompat prin carduri: cerul + efectele, desenate din nou la mărimea ecranului.
     val backdrop: (@Composable () -> Unit)? = if (state.category == WeatherCategory.Clear) {
@@ -144,23 +280,21 @@ fun MainScreen(
             }
         }
     }
-
     CompositionLocalProvider(LocalEffectTime provides effectTime, LocalBackdrop provides backdrop) {
-        Box(modifier.fillMaxSize()) {
-            MainContent(
-                state = state,
-                scroll = scroll,
-                modifier = Modifier,
-                isRefreshing = isRefreshing,
-                onRefresh = onRefresh,
-                onLongPressTitle = { showDemo = true },
-                onSearch = { showSearch = true },
-                testAdEnabled = testAdEnabled,
-                onToggleTestAd = onToggleTestAd,
-            ) { y -> scope.launch { scroll.animateScrollTo(y) } }
-            // Banda de reclamă: fixă jos, doar când e pornită (implicit OPRITĂ).
-            if (testAdEnabled) TestAdBanner(Modifier.align(Alignment.BottomCenter))
-        }
+        MainContent(
+            state = state,
+            scroll = scroll,
+            modifier = Modifier,
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            onMenu = onMenu,
+            onLongPressTitle = onLongPressTitle,
+            onSearch = onSearch,
+            testAdEnabled = testAdEnabled,
+            onToggleTestAd = onToggleTestAd,
+            pageCount = pageCount,
+            pageIndex = pageIndex,
+        ) { y -> scope.launch { scroll.animateScrollTo(y) } }
     }
 }
 
@@ -172,10 +306,13 @@ private fun MainContent(
     modifier: Modifier,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onMenu: () -> Unit,
     onLongPressTitle: () -> Unit,
     onSearch: () -> Unit,
     testAdEnabled: Boolean,
     onToggleTestAd: () -> Unit,
+    pageCount: Int,
+    pageIndex: Int,
     scrollTo: (Int) -> Unit,
 ) {
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
@@ -226,9 +363,11 @@ private fun MainContent(
                     Header(
                         location = state.location,
                         sun = state.sun,
-                        onMenu = { /* Etapa 2+: meniu */ },
+                        onMenu = onMenu,
                         onSearch = onSearch,
                         onLongPressTitle = onLongPressTitle,
+                        pageCount = pageCount,
+                        pageIndex = pageIndex,
                     )
                     OrbSection(
                         current = state.current,

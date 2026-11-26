@@ -10,6 +10,7 @@ import ro.sfera.meteo.data.AppSettings
 import ro.sfera.meteo.data.ForecastCache
 import ro.sfera.meteo.data.GeocodingApi
 import ro.sfera.meteo.data.PlaceSearch
+import ro.sfera.meteo.data.SavedPlaces
 import ro.sfera.meteo.data.LocationProvider
 import ro.sfera.meteo.data.OpenMeteoApi
 import ro.sfera.meteo.data.RefreshWorker
@@ -57,6 +58,7 @@ class AppContainer(context: Context) {
     val repository = WeatherRepository(
         api = api,
         cache = ForecastCache(context),
+        saved = SavedPlaces(context),
         onUpdated = { WidgetUpdates.refreshAll(appContext) },
     )
     val location = LocationProvider(context)
