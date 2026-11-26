@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.create
 import ro.sfera.meteo.data.ApiKeyInterceptor
+import ro.sfera.meteo.data.AppSettings
 import ro.sfera.meteo.data.ForecastCache
 import ro.sfera.meteo.data.GeocodingApi
 import ro.sfera.meteo.data.PlaceSearch
@@ -59,6 +60,7 @@ class AppContainer(context: Context) {
         onUpdated = { WidgetUpdates.refreshAll(appContext) },
     )
     val location = LocationProvider(context)
+    val settings = AppSettings(context)
 
     /** Lista de orașe mari inclusă în aplicație, citită o singură dată, la prima căutare. */
     private val bundledCities by lazy {

@@ -141,6 +141,11 @@ object EnTexts : Texts {
     override val clear = "Clear"
 
     override val weatherDataAttribution = "Weather data: Open-Meteo.com"
+    override val testAdTurnOn = "Turn on test ad"
+    override val testAdTurnOff = "Turn off test ad"
+    override val adPlaceholder = "Ad space"
+    override val adOnState = "ad on"
+    override val adOffState = "ad off"
 
     override val widgetEmpty = "Tap to load the weather"
     override fun windHumidity(direction: String, wind: String, humidity: String) = "Wind $direction $wind · Humidity $humidity"

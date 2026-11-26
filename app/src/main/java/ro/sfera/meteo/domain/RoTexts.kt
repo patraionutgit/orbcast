@@ -152,6 +152,11 @@ object RoTexts : Texts {
     override val clear = "Șterge"
 
     override val weatherDataAttribution = "Date meteo: Open-Meteo.com"
+    override val testAdTurnOn = "Pornește reclama (test)"
+    override val testAdTurnOff = "Oprește reclama (test)"
+    override val adPlaceholder = "Spațiu publicitar"
+    override val adOnState = "reclamă pornită"
+    override val adOffState = "reclamă oprită"
 
     override val widgetEmpty = "Atinge pentru a încărca vremea"
     override fun windHumidity(direction: String, wind: String, humidity: String) = "Vânt $direction $wind · Umiditate $humidity"

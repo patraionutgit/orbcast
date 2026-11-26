@@ -32,6 +32,16 @@ object SferaIcons {
         line(circle(12f, 12f, 2.5f), White, 2.2f, fill = White)
         line("M12 2v3M12 19v3M2 12h3M19 12h3", White, 2.2f)
     }
+    /** Reclamă pornită: un dreptunghi (banda). */
+    val AdOn = icon("Reclamă") {
+        line("M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", White, 2f)
+        line("M7 12h10", White, 2f)
+    }
+    /** Reclamă oprită: dreptunghiul tăiat. */
+    val AdOff = icon("Fără reclamă") {
+        line("M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", White, 2f)
+        line("M4 4l16 16", White, 2f)
+    }
     val Pin = icon("Pin") {
         line("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", White, 2.2f)
         line(circle(12f, 9.5f, 2.5f), White, 2.2f)

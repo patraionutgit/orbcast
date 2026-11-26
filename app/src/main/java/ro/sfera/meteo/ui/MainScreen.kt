@@ -6,7 +6,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -57,6 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import ro.sfera.meteo.BuildConfig
 import ro.sfera.meteo.data.Place
 import ro.sfera.meteo.domain.DemoSettings
 import ro.sfera.meteo.domain.WeatherCategory
@@ -70,6 +73,9 @@ import ro.sfera.meteo.ui.components.HourlyCard
 import ro.sfera.meteo.ui.components.LocalBackdrop
 import ro.sfera.meteo.ui.components.OrbSection
 import ro.sfera.meteo.ui.components.SkyBackground
+import ro.sfera.meteo.ui.components.TestAdBanner
+import ro.sfera.meteo.ui.components.TestAdBannerHeight
+import ro.sfera.meteo.ui.components.TestAdToggle
 import ro.sfera.meteo.ui.components.orbStyle
 import ro.sfera.meteo.ui.effects.LocalEffectTime
 import ro.sfera.meteo.ui.effects.ScreenWeatherEffects
@@ -94,6 +100,8 @@ fun MainScreen(
     onSelectPlace: (Place) -> Unit = {},
     onMyLocation: () -> Unit = {},
     onCloseSearch: () -> Unit = {},
+    testAdEnabled: Boolean = false,
+    onToggleTestAd: () -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -138,15 +146,21 @@ fun MainScreen(
     }
 
     CompositionLocalProvider(LocalEffectTime provides effectTime, LocalBackdrop provides backdrop) {
-        MainContent(
-            state = state,
-            scroll = scroll,
-            modifier = modifier,
-            isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
-            onLongPressTitle = { showDemo = true },
-            onSearch = { showSearch = true },
-        ) { y -> scope.launch { scroll.animateScrollTo(y) } }
+        Box(modifier.fillMaxSize()) {
+            MainContent(
+                state = state,
+                scroll = scroll,
+                modifier = Modifier,
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                onLongPressTitle = { showDemo = true },
+                onSearch = { showSearch = true },
+                testAdEnabled = testAdEnabled,
+                onToggleTestAd = onToggleTestAd,
+            ) { y -> scope.launch { scroll.animateScrollTo(y) } }
+            // Banda de reclamă: fixă jos, doar când e pornită (implicit OPRITĂ).
+            if (testAdEnabled) TestAdBanner(Modifier.align(Alignment.BottomCenter))
+        }
     }
 }
 
@@ -160,6 +174,8 @@ private fun MainContent(
     onRefresh: () -> Unit,
     onLongPressTitle: () -> Unit,
     onSearch: () -> Unit,
+    testAdEnabled: Boolean,
+    onToggleTestAd: () -> Unit,
     scrollTo: (Int) -> Unit,
 ) {
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
@@ -261,8 +277,20 @@ private fun MainContent(
                             .alpha(skeletonAlpha),
                     )
                     // Atribuirea cerută de licența CC BY 4.0 a datelor Open-Meteo (secțiunea 3).
-                    WeatherDataAttribution(Modifier.align(Alignment.CenterHorizontally))
+                    // Atribuirea Open-Meteo și, în versiunea de test, butonul pentru reclama de test.
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        WeatherDataAttribution()
+                        if (BuildConfig.DEBUG) TestAdToggle(testAdEnabled, onToggleTestAd)
+                    }
                     Spacer(Modifier.height(12.dp))
+                    // Loc pentru banda de reclamă, ca ultimul rând să nu fie acoperit (doar când e pornită).
+                    if (testAdEnabled) Spacer(Modifier.height(TestAdBannerHeight))
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
             }

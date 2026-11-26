@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ro.sfera.meteo.SferaApp
+import ro.sfera.meteo.data.AppSettings
 import ro.sfera.meteo.data.CachedForecast
 import ro.sfera.meteo.data.Coordinates
 import ro.sfera.meteo.data.LocationProvider
@@ -64,7 +65,16 @@ class WeatherViewModel(
     private val repository: WeatherRepository,
     private val location: LocationProvider,
     private val placeSearch: PlaceSearch,
+    private val settings: AppSettings,
 ) : ViewModel() {
+
+    /** Bannerul de reclamă de test (implicit OPRIT), păstrat în DataStore. */
+    val testAdEnabled: StateFlow<Boolean> = settings.testAdEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun toggleTestAd() {
+        viewModelScope.launch { settings.setTestAdEnabled(!testAdEnabled.value) }
+    }
 
     private data class RefreshState(
         val isRefreshing: Boolean = false,
@@ -258,7 +268,7 @@ class WeatherViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as SferaApp).container
-                WeatherViewModel(container.repository, container.location, container.placeSearch)
+                WeatherViewModel(container.repository, container.location, container.placeSearch, container.settings)
             }
         }
     }

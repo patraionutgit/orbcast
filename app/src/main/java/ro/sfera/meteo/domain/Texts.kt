@@ -111,6 +111,13 @@ interface Texts {
     // --- Atribuire (licența CC BY 4.0 a datelor Open-Meteo) ---
     val weatherDataAttribution: String
 
+    // --- Reclama de test (secțiunea 20; doar în versiunea de test) ---
+    val testAdTurnOn: String
+    val testAdTurnOff: String
+    val adPlaceholder: String
+    val adOnState: String
+    val adOffState: String
+
     // --- Widget ---
     /** Widget-ul înainte de primele date. */
     val widgetEmpty: String
