@@ -1,6 +1,8 @@
 package ro.sfera.meteo.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,8 +21,12 @@ data class Place(
     val country: String?,
     val coordinates: Coordinates,
     val population: Long,
+    /** Codul ISO al țării („RO”); null dacă nu e cunoscut. */
+    val countryCode: String? = null,
+    /** Id-ul GeoNames din geocoding (pentru dubluri); null pentru lista inclusă. */
+    val id: Long? = null,
 ) {
-    /** „Ilfov, România” — rândul al doilea din lista de sugestii. */
+    /** „Ilfov, România” — regiunea și țara, afișate lângă nume („Periș · Ilfov, România”). */
     val subtitle: String get() = listOfNotNull(region?.takeIf { it != name }, country).joinToString(", ")
 }
 
@@ -32,6 +38,8 @@ interface GeocodingApi {
         @Query("count") count: Int = 20,
         @Query("language") language: String,
         @Query("format") format: String = "json",
+        /** Filtrul pe țară (ISO, ex. „RO”); null = toată lumea. */
+        @Query("countryCode") countryCode: String? = null,
     ): ResponseBody
 }
 
@@ -40,6 +48,7 @@ internal data class GeocodingResponse(val results: List<GeocodingResult> = empty
 
 @Serializable
 internal data class GeocodingResult(
+    val id: Long? = null,
     val name: String,
     val latitude: Double,
     val longitude: Double,
@@ -58,6 +67,8 @@ data class BundledCity(
     /** Lipsește la unele teritorii (ex. Hong Kong). */
     val countryEn: String? = null,
     val countryRo: String? = null,
+    /** Codul ISO al țării. */
+    val cc: String? = null,
     val lat: Double,
     val lon: Double,
     val population: Long,
@@ -67,27 +78,42 @@ data class BundledCity(
  * Sugestii de orașe pentru textul scris. Open-Meteo caută prefixe abia de la 3
  * litere (pentru „Bu” întoarce doar localitățile numite exact „Bu”), așa că
  * aplicația are și o listă proprie cu ~200 de orașe mari, căutată după prefix
- * de la prima literă: „Bu” → Buenos Aires, București, Budapesta. Rezultatele
- * sunt combinate, fără dubluri, ordonate după populație.
+ * de la prima literă: „Bu” → Buenos Aires, București, Budapesta.
+ *
+ * Rezultatele din țara în care se află utilizatorul vin primele (secțiunea 3):
+ * pentru același text se fac două cereri în paralel, una cu `countryCode`, una
+ * fără; întâi orașele din țară, apoi restul, fără dubluri. În fiecare grup,
+ * ordinea e după populație.
  */
 class PlaceSearch(
     private val api: GeocodingApi,
     private val bundled: () -> List<BundledCity>,
 ) {
 
-    suspend fun search(query: String, language: String): List<Place> {
+    suspend fun search(query: String, language: String, countryCode: String? = null): List<Place> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
+        val cc = countryCode?.uppercase()
         val local = withContext(Dispatchers.Default) { matchBundled(q, language, bundled()) }
         // Sub 2 litere API-ul nu întoarce nimic util.
-        if (q.length < 2) return local.take(MAX_RESULTS)
-        val remote = runCatching {
-            withContext(Dispatchers.IO) { api.search(q, language = language).use { it.string() } }
-        }.map(::parseGeocoding)
+        if (q.length < 2) return merge(local, emptyList(), cc)
+        val (inCountry, everywhere) = coroutineScope {
+            val national = cc?.let { code -> async { fetch(q, language, code) } }
+            val global = async { fetch(q, language, null) }
+            (national?.await() ?: Result.success(emptyList())) to global.await()
+        }
         // Fără rețea: lista proprie dacă are ceva, altfel eroare (UI-ul o afișează).
-        if (remote.isFailure && local.isEmpty()) throw remote.exceptionOrNull()!!
-        return merge(local, remote.getOrDefault(emptyList()))
+        if (everywhere.isFailure && inCountry.isFailure && local.isEmpty()) throw everywhere.exceptionOrNull()!!
+        val remote = inCountry.getOrDefault(emptyList()) + everywhere.getOrDefault(emptyList())
+        return merge(local, remote, cc)
     }
+
+    private suspend fun fetch(q: String, language: String, countryCode: String?): Result<List<Place>> =
+        runCatching {
+            withContext(Dispatchers.IO) {
+                api.search(q, language = language, countryCode = countryCode).use { it.string() }
+            }
+        }.map(::parseGeocoding)
 
     companion object {
         const val MAX_RESULTS = 10
@@ -107,6 +133,7 @@ class PlaceSearch(
                         country = if (ro) it.countryRo else it.countryEn,
                         coordinates = Coordinates(it.lat, it.lon),
                         population = it.population,
+                        countryCode = it.cc,
                     )
                 }
         }
@@ -125,17 +152,29 @@ class PlaceSearch(
                         country = r.country?.let(fix),
                         coordinates = Coordinates(r.latitude, r.longitude),
                         population = r.population ?: 0,
+                        countryCode = r.countryCode,
+                        id = r.id,
                     )
                 }
 
-        /** Combină listele fără dubluri (același oraș = sub 15 km), ordonat după populație. */
-        fun merge(local: List<Place>, remote: List<Place>): List<Place> {
+        /**
+         * Combină listele fără dubluri (același id GeoNames sau același oraș la sub 15 km):
+         * întâi orașele din țara [countryCode], apoi restul; în fiecare grup, după populație.
+         */
+        fun merge(local: List<Place>, remote: List<Place>, countryCode: String? = null): List<Place> {
             val result = mutableListOf<Place>()
             // Rezultatele API au regiune; le preferăm la dubluri.
             (remote + local).forEach { p ->
-                if (result.none { it.coordinates.distanceKmTo(p.coordinates) < 15.0 }) result += p
+                val duplicate = result.any {
+                    (p.id != null && it.id == p.id) || it.coordinates.distanceKmTo(p.coordinates) < 15.0
+                }
+                if (!duplicate) result += p
             }
-            return result.sortedByDescending { it.population }.take(MAX_RESULTS)
+            val byPopulation = result.sortedByDescending { it.population }
+            val (home, abroad) = byPopulation.partition {
+                countryCode != null && it.countryCode.equals(countryCode, ignoreCase = true)
+            }
+            return (home + abroad).take(MAX_RESULTS)
         }
 
         /** Fără diacritice și litere mari: „bucurești” ~ „Bucuresti” ~ „BUCU”. */

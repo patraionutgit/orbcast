@@ -52,8 +52,26 @@ class LocationProvider(context: Context) {
         }.getOrNull()?.let { Coordinates(it.latitude, it.longitude) }
     }
 
+    /** Ultima locație cunoscută, fără să aștepte un fix nou; null fără permisiune. */
+    @SuppressLint("MissingPermission")
+    suspend fun lastKnownLocation(): Coordinates? {
+        if (!hasPermission()) return null
+        return runCatching { withTimeoutOrNull(3_000) { client.lastLocation.await() } }
+            .getOrNull()?.let { Coordinates(it.latitude, it.longitude) }
+    }
+
     /** Numele localității, în limba dispozitivului; null dacă nu există geocoder sau rețea. */
-    suspend fun placeName(at: Coordinates): String? = withContext(Dispatchers.IO) {
+    suspend fun placeName(at: Coordinates): String? {
+        val address = address(at) ?: return null
+        return (address.locality ?: address.subAdminArea ?: address.adminArea)?.let { name ->
+            if (address.countryCode == "RO" || address.countryCode == "MD") Format.fixRomanianDiacritics(name) else name
+        }
+    }
+
+    /** Codul ISO al țării („RO”) pentru coordonate (reverse geocoding); null dacă nu se poate afla. */
+    suspend fun countryCode(at: Coordinates): String? = address(at)?.countryCode?.takeIf { it.length == 2 }
+
+    private suspend fun address(at: Coordinates): Address? = withContext(Dispatchers.IO) {
         if (!Geocoder.isPresent()) return@withContext null
         val geocoder = Geocoder(context, Locale.getDefault())
         val address: Address? = runCatching {
@@ -71,9 +89,7 @@ class LocationProvider(context: Context) {
                 geocoder.getFromLocation(at.latitude, at.longitude, 1)?.firstOrNull()
             }
         }.getOrNull()
-        address?.let { it.locality ?: it.subAdminArea ?: it.adminArea }?.let { name ->
-            if (address.countryCode == "RO" || address.countryCode == "MD") Format.fixRomanianDiacritics(name) else name
-        }
+        address
     }
 }
 

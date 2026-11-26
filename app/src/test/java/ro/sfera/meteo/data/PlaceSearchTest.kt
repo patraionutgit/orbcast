@@ -1,5 +1,8 @@
 package ro.sfera.meteo.data
 
+import kotlinx.coroutines.runBlocking
+import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,5 +61,40 @@ class PlaceSearchTest {
         assertEquals(1, merged.count { it.name == "București" })
         assertEquals("București", merged.first().name)
         assertTrue(merged.any { it.name == "Bucha" })
+    }
+
+    @Test fun bundledCitiesHaveCountryCodes() {
+        assertTrue(cities.all { it.cc?.length == 2 })
+        assertEquals("RO", cities.first { it.en == "Bucharest" }.cc)
+        assertEquals("GB", cities.first { it.en == "London" }.cc)
+    }
+
+    /** 1–2 litere (doar lista proprie): întâi orașele din țara curentă. */
+    @Test fun bundledHomeCountryFirst() {
+        val ro = PlaceSearch.merge(PlaceSearch.matchBundled("B", "ro", cities), emptyList(), "RO")
+        assertEquals("RO", ro.first().countryCode)
+        assertTrue(ro.first().name == "București")
+        // Fără țară: doar după populație.
+        val any = PlaceSearch.merge(PlaceSearch.matchBundled("B", "ro", cities), emptyList(), null)
+        assertTrue(any.first().population >= any[1].population)
+    }
+
+    /** Exemplul din specificație: „Per” → întâi Periș (România), apoi Perth (Australia). */
+    @Test fun searchMakesTwoRequestsAndPutsHomeCountryFirst() = runBlocking {
+        val perth = """{"id":2063523,"name":"Perth","latitude":-31.95,"longitude":115.86,"feature_code":"PPLA","country_code":"AU","country":"Australia","admin1":"Western Australia","population":1896548}"""
+        val peris = """{"id":670609,"name":"Periş","latitude":44.68,"longitude":26.01,"feature_code":"PPL","country_code":"RO","country":"România","admin1":"Ilfov","population":7000}"""
+        val calls = mutableListOf<String?>()
+        val api = object : GeocodingApi {
+            override suspend fun search(name: String, count: Int, language: String, format: String, countryCode: String?): ResponseBody {
+                synchronized(calls) { calls += countryCode }
+                val body = if (countryCode == "RO") "[$peris]" else "[$perth,$peris]"
+                return """{"results":$body}""".toResponseBody()
+            }
+        }
+        val results = PlaceSearch(api) { cities }.search("Per", "ro", "RO")
+        assertEquals(setOf("RO", null), calls.toSet())
+        assertEquals(listOf("Periș", "Perth"), results.take(2).map { it.name })
+        assertEquals(1, results.count { it.name == "Periș" })
+        assertEquals("Ilfov, România", results.first().subtitle)
     }
 }

@@ -160,7 +160,7 @@ class WeatherViewModel(
             delay(SEARCH_DEBOUNCE_MS)
             _search.update { it.copy(loading = true) }
             try {
-                val results = placeSearch.search(query, _texts.value.language)
+                val results = placeSearch.search(query, _texts.value.language, searchCountry())
                 _search.update { it.copy(results = results, loading = false, failed = false) }
             } catch (e: CancellationException) {
                 throw e
@@ -168,6 +168,21 @@ class WeatherViewModel(
                 _search.update { it.copy(results = emptyList(), loading = false, failed = true) }
             }
         }
+    }
+
+    /** Țara curentă pentru căutare, aflată o singură dată per ViewModel. */
+    private var countryCode: String? = null
+
+    /**
+     * Țara în care se află utilizatorul: din locația GPS (reverse geocoding), altfel din
+     * ultima locație salvată, apoi din regiunea telefonului.
+     */
+    private suspend fun searchCountry(): String? {
+        countryCode?.let { return it }
+        val coords = location.lastKnownLocation() ?: repository.savedLocation()?.coordinates
+        val code = coords?.let { location.countryCode(it) }
+            ?: Locale.getDefault().country.takeIf { it.length == 2 }
+        return code?.uppercase().also { countryCode = it }
     }
 
     fun clearSearch() {
