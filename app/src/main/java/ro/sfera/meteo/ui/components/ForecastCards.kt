@@ -1,5 +1,6 @@
 package ro.sfera.meteo.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,9 @@ private val DateColumnMaxWidth = 64.dp
 
 /** Orele afișate implicit; „Mai mult” le arată pe toate (24). */
 const val HOURS_COLLAPSED = 8
+
+/** Zilele afișate implicit; „Mai mult” le arată pe toate (14). */
+const val DAYS_COLLAPSED = 7
 
 /**
  * Cardul „Următoarele 8 ore” (secțiunea 12): coloane de 58, scroll orizontal.
@@ -136,14 +140,20 @@ private fun HourColumn(h: HourForecast) {
     }
 }
 
-/** Cardul „Următoarele 14 zile”: rezumat + 14 rânduri (secțiunea 13). */
+/**
+ * Cardul „Următoarele 7 zile” (secțiunea 13): rezumat + 7 rânduri; „Mai mult” extinde
+ * animat (animateContentSize) la 14 („Următoarele 14 zile”, buton „Mai puțin”).
+ */
 @Composable
 fun DailyCard(
     summary: String,
     days: List<DayForecast>,
-    onMore: () -> Unit,
     modifier: Modifier = Modifier,
+    initiallyExpanded: Boolean = false,
 ) {
+    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    val isExpanded = expanded && days.size > DAYS_COLLAPSED
+    val shown = if (isExpanded) days else days.take(DAYS_COLLAPSED)
     // Coloana cu data și ziua: minim 56 (design), cât e nevoie pentru cel mai lung nume
     // („Tomorrow”, font mărit), dar cel mult 64 × scara fontului, ca starea vremii să
     // aibă loc; ce nu încape se micșorează (vezi DayRow).
@@ -162,7 +172,12 @@ fun DailyCard(
         needed.coerceIn(DateColumnMinWidth, maxOf(DateColumnMinWidth, cap))
     }
     GlassCard(modifier) {
-        CardHeader(SferaIcons.Calendar, LocalTexts.current.next14Days, onMore)
+        CardHeader(
+            icon = SferaIcons.Calendar,
+            title = if (isExpanded) LocalTexts.current.next14Days else LocalTexts.current.next7Days,
+            onMore = { if (days.size > DAYS_COLLAPSED) expanded = !expanded },
+            expanded = isExpanded,
+        )
         Text(
             text = summary,
             fontSize = 15.sp,
@@ -174,10 +189,14 @@ fun DailyCard(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         )
         Divider(SferaColors.DividerStrong)
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
-            days.forEachIndexed { i, day ->
+        Column(
+            Modifier
+                .animateContentSize()
+                .padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+        ) {
+            shown.forEachIndexed { i, day ->
                 DayRow(day, dateColumnWidth)
-                if (i != days.lastIndex) Divider(SferaColors.DividerSoft)
+                if (i != shown.lastIndex) Divider(SferaColors.DividerSoft)
             }
         }
     }

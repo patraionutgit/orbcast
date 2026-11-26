@@ -122,6 +122,7 @@ object RoTexts : Texts {
     override val next14Days = "Următoarele 14 zile"
     override val more = "Mai mult"
     override val next24Hours = "Următoarele 24 de ore"
+    override val next7Days = "Următoarele 7 zile"
     override val less = "Mai puțin"
     override val expandedState = "Extins"
     override val collapsedState = "Restrâns"

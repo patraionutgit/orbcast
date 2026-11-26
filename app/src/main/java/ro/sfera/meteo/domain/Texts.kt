@@ -86,6 +86,7 @@ interface Texts {
     val next14Days: String
     val more: String
     val next24Hours: String
+    val next7Days: String
     val less: String
     val expandedState: String
     val collapsedState: String

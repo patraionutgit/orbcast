@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Rule
@@ -14,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import ro.sfera.meteo.domain.RoTexts
 import ro.sfera.meteo.model.MockWeather
+import ro.sfera.meteo.ui.components.DailyCard
 import ro.sfera.meteo.ui.components.HourlyCard
 import ro.sfera.meteo.ui.theme.LocalTexts
 import ro.sfera.meteo.ui.theme.SferaTheme
@@ -41,5 +43,23 @@ class ExpandableCardsTest {
         compose.onNodeWithText("Următoarele 24 de ore").assertExists()
         compose.onNodeWithText("Mai puțin").assert(state("Extins")).performClick()
         compose.onNodeWithText("Următoarele 8 ore").assertExists()
+    }
+
+    @Test fun dailyShows7ThenExpandsTo14() {
+        val s = MockWeather.reference
+        compose.setContent {
+            SferaTheme {
+                CompositionLocalProvider(LocalTexts provides RoTexts) { DailyCard(s.daysSummary, s.days) }
+            }
+        }
+        compose.onNodeWithText("Următoarele 7 zile").assertExists()
+        compose.onNodeWithContentDescription(s.days[6].date, substring = true).assertExists()
+        compose.onNodeWithContentDescription(s.days[7].date, substring = true).assertDoesNotExist()
+
+        compose.onNodeWithText("Mai mult").performClick()
+        compose.onNodeWithText("Următoarele 14 zile").assertExists()
+        compose.onNodeWithContentDescription(s.days[13].date, substring = true).assertExists()
+        compose.onNodeWithText("Mai puțin").performClick()
+        compose.onNodeWithContentDescription(s.days[7].date, substring = true).assertDoesNotExist()
     }
 }

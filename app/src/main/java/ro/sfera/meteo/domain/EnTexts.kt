@@ -111,6 +111,7 @@ object EnTexts : Texts {
     override val next14Days = "Next 14 days"
     override val more = "More"
     override val next24Hours = "Next 24 hours"
+    override val next7Days = "Next 7 days"
     override val less = "Less"
     override val expandedState = "Expanded"
     override val collapsedState = "Collapsed"

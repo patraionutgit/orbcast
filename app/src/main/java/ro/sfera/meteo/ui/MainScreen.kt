@@ -270,7 +270,6 @@ private fun MainContent(
                     DailyCard(
                         summary = state.daysSummary,
                         days = state.days,
-                        onMore = { /* Etapa 2: ecran zilnic detaliat */ },
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .alpha(skeletonAlpha),
