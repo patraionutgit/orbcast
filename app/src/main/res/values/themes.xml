@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Fundalul ferestrei = culoarea de sus a cerului de zi, ca să nu clipească alb la pornire. -->
-    <style name="Theme.Sfera" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Orbcast" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/sky_top</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

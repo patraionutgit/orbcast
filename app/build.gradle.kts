@@ -20,14 +20,14 @@ fun weatherConfig(key: String, default: String): String =
     localProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: default
 
 android {
-    namespace = "ro.sfera.meteo"
+    namespace = "app.orbcast.weather"
     // Compose 1.13 cere API 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "ro.sfera.meteo"
+        applicationId = "app.orbcast.weather"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

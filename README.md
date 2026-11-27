@@ -1,7 +1,14 @@
-# Sfera – aplicație meteo Android
+# Orbcast – aplicație meteo Android
 
 Aplicație meteo nativă (Kotlin + Jetpack Compose). Specificația completă e în
 `Prompt pentru Claude Code - Aplicatie meteo.txt`, iar referințele vizuale în `Imagini/`.
+
+## Nume și identificator
+
+- Numele aplicației: **Orbcast** (orb = sfera + forecast); numele de lucru a fost „Sfera”.
+- Application ID și pachetul Kotlin: `app.orbcast.weather`. Nu se mai poate schimba după prima
+  publicare pe Google Play.
+- Titlul și descrierea scurtă pentru Google Play (EN / RO) sunt în [store-listing.md](store-listing.md).
 
 ## Stadiu
 
@@ -63,9 +70,9 @@ spațiul rezervat 320×50 („Spațiu publicitar”), fără reclame reale; aleg
 
 ## Widget-uri
 
-Widget-ul „Sfera”, în **6 mărimi, de la 1×2 la 4×4** (rânduri × coloane), cu câte un
+Widget-ul „Orbcast”, în **6 mărimi, de la 1×2 la 4×4** (rânduri × coloane), cu câte un
 aranjament pe mărime, după imaginile 14–18. În lista de widget-uri apare câte o intrare pe mărime
-(„Sfera 1×2” … „Sfera 4×4”, pentru launcher-ele care arată o singură mărime pe intrare, ca
+(„Orbcast 1×2” … „Orbcast 4×4”, pentru launcher-ele care arată o singură mărime pe intrare, ca
 Xiaomi); toate sunt același widget responsive și, unde launcher-ul permite, se pot redimensiona.
 
 | Mărime | Conținut |
@@ -95,7 +102,7 @@ Evenimentul următor e același text ca rândul-rezumat din aplicație („Ploai
 
 Aplicația folosește limba dispozitivului: română pentru telefoanele în română, engleză pentru
 orice altă limbă. Pe Android 13+, limba se poate alege și doar pentru aplicație
-(*Setări › Aplicații › Sfera › Limbă*). Textele sunt în `domain/RoTexts.kt` și `domain/EnTexts.kt`;
+(*Setări › Aplicații › Orbcast › Limbă*). Textele sunt în `domain/RoTexts.kt` și `domain/EnTexts.kt`;
 o limbă nouă înseamnă încă o implementare a interfeței `Texts`.
 
 ## Configurarea API-ului meteo (Open-Meteo)
@@ -173,14 +180,14 @@ Din linia de comandă: `.\gradlew.bat assembleDebug` (cu `JAVA_HOME` setat pe JD
 ## Structură
 
 ```
-app/src/main/java/ro/sfera/meteo/
+app/src/main/java/app/orbcast/weather/
   MainActivity.kt
   domain/       logică pură, fără Android: SunCalc, DayPhase, Rays, Weather (coduri WMO),
                 Scene (sferă + raze), Summaries (rezumate), Texts/RoTexts/EnTexts (texte), Format
   model/        UiModel.kt (stări UI), MockWeather.kt (datele din imagini)
   ui/MainScreen.kt
   ui/components/ Sky, Cloud, Orb, OrbStyle, Header, GlassCard, ForecastCards
-  ui/icons/     SferaIcons.kt (iconițe liniare ImageVector)
+  ui/icons/     OrbcastIcons.kt (iconițe liniare ImageVector)
   ui/theme/     Theme.kt (culori, Inter, umbra textului)
 ```
 

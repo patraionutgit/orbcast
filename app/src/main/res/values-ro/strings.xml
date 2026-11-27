@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Sfera</string>
-    <string name="widget_name_1x2">Sfera 1×2</string>
-    <string name="widget_name_2x2">Sfera 2×2</string>
-    <string name="widget_name_1x4">Sfera 1×4</string>
-    <string name="widget_name_2x4">Sfera 2×4</string>
-    <string name="widget_name_3x4">Sfera 3×4</string>
-    <string name="widget_name_4x4">Sfera 4×4</string>
+    <string name="app_name">Orbcast</string>
+    <string name="widget_name_1x2">Orbcast 1×2</string>
+    <string name="widget_name_2x2">Orbcast 2×2</string>
+    <string name="widget_name_1x4">Orbcast 1×4</string>
+    <string name="widget_name_2x4">Orbcast 2×4</string>
+    <string name="widget_name_3x4">Orbcast 3×4</string>
+    <string name="widget_name_4x4">Orbcast 4×4</string>
     <string name="widget_description">Vremea dintr-o privire: sfera, orele și zilele următoare</string>
 </resources>

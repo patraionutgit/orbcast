@@ -40,6 +40,7 @@ corecte: ă, â, î, ș, ț — cu virgulă dedesubt, nu cu sedilă).
 19. Plan de implementare pas cu pas + criterii de acceptare
 20. Idei pentru versiunile următoare (NU le implementa acum)
 21. WIDGET-URI pentru ecranul de start (1×2, 2×2, 1×4, 2×4, 3×4, 4×4)
+22. NUMELE APLICAȚIEI: Orbcast
 
 =====================================================================
  1. PROBLEMA ȘI OBIECTIVUL
@@ -892,3 +893,30 @@ deasupra (eticheta „1×2” etc. NU face parte din widget).
  - Screenshot tests (sau cel puțin previzualizări Glance) pentru cele 6
    mărimi × 4 momente.
  - Un commit separat pentru widget-uri; README actualizat.
+
+
+=====================================================================
+22. NUMELE APLICAȚIEI: ORBCAST
+=====================================================================
+
+Numele final al aplicației este „Orbcast” (orb = sfera + forecast =
+prognoză). Numele de lucru „Sfera” se înlocuiește peste tot.
+
+ - Numele afișat sub iconiță (app_name): „Orbcast”, în toate limbile.
+ - Titlul pe Google Play (max. 30 caractere):
+     EN: „Orbcast: Weather & Forecast” (27)
+     RO: „Orbcast: Vremea & Prognoza” (26) — opțional, listare localizată
+ - Widget-ul din lista de widget-uri: „Orbcast”.
+ - Notificări, ecran „Despre”, README, texte RO/EN: „Orbcast”.
+ - Application ID / package: NU se mai poate schimba după prima publicare
+   pe Google Play, deci se alege ACUM. Propunere: `app.orbcast.weather`
+   (sau păstrează unul existent dacă ai motive; întreabă înainte).
+   Redenumește și pachetul Kotlin în mod coerent.
+ - Nu folosi în titlu sau descrieri cuvinte interzise de Google Play
+   („best”, „top”, „#1”, „new”, „free” etc.), emoji sau MAJUSCULE inutile.
+ - Descriere scurtă (≤ 80 caractere), propunere EN:
+   „Hourly & 14-day forecast, live sky, beautiful widgets and daylight rays”
+   RO: „Vremea pe ore și 14 zile, cer viu, widget-uri și orele de lumină”
+ - Înainte de publicare (de verificat de mine, nu de cod): numele liber pe
+   Google Play, domeniul (ex. orbcast.app) și baza de mărci EUIPO.
+

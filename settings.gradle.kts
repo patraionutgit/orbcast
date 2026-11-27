@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Sfera"
+rootProject.name = "Orbcast"
 include(":app")
