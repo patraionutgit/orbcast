@@ -13,24 +13,24 @@ import retrofit2.http.Query
 import app.orbcast.weather.domain.Format
 import java.text.Normalizer
 
-/** Un oraș propus în căutare. */
+/** A city suggested in search. */
 data class Place(
     val name: String,
-    /** Regiunea (județ, stat); null dacă lipsește sau e identică cu numele. */
+    /** The region (county, state); null if missing or identical to the name. */
     val region: String?,
     val country: String?,
     val coordinates: Coordinates,
     val population: Long,
-    /** Codul ISO al țării („RO”); null dacă nu e cunoscut. */
+    /** ISO country code ("RO"); null if unknown. */
     val countryCode: String? = null,
-    /** Id-ul GeoNames din geocoding (pentru dubluri); null pentru lista inclusă. */
+    /** GeoNames id from geocoding (for duplicates); null for the bundled list. */
     val id: Long? = null,
 ) {
-    /** „Ilfov, România” — regiunea și țara, afișate lângă nume („Periș · Ilfov, România”). */
+    /** "Ilfov, România" — region and country, shown next to the name ("Periș · Ilfov, România"). */
     val subtitle: String get() = listOfNotNull(region?.takeIf { it != name }, country).joinToString(", ")
 }
 
-/** Geocoding Open-Meteo: nume de oraș → coordonate, în limba cerută (adresa vine din BuildConfig). */
+/** Open-Meteo geocoding: city name → coordinates, in the requested language (base URL comes from BuildConfig). */
 interface GeocodingApi {
     @GET("v1/search")
     suspend fun search(
@@ -38,7 +38,7 @@ interface GeocodingApi {
         @Query("count") count: Int = 20,
         @Query("language") language: String,
         @Query("format") format: String = "json",
-        /** Filtrul pe țară (ISO, ex. „RO”); null = toată lumea. */
+        /** Country filter (ISO, e.g. "RO"); null = whole world. */
         @Query("countryCode") countryCode: String? = null,
     ): ResponseBody
 }
@@ -59,15 +59,15 @@ internal data class GeocodingResult(
     val population: Long? = null,
 )
 
-/** Un oraș din lista inclusă în aplicație (assets/cities.json), cu numele în engleză și română. */
+/** A city from the list bundled with the app (assets/cities.json), with English and Romanian names. */
 @Serializable
 data class BundledCity(
     val en: String,
     val ro: String,
-    /** Lipsește la unele teritorii (ex. Hong Kong). */
+    /** Missing for some territories (e.g. Hong Kong). */
     val countryEn: String? = null,
     val countryRo: String? = null,
-    /** Codul ISO al țării. */
+    /** ISO country code. */
     val cc: String? = null,
     val lat: Double,
     val lon: Double,
@@ -75,15 +75,15 @@ data class BundledCity(
 )
 
 /**
- * Sugestii de orașe pentru textul scris. Open-Meteo caută prefixe abia de la 3
- * litere (pentru „Bu” întoarce doar localitățile numite exact „Bu”), așa că
- * aplicația are și o listă proprie cu ~200 de orașe mari, căutată după prefix
- * de la prima literă: „Bu” → Buenos Aires, București, Budapesta.
+ * City suggestions for the typed text. Open-Meteo only matches prefixes from 3
+ * letters on (for "Bu" it returns only places named exactly "Bu"), so the
+ * app also has its own list of ~200 large cities, searched by prefix
+ * from the first letter: "Bu" → Buenos Aires, București, Budapesta.
  *
- * Rezultatele din țara în care se află utilizatorul vin primele (secțiunea 3):
- * pentru același text se fac două cereri în paralel, una cu `countryCode`, una
- * fără; întâi orașele din țară, apoi restul, fără dubluri. În fiecare grup,
- * ordinea e după populație.
+ * Results from the user's current country come first (section 3):
+ * for the same text two requests run in parallel, one with `countryCode`, one
+ * without; first the cities in the country, then the rest, without duplicates. Within each group,
+ * the order is by population.
  */
 class PlaceSearch(
     private val api: GeocodingApi,
@@ -95,14 +95,14 @@ class PlaceSearch(
         if (q.isEmpty()) return emptyList()
         val cc = countryCode?.uppercase()
         val local = withContext(Dispatchers.Default) { matchBundled(q, language, bundled()) }
-        // Sub 2 litere API-ul nu întoarce nimic util.
+        // Below 2 letters the API returns nothing useful.
         if (q.length < 2) return merge(local, emptyList(), cc)
         val (inCountry, everywhere) = coroutineScope {
             val national = cc?.let { code -> async { fetch(q, language, code) } }
             val global = async { fetch(q, language, null) }
             (national?.await() ?: Result.success(emptyList())) to global.await()
         }
-        // Fără rețea: lista proprie dacă are ceva, altfel eroare (UI-ul o afișează).
+        // No network: the own list if it has anything, otherwise an error (the UI shows it).
         if (everywhere.isFailure && inCountry.isFailure && local.isEmpty()) throw everywhere.exceptionOrNull()!!
         val remote = inCountry.getOrDefault(emptyList()) + everywhere.getOrDefault(emptyList())
         return merge(local, remote, cc)
@@ -119,7 +119,7 @@ class PlaceSearch(
         const val MAX_RESULTS = 20
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** Orașele din lista proprie al căror nume (în orice limbă) începe cu [query]. */
+        /** Cities from the own list whose name (in any language) starts with [query]. */
         fun matchBundled(query: String, language: String, cities: List<BundledCity>): List<Place> {
             val q = fold(query)
             return cities
@@ -138,12 +138,12 @@ class PlaceSearch(
                 }
         }
 
-        /** Răspunsul geocoding → orașe (doar localități, nu țări sau regiuni). */
+        /** Geocoding response → cities (populated places only, not countries or regions). */
         internal fun parseGeocoding(body: String): List<Place> =
             json.decodeFromString<GeocodingResponse>(body).results
                 .filter { it.featureCode?.startsWith("PPL") ?: true }
                 .map { r ->
-                    // GeoNames scrie adesea ş/ţ cu sedilă; în română corect e ș/ț.
+                    // GeoNames often writes ş/ţ with a cedilla; correct Romanian is ș/ț.
                     val fix: (String) -> String =
                         if (r.countryCode == "RO" || r.countryCode == "MD") Format::fixRomanianDiacritics else { s -> s }
                     Place(
@@ -158,12 +158,12 @@ class PlaceSearch(
                 }
 
         /**
-         * Combină listele fără dubluri (același id GeoNames sau același oraș la sub 15 km):
-         * întâi orașele din țara [countryCode], apoi restul; în fiecare grup, după populație.
+         * Merges the lists without duplicates (same GeoNames id or same city within 15 km):
+         * first the cities in country [countryCode], then the rest; within each group, by population.
          */
         fun merge(local: List<Place>, remote: List<Place>, countryCode: String? = null): List<Place> {
             val result = mutableListOf<Place>()
-            // Rezultatele API au regiune; le preferăm la dubluri.
+            // API results have a region; prefer them for duplicates.
             (remote + local).forEach { p ->
                 val duplicate = result.any {
                     (p.id != null && it.id == p.id) || it.coordinates.distanceKmTo(p.coordinates) < 15.0
@@ -177,7 +177,7 @@ class PlaceSearch(
             return (home + abroad).take(MAX_RESULTS)
         }
 
-        /** Fără diacritice și litere mari: „bucurești” ~ „Bucuresti” ~ „BUCU”. */
+        /** Ignores diacritics and case: "bucurești" ~ "Bucuresti" ~ "BUCU". */
         private fun fold(s: String): String =
             Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
 

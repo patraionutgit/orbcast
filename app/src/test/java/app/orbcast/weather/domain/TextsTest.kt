@@ -13,7 +13,7 @@ class TextsTest {
         assertSame(RoTexts, Texts.forLocale(Locale.forLanguageTag("ro-RO")))
         assertSame(RoTexts, Texts.forLocale(Locale.forLanguageTag("ro-MD")))
         assertSame(EnTexts, Texts.forLocale(Locale.forLanguageTag("en-GB")))
-        // Orice altă limbă: engleza.
+        // Any other language: English.
         assertSame(EnTexts, Texts.forLocale(Locale.forLanguageTag("de-DE")))
     }
 

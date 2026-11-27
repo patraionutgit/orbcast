@@ -7,16 +7,16 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * Când trebuie redesenat widget-ul fără rețea (secțiunea 21.3): razele se schimbă
- * la fiecare oră întreagă, iar cerul la granițele momentelor zilei (aceleași praguri
- * ca în [DayPhase]: răsărit −40/+60 min, apus −60/+40 min).
+ * When the widget must be redrawn without network (section 21.3): the rays change
+ * every full hour, and the sky at the day-phase boundaries (same thresholds
+ * as in [DayPhase]: sunrise −40/+60 min, sunset −60/+40 min).
  */
 object Redraws {
 
     private val Before = Duration.ofMinutes(40)
     private val After = Duration.ofMinutes(60)
 
-    /** Granițele momentelor zilei pentru o zi. */
+    /** Day-phase boundaries for one day. */
     fun phaseBoundaries(sun: SunTimes): List<Instant> = listOf(
         sun.sunrise - Before,
         sun.sunrise + After,
@@ -24,7 +24,7 @@ object Redraws {
         sun.sunset + Before,
     )
 
-    /** Următorul moment după [now] la care se schimbă ceva pe widget. */
+    /** The next moment after [now] at which something changes on the widget. */
     fun next(now: Instant, zone: ZoneId, sunFor: (LocalDate) -> SunTimes): Instant {
         val local = now.atZone(zone)
         val nextHour = local.truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant()

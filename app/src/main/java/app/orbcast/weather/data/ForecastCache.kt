@@ -15,16 +15,16 @@ import kotlinx.coroutines.flow.map
 import app.orbcast.weather.domain.Forecast
 import java.time.Instant
 
-/** O poziție pe glob. */
+/** A position on the globe. */
 data class Coordinates(val latitude: Double, val longitude: Double)
 
 /**
- * Locația pentru care s-au cerut ultimele date, cu numele ei. [pinned] = oraș
- * ales din căutare: rămâne fixat (și după repornire) până la „Locația mea”.
+ * The location the latest data was requested for, with its name. [pinned] = city
+ * picked from search: stays pinned (also after restart) until "My location".
  */
 data class SavedLocation(val coordinates: Coordinates, val name: String, val pinned: Boolean = false)
 
-/** Ultimele date primite, ca aplicația să arate ceva instant la pornire și offline. */
+/** The latest data received, so the app shows something instantly at startup and offline. */
 data class CachedForecast(
     val forecast: Forecast,
     val location: SavedLocation,
@@ -34,8 +34,8 @@ data class CachedForecast(
 private val Context.forecastStore: DataStore<Preferences> by preferencesDataStore(name = "forecast")
 
 /**
- * Cache-ul (secțiunea 2): ultimul răspuns JSON + momentul primirii + locația.
- * JSON-ul e păstrat brut și parsat la citire, cu același parser ca la rețea.
+ * The cache (section 2): last JSON response + time received + location.
+ * The JSON is stored raw and parsed on read, with the same parser as the network.
  */
 class ForecastCache(context: Context) {
 

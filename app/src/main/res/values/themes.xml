@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fundalul ferestrei = culoarea de sus a cerului de zi, ca să nu clipească alb la pornire. -->
+    <!-- Window background = the top color of the day sky, so it doesn't flash white on startup. -->
     <style name="Theme.Orbcast" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/sky_top</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

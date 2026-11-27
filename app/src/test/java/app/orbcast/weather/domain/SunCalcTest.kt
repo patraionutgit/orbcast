@@ -10,11 +10,11 @@ class SunCalcTest {
 
     private fun assertSun(date: LocalDate, rise: String, set: String) {
         val sun = SunCalc.sunTimes(date, LAT, LON)
-        assertEquals("răsărit $date", rise, Format.clock(sun.sunrise, BUCHAREST))
-        assertEquals("apus $date", set, Format.clock(sun.sunset, BUCHAREST))
+        assertEquals("sunrise $date", rise, Format.clock(sun.sunrise, BUCHAREST))
+        assertEquals("sunset $date", set, Format.clock(sun.sunset, BUCHAREST))
     }
 
-    // Exemplele verificate din secțiunea 8 (Popești-Leordeni).
+    // The verified examples from section 8 (Popești-Leordeni).
     @Test fun dec21() = assertSun(LocalDate.of(2026, 12, 21), "07:47", "16:38")
     @Test fun nov25() = assertSun(NOV_25, "07:23", "16:41")
     @Test fun mar21() = assertSun(LocalDate.of(2026, 3, 21), "06:18", "18:27")

@@ -31,8 +31,8 @@ import app.orbcast.weather.ui.theme.OrbcastColors
 private val DialogShape = RoundedCornerShape(22.dp)
 
 /**
- * Pop-up de confirmare în stilul cardurilor de sticlă: o întrebare și două butoane
- * („Nu” / „Da”, „Doar vizualizează” / „Salvează”). Butonul principal e cel din dreapta.
+ * Confirmation pop-up in the glass card style: a question and two buttons
+ * ("No" / "Yes", "Just view" / "Save"). The primary button is the one on the right.
  */
 @Composable
 fun ConfirmDialog(

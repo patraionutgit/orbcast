@@ -1,194 +1,194 @@
-# Orbcast – aplicație meteo Android
+# Orbcast – Android weather app
 
-Aplicație meteo nativă (Kotlin + Jetpack Compose). Specificația completă e în
-`Prompt pentru Claude Code - Aplicatie meteo.txt`, iar referințele vizuale în `Imagini/`.
+Native weather app (Kotlin + Jetpack Compose). The full specification is in
+`Prompt pentru Claude Code - Aplicatie meteo.txt`, and the visual references are in `Imagini/`.
 
-## Nume și identificator
+## Name and identifier
 
-- Numele aplicației: **Orbcast** (orb = sfera + forecast); numele de lucru a fost „Sfera”.
-- Application ID și pachetul Kotlin: `app.orbcast.weather`. Nu se mai poate schimba după prima
-  publicare pe Google Play.
-- Titlul și descrierea scurtă pentru Google Play (EN / RO) sunt în [store-listing.md](store-listing.md).
+- App name: **Orbcast** (orb = the sphere + forecast); the working name was „Sfera” (“The Sphere”).
+- Application ID and Kotlin package: `app.orbcast.weather`. It can no longer be changed after the first
+  release on Google Play.
+- The Google Play title and short description (EN / RO) are in [store-listing.md](store-listing.md).
 
-## Stadiu
+## Status
 
-- [x] **Etapa 1**: schelet, temă, font Inter, ecran principal cu date mock (ca `02-Zi-ora-12`)
-- [x] **Etapa 2**: logică pură + teste (`domain/`, 60 de teste JUnit: `.\gradlew.bat testDebugUnitTest`)
-- [x] **Etapa 3**: cer + stele + crossfade + ticker la 60 s + mod demo
+- [x] **Stage 1**: skeleton, theme, Inter font, main screen with mock data (like `02-Zi-ora-12`)
+- [x] **Stage 2**: pure logic + tests (`domain/`, 60 JUnit tests: `.\gradlew.bat testDebugUnitTest`)
+- [x] **Stage 3**: sky + stars + crossfade + 60 s ticker + demo mode
 
-## Mod demo
+## Demo mode
 
-Apăsare lungă pe numele localității deschide setările ascunse: oră fixă (slider),
-moment (auto / răsărit / zi / apus / noapte), dată (azi, 21 martie, 21 iunie,
-15 septembrie, 21 decembrie) și vreme (parțial înnorat, senin, înnorat, ploaie, ninsoare).
-„Resetează” revine la ora și vremea reale.
-- [x] **Etapa 4**: sfera cu toate variantele (tranziție de culoare ~1 s) + reflexie + raze animate
-- [x] **Etapa 5**: efecte meteo animate (nori, ploaie, ninsoare) în sferă și pe ecran, blur prin carduri (Android 12+), oprire la „Elimină animațiile” și în fundal
-- [x] **Etapa 6**: date reale (Open-Meteo), locație + nume localitate, cache offline, pull-to-refresh, schelet de încărcare, reîmprospătare periodică ~1 h
+A long press on the place name opens the hidden settings: fixed time (slider),
+day phase (auto / dawn / day / dusk / night), date (today, 21 March, 21 June,
+15 September, 21 December) and weather (partly cloudy, clear, cloudy, rain, snow).
+“Reset” returns to the real time and weather.
+- [x] **Stage 4**: the sphere with all variants (~1 s color transition) + reflection + animated rays
+- [x] **Stage 5**: animated weather effects (clouds, rain, snow) in the sphere and on screen, blur through cards (Android 12+), stopped by “Remove animations” and in the background
+- [x] **Stage 6**: real data (Open-Meteo), location + place name, offline cache, pull-to-refresh, loading skeleton, periodic refresh ~1 h
 
-## Prognoza pe ore și pe zile
+## Hourly and daily forecast
 
-- „Următoarele 8 ore”: „Mai mult” extinde la 24 de ore („Următoarele 24 de ore”, buton „Mai puțin”).
-- „Următoarele 7 zile”: „Mai mult” extinde animat la 14 zile („Următoarele 14 zile”).
-- Butoanele anunță starea „Extins” / „Restrâns” pentru TalkBack.
+- “Next 8 hours”: “More” expands to 24 hours (“Next 24 hours”, “Less” button).
+- “Next 7 days”: “More” expands, animated, to 14 days (“Next 14 days”).
+- The buttons announce the “Expanded” / “Collapsed” state for TalkBack.
 
-## Căutare de oraș
+## City search
 
-Butonul lupă deschide căutarea: sugestiile apar pe măsură ce scrii („Bu” → Buenos Aires,
-București, Budapesta, Buzău…). La alegerea unui rezultat, aplicația întreabă „Salvezi X în
-locațiile tale?” — **Salvează** (intră în sertar) sau **Doar vizualizează** (o pagină temporară,
-nesalvată). „Locația mea” revine la locația telefonului.
+The magnifier button opens search: suggestions appear as you type (“Bu” → Buenos Aires,
+București, Budapesta, Buzău…). When you pick a result, the app asks “Save X to your
+locations?” — **Save** (goes into the drawer) or **Just view** (a temporary, unsaved
+page). “My location” returns to the phone's location.
 
-- **Întâi rezultatele din țara în care te afli** („Per” → Periș, apoi Perth). Țara vine din locația
-  GPS (reverse geocoding), apoi din ultima locație salvată, apoi din regiunea telefonului. Se fac
-  două cereri în paralel (cu și fără `countryCode`), fără dubluri; la fel pentru lista proprie.
+- **Results from the country you are in come first** („Per” → Periș, then Perth). The country comes from the
+  GPS location (reverse geocoding), then from the last saved location, then from the phone's region. Two
+  requests are made in parallel (with and without `countryCode`), without duplicates; same for the built-in list.
 
-- De la 3 litere, sugestiile vin din [geocoding-ul Open-Meteo](https://open-meteo.com/en/docs/geocoding-api).
-- Pentru 1–2 litere (unde API-ul caută doar nume exacte), aplicația are o listă proprie cu ~200 de
-  orașe mari, în `app/src/main/assets/cities.json`. Lista e generată din același geocoding, care
-  folosește date [GeoNames](https://www.geonames.org) (licență CC BY 4.0).
+- From 3 letters on, suggestions come from the [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api).
+- For 1–2 letters (where the API only searches exact names), the app has its own list of ~200
+  large cities, in `app/src/main/assets/cities.json`. The list is generated from the same geocoding, which
+  uses [GeoNames](https://www.geonames.org) data (CC BY 4.0 license).
 
-## Locații salvate
+## Saved locations
 
-- Butonul de meniu (stânga sus) deschide sertarul **„Locațiile mele”** (75% din lățime; restul
-  ecranului se întunecă, atingerea lui sau glisarea înapoi închide sertarul). Prima e mereu
-  „Locația mea” (după GPS), apoi locațiile salvate.
-- Minusul alb în cerc roșu șterge o locație, după confirmarea „Dorești să ștergi locația din lista
-  ta?” (Da / Nu). Ținând apăsat pe o locație și trăgând se schimbă ordinea (TalkBack: acțiunile
-  „Mută mai sus / mai jos”).
-- Swipe dreapta → stânga pe ecranul principal trece prin locații, în ordinea din sertar; punctulețele
-  de sub numele orașului arată pagina. Fiecare locație are cerul, sfera și razele ei, după
-  răsăritul, apusul și fusul ei orar.
-- Locațiile și ultima prognoză a fiecăreia se păstrează după repornire (DataStore, `data/SavedPlaces.kt`)
-  și se reîmprospătează odată cu „Locația mea” (deschidere, pull-to-refresh, periodic).
+- The menu button (top left) opens the **“My locations”** drawer (75% of the width; the rest of the
+  screen dims, and tapping it or swiping back closes the drawer). The first one is always
+  “My location” (from GPS), then the saved locations.
+- The white minus in a red circle deletes a location, after the confirmation “Remove this location from your
+  list?” (Yes / No). Pressing and holding a location and dragging changes the order (TalkBack: the
+  “Move up / Move down” actions).
+- Swiping right → left on the main screen goes through the locations, in drawer order; the dots
+  under the city name show the page. Each location has its own sky, sphere and rays, based on its
+  sunrise, sunset and time zone.
+- The locations and the last forecast for each are kept after a restart (DataStore, `data/SavedPlaces.kt`)
+  and are refreshed together with “My location” (on open, pull-to-refresh, periodically).
 
-## Reclamă de test
+## Test ad
 
-Reclama e **oprită implicit** (nici banda, nici spațiul ei). În versiunea de test (debug), butonul
-„Pornește reclama (test)” de lângă „Date meteo: Open-Meteo.com” afișează banda fixă de jos cu
-spațiul rezervat 320×50 („Spațiu publicitar”), fără reclame reale; alegerea se păstrează.
+The ad is **off by default** (neither the banner nor its space). In the test (debug) build, the
+“Turn on test ad” button next to “Weather data: Open-Meteo.com” shows the fixed bottom banner with
+the reserved 320×50 space (“Ad space”), without real ads; the choice is kept.
 
-## Widget-uri
+## Widgets
 
-Widget-ul „Orbcast”, în **6 mărimi, de la 1×2 la 4×4** (rânduri × coloane), cu câte un
-aranjament pe mărime, după imaginile 14–18. În lista de widget-uri apare câte o intrare pe mărime
-(„Orbcast 1×2” … „Orbcast 4×4”, pentru launcher-ele care arată o singură mărime pe intrare, ca
-Xiaomi); toate sunt același widget responsive și, unde launcher-ul permite, se pot redimensiona.
+The “Orbcast” widget, in **6 sizes, from 1×2 to 4×4** (rows × columns), with one
+layout per size, based on images 14–18. The widget list shows one entry per size
+(“Orbcast 1×2” … “Orbcast 4×4”, for launchers that show a single size per entry, like
+Xiaomi); they are all the same responsive widget and, where the launcher allows it, can be resized.
 
-| Mărime | Conținut |
+| Size | Content |
 |---|---|
-| 1×2 | sfera mică, starea, ↓min ↑max |
-| 2×2 | orașul, sfera, starea, ↓min ↑max, evenimentul următor („Ploaie de la 17:00”) |
-| 1×4 | sfera, orașul, starea, vânt + umiditate, max/min |
-| 2×4 | ca 1×4 + următoarele 6 ore + evenimentul următor |
-| 3×4 | sfera mare, detalii + răsărit/apus, 6 ore, evenimentul următor |
-| 4×4 | ca 3×4 + următoarele 4 zile |
+| 1×2 | small sphere, condition, ↓min ↑max |
+| 2×2 | city, sphere, condition, ↓min ↑max, next event („Ploaie de la 17:00” / “Rain from 17:00”) |
+| 1×4 | sphere, city, condition, wind + humidity, max/min |
+| 2×4 | like 1×4 + the next 6 hours + the next event |
+| 3×4 | large sphere, details + sunrise/sunset, 6 hours, the next event |
+| 4×4 | like 3×4 + the next 4 days |
 
-Evenimentul următor e același text ca rândul-rezumat din aplicație („Ploaie ușoară de la ora 17:00”),
-în forma scurtă la 2×2; dacă nu urmează precipitații: „Fără precipitații azi”.
+The next event is the same text as the summary line in the app („Ploaie ușoară de la ora 17:00” / “Light rain from 17:00”),
+in the short form at 2×2; if no precipitation is coming: „Fără precipitații azi” (“No precipitation today”).
 
-- Aceeași logică ca aplicația (`UiStateBuilder`, `Scenes`, `Rays`, `Texts`, `OrbStyle`); datele
-  vin din același cache, fără request propriu. Textele sunt RO/EN, după limba telefonului.
-- Sfera (culoare după vreme, raze aprinse după oră) și stelele sunt desenate ca imagini
-  (`widget/OrbBitmap.kt`); cerul e un gradient vectorial pe moment (`res/drawable/widget_sky_*.xml`).
-- Se redesenează singur, fără rețea, la fiecare oră întreagă și la granițele momentelor zilei
-  (răsărit −40/+60 min, apus −60/+40 min) — `domain/Redraws.kt` + o alarmă inexactă
-  (`widget/WidgetUpdates.kt`); la fel la schimbarea orei, a fusului orar, a datei și după
-  repornire; plus după fiecare reîmprospătare a datelor.
-- Screenshot tests: cele 6 mărimi × 4 momente, în `app/src/test/screenshots/widget/`.
-- TalkBack citește „Popești-Leordeni, 6 grade, parțial înnorat, minim 2, maxim 9”.
+- Same logic as the app (`UiStateBuilder`, `Scenes`, `Rays`, `Texts`, `OrbStyle`); the data
+  comes from the same cache, with no request of its own. The texts are RO/EN, following the phone's language.
+- The sphere (color by weather, rays lit by hour) and the stars are drawn as images
+  (`widget/OrbBitmap.kt`); the sky is a vector gradient per day phase (`res/drawable/widget_sky_*.xml`).
+- It redraws itself, without network, at every full hour and at the day-phase boundaries
+  (sunrise −40/+60 min, sunset −60/+40 min) — `domain/Redraws.kt` + an inexact alarm
+  (`widget/WidgetUpdates.kt`); likewise on a change of time, time zone, date and after a
+  reboot; plus after every data refresh.
+- Screenshot tests: the 6 sizes × 4 day phases, in `app/src/test/screenshots/widget/`.
+- TalkBack reads “Popești-Leordeni, 6 degrees, partly cloudy, low 2, high 9”.
 
-## Limbă
+## Language
 
-Aplicația folosește limba dispozitivului: română pentru telefoanele în română, engleză pentru
-orice altă limbă. Pe Android 13+, limba se poate alege și doar pentru aplicație
-(*Setări › Aplicații › Orbcast › Limbă*). Textele sunt în `domain/RoTexts.kt` și `domain/EnTexts.kt`;
-o limbă nouă înseamnă încă o implementare a interfeței `Texts`.
+The app uses the device language: Romanian for phones set to Romanian, English for
+any other language. On Android 13+, the language can also be chosen for the app only
+(*Settings › Apps › Orbcast › Language*). The texts are in `domain/RoTexts.kt` and `domain/EnTexts.kt`;
+a new language means one more implementation of the `Texts` interface.
 
-## Configurarea API-ului meteo (Open-Meteo)
+## Weather API configuration (Open-Meteo)
 
-Adresele și cheia Open-Meteo stau într-un singur loc: `local.properties` (nu intră în git) →
+The Open-Meteo URLs and key live in a single place: `local.properties` (not in git) →
 `app/build.gradle.kts` → `BuildConfig.WEATHER_BASE_URL`, `BuildConfig.WEATHER_GEOCODING_URL`,
-`BuildConfig.WEATHER_API_KEY`. Modelul e în [`local.properties.example`](local.properties.example).
-Un interceptor OkHttp (`data/ApiKeyInterceptor.kt`) adaugă `apikey=` la fiecare cerere doar dacă
-cheia e completată; restul codului nu știe nimic de plan.
+`BuildConfig.WEATHER_API_KEY`. The template is in [`local.properties.example`](local.properties.example).
+An OkHttp interceptor (`data/ApiKeyInterceptor.kt`) adds `apikey=` to every request only if
+the key is filled in; the rest of the code knows nothing about the plan.
 
-**Acum: planul gratuit** (uz necomercial). Nu trebuie completat nimic: implicit
-`https://api.open-meteo.com/` și `https://geocoding-api.open-meteo.com/`, fără cheie.
+**Now: the free plan** (non-commercial use). Nothing needs to be filled in: by default
+`https://api.open-meteo.com/` and `https://geocoding-api.open-meteo.com/`, no key.
 
-### Trecerea pe planul plătit Open-Meteo
+### Switching to the paid Open-Meteo plan
 
-1. Îți faci abonamentul pe [open-meteo.com/en/pricing](https://open-meteo.com/en/pricing) și
-   primești o cheie API.
-2. În `local.properties` (rădăcina proiectului) adaugi:
+1. Subscribe on [open-meteo.com/en/pricing](https://open-meteo.com/en/pricing) and
+   get an API key.
+2. In `local.properties` (project root) add:
    ```properties
    weather.baseUrl=https://customer-api.open-meteo.com/
    weather.geocodingUrl=https://customer-geocoding-api.open-meteo.com/
-   weather.apiKey=CHEIA_TA
+   weather.apiKey=YOUR_KEY
    ```
-3. Recompilezi aplicația (în Android Studio: *Build › Rebuild Project*, apoi Run).
+3. Rebuild the app (in Android Studio: *Build › Rebuild Project*, then Run).
 
-Atât: parametrii și formatul răspunsului sunt identice, codul nu se schimbă. Cheia nu se scrie
-niciodată în cod și nu ajunge pe GitHub (`local.properties` e în `.gitignore`). Dacă adaugi alte
-API-uri Open-Meteo (ex. calitatea aerului), adaugă-le adresa tot aici și folosește același client
-OkHttp, ca să primească automat cheia.
+That's it: the parameters and the response format are identical, the code doesn't change. The key is never
+written in code and never reaches GitHub (`local.properties` is in `.gitignore`). If you add other
+Open-Meteo APIs (e.g. air quality), add their URL here too and use the same OkHttp
+client, so they get the key automatically.
 
-Atribuirea cerută de licența datelor (CC BY 4.0) e rândul „Date meteo: Open-Meteo.com” de la
-finalul paginii principale, care deschide open-meteo.com.
+The attribution required by the data license (CC BY 4.0) is the “Weather data: Open-Meteo.com” line at
+the end of the main page, which opens open-meteo.com.
 
-## Date și locație
+## Data and location
 
-- Prognoza vine de la [Open-Meteo](https://open-meteo.com): gratuit pentru uz personal, fără cheie API
-  (verifică termenii înainte de o eventuală publicare).
-- Locația aproximativă e cerută o singură dată, la prima pornire. Fără permisiune „Locația mea”
-  folosește ultima locație cunoscută, apoi Popești-Leordeni (locația de test).
-- Ultimul răspuns e păstrat local: aplicația arată datele instant la pornire și offline, cu
-  „Actualizat acum X min” când sunt mai vechi de 30 de minute.
-- Pe emulator, locația implicită e Mountain View; pentru alt loc folosește
-  *Extended controls › Location* din emulator.
-- [x] **Etapa 7**: accesibilitate, ecrane mici (360 dp), font mărit (130%), tablete, screenshot tests
+- The forecast comes from [Open-Meteo](https://open-meteo.com): free for personal use, no API key
+  (check the terms before any release).
+- Approximate location is requested only once, on first launch. Without permission, “My location”
+  uses the last known location, then Popești-Leordeni (the test location).
+- The last response is kept locally: the app shows the data instantly on launch and offline, with
+  “Updated X min ago” when it is older than 30 minutes.
+- On the emulator, the default location is Mountain View; for another place use
+  *Extended controls › Location* in the emulator.
+- [x] **Stage 7**: accessibility, small screens (360 dp), enlarged font (130%), tablets, screenshot tests
 
-## Teste
+## Tests
 
 ```powershell
-.\gradlew.bat testDebugUnitTest        # logica + screenshot tests
-.\gradlew.bat verifyRoborazziDebug     # compară ecranele cu referințele din app/src/test/screenshots
-.\gradlew.bat recordRoborazziDebug     # regenerează referințele după o schimbare de design voită
+.\gradlew.bat testDebugUnitTest        # logic + screenshot tests
+.\gradlew.bat verifyRoborazziDebug     # compares the screens with the references in app/src/test/screenshots
+.\gradlew.bat recordRoborazziDebug     # regenerates the references after an intended design change
 ```
 
-Screenshot tests (Roborazzi + Robolectric, pe JVM, fără emulator) acoperă cele 13 variante din
-`Imagini/`, pagina întreagă, engleza, un ecran de 360 dp cu font la 130%, o tabletă, sertarul cu
-locații și pagina unei locații salvate (cu punctulețe), plus widget-urile. În total 143 de teste.
+Screenshot tests (Roborazzi + Robolectric, on the JVM, no emulator) cover the 13 variants from
+`Imagini/`, the full page, English, a 360 dp screen with the font at 130%, a tablet, the locations
+drawer and a saved location's page (with dots), plus the widgets. 143 tests in total.
 
-## Accesibilitate
+## Accessibility
 
-- TalkBack: sfera are o descriere completă („Acum 6 grade, se simte ca 4…”), fiecare oră și zi
-  are propoziția ei, butoanele au etichete; cerul, norii și razele nu sunt citite.
-- Ținte de atingere de cel puțin 48 dp; textul crește cu fontul din sistem (până la ~130% fără
-  să se taie): coloanele se lățesc, textele lungi se micșorează, rezumatul trece pe două rânduri.
-- Pe ecrane înguste sfera se micșorează proporțional; pe tablete conținutul are cel mult 560 dp.
-- „Elimină animațiile” din sistem oprește toate efectele (cadru static).
+- TalkBack: the sphere has a full description (“Now 6 degrees, feels like 4…”), each hour and day
+  has its own sentence, the buttons have labels; the sky, clouds and rays are not read.
+- Touch targets of at least 48 dp; text grows with the system font (up to ~130% without
+  being cut off): columns widen, long texts shrink, the summary wraps onto two lines.
+- On narrow screens the sphere shrinks proportionally; on tablets the content is at most 560 dp wide.
+- The system's “Remove animations” stops all effects (static frame).
 
-## Rulare
+## Running
 
-1. Android Studio → **File › Open** → alege folderul acesta → **Trust Project**.
-2. Așteaptă Gradle Sync (prima dată descarcă dependențele).
-3. Alege emulatorul `Medium Phone API 37` (sau un telefon cu USB debugging) și apasă **Run ▶**.
+1. Android Studio → **File › Open** → choose this folder → **Trust Project**.
+2. Wait for Gradle Sync (the first time it downloads the dependencies).
+3. Choose the `Medium Phone API 37` emulator (or a phone with USB debugging) and press **Run ▶**.
 
-Din linia de comandă: `.\gradlew.bat assembleDebug` (cu `JAVA_HOME` setat pe JDK-ul din Android Studio).
+From the command line: `.\gradlew.bat assembleDebug` (with `JAVA_HOME` set to the JDK from Android Studio).
 
-## Structură
+## Structure
 
 ```
 app/src/main/java/app/orbcast/weather/
   MainActivity.kt
-  domain/       logică pură, fără Android: SunCalc, DayPhase, Rays, Weather (coduri WMO),
-                Scene (sferă + raze), Summaries (rezumate), Texts/RoTexts/EnTexts (texte), Format
-  model/        UiModel.kt (stări UI), MockWeather.kt (datele din imagini)
+  domain/       pure logic, no Android: SunCalc, DayPhase, Rays, Weather (WMO codes),
+                Scene (sphere + rays), Summaries (summaries), Texts/RoTexts/EnTexts (texts), Format
+  model/        UiModel.kt (UI states), MockWeather.kt (the data from the images)
   ui/MainScreen.kt
   ui/components/ Sky, Cloud, Orb, OrbStyle, Header, GlassCard, ForecastCards
-  ui/icons/     OrbcastIcons.kt (iconițe liniare ImageVector)
-  ui/theme/     Theme.kt (culori, Inter, umbra textului)
+  ui/icons/     OrbcastIcons.kt (line icons as ImageVector)
+  ui/theme/     Theme.kt (colors, Inter, text shadow)
 ```
 
-Fontul Inter (SIL Open Font License) e în `app/src/main/res/font`, cu licența în `app/INTER-LICENSE.txt`.
+The Inter font (SIL Open Font License) is in `app/src/main/res/font`, with the license in `app/INTER-LICENSE.txt`.

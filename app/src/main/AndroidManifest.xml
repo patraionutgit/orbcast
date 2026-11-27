@@ -3,9 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Locația aproximativă e suficientă pentru vreme (secțiunea 2). -->
+    <!-- Approximate location is enough for the weather (section 2). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Widget-ul se redesenează după repornirea telefonului (cer, raze). -->
+    <!-- The widget is redrawn after the phone reboots (sky, rays). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Widget-urile: câte o intrare pe mărime (R rânduri × C coloane), același widget responsive. -->
+        <!-- The widgets: one entry per size (R rows × C columns), same responsive widget. -->
         <receiver
             android:name=".widget.OrbcastWidget1x2Receiver"
             android:exported="true"
@@ -95,9 +95,9 @@
         </receiver>
 
         <!--
-          Redesenarea widget-ului fără rețea: alarma de la ora întreagă / granița de moment,
-          plus schimbarea orei, a fusului orar, a datei și repornirea telefonului.
-          (Acțiunile sistemului sunt protejate; alarma folosește un PendingIntent explicit.)
+          Offline widget redraw: the alarm at the full hour / day-phase boundary,
+          plus changes of time, time zone, date and the phone reboot.
+          (The system actions are protected; the alarm uses an explicit PendingIntent.)
         -->
         <receiver
             android:name=".widget.WidgetTickReceiver"

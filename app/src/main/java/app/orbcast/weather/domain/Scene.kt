@@ -2,13 +2,13 @@ package app.orbcast.weather.domain
 
 import java.time.Instant
 
-/** Cheia de aspect a sferei (umplere + glow), secțiunea 7. */
+/** The orb's look key (fill + glow), section 7. */
 enum class OrbStyleKey { SunClear, Sun, Warm, Moon, Pearl, PearlNight, Rain, RainNight, Snow, SnowNight }
 
-/** Tot ce trebuie desenat în partea „vie” a ecranului, pentru un moment dat. */
+/** Everything to draw in the "live" part of the screen, for a given moment. */
 data class Scene(
     val phase: DayPhase,
-    /** null noaptea. */
+    /** null at night. */
     val rays: RayState?,
     val orbStyle: OrbStyleKey,
     val orbIcon: WeatherIcon,
@@ -19,7 +19,7 @@ data class Scene(
 
 object Scenes {
 
-    /** Dându-i ora, răsăritul/apusul și vremea, întoarce scena completă. */
+    /** Given the time, sunrise/sunset and the weather, returns the full scene. */
     fun at(now: Instant, sun: SunTimes, category: WeatherCategory): Scene {
         val phase = DayPhase.at(now, sun.sunrise, sun.sunset)
         return Scene(
@@ -32,9 +32,9 @@ object Scenes {
     }
 
     /**
-     * - înnorat → pearl (noapte: pearlNight); ploaie → rain/rainNight; ninsoare → snow/snowNight
-     * - senin / parțial: noapte → moon; răsărit sau apus → warm;
-     *   zi → sunClear dacă e senin, sun dacă e parțial înnorat.
+     * - cloudy → pearl (night: pearlNight); rain → rain/rainNight; snow → snow/snowNight
+     * - clear / partly: night → moon; sunrise or sunset → warm;
+     *   day → sunClear if clear, sun if partly cloudy.
      */
     fun orbStyleKey(category: WeatherCategory, phase: DayPhase): OrbStyleKey {
         val night = phase.isNight

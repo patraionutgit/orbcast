@@ -11,7 +11,7 @@ class SummariesTest {
     private fun hours(start: LocalDateTime, vararg pairs: Pair<Int, Int>) =
         pairs.mapIndexed { i, (code, prob) -> HourPoint(start.plusHours(i.toLong()), code, prob) }
 
-    /** Orele din imagine, 13:00–20:00. */
+    /** The hours from the image, 13:00–20:00. */
     private val mockHours = hours(
         NOV_25.atTime(13, 0),
         2 to 0, 2 to 5, 3 to 15, 3 to 35, 61 to 60, 61 to 70, 3 to 30, 2 to 10,
@@ -29,7 +29,7 @@ class SummariesTest {
         assertEquals("Light rain from 17:00", Summaries.nowcast(noon, mockHours, EnTexts))
     }
 
-    /** Widget-urile (secțiunea 21.5): același text ca rândul-rezumat, plus forma scurtă din 2×2. */
+    /** The widgets (section 21.5): the same text as the summary line, plus the short form for 2×2. */
     @Test fun widgetNextEvent() {
         val e = Summaries.nextEvent(noon, mockHours, RoTexts)
         assertEquals(Summaries.nowcast(noon, mockHours, RoTexts), e.text)
@@ -69,7 +69,7 @@ class SummariesTest {
         assertEquals("Fără precipitații în următoarele 12 ore", Summaries.nowcast(noon, h, RoTexts))
     }
 
-    /** Imaginea 01: seara, ploaia de după miezul nopții apare în rezumat. */
+    /** Image 01: in the evening, rain after midnight shows up in the summary. */
     @Test fun lateEveningLooksPastMidnight() {
         val h = hours(NOV_25.atTime(21, 0), 2 to 0, 2 to 5, 3 to 15, 3 to 35, 61 to 60)
         assertEquals("Ploaie ușoară de la ora 01:00", Summaries.nowcast(NOV_25.atTime(20, 10), h, RoTexts))
@@ -83,7 +83,7 @@ class SummariesTest {
 
     @Test fun noHoursAtAll() = assertEquals("Fără date pentru orele următoare", Summaries.nowcast(noon, emptyList(), RoTexts))
 
-    /** Zilele din imagine, 25/11–08/12. */
+    /** The days from the image, 25/11–08/12. */
     private val mockDays = listOf(
         2 to 10, 80 to 55, 80 to 61, 63 to 91, 3 to 15, 0 to 0, 1 to 0,
         2 to 10, 71 to 65, 3 to 25, 2 to 10, 0 to 0, 61 to 60, 3 to 30,
@@ -107,7 +107,7 @@ class SummariesTest {
         assertEquals("Rain on Friday.", Summaries.fortnight(NOV_25, days, EnTexts))
     }
 
-    /** Ninsoarea de azi vine înaintea ploii de mâine (ordine cronologică). */
+    /** Today's snow comes before tomorrow's rain (chronological order). */
     @Test fun sentencesInDateOrder() {
         val days = listOf(73 to 99, 63 to 80, 0 to 0)
             .mapIndexed { i, (c, p) -> DayPoint(NOV_25.plusDays(i.toLong()), c, p) }

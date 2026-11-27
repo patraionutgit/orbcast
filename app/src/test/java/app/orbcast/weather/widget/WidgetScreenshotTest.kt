@@ -22,9 +22,9 @@ import app.orbcast.weather.model.UiStateBuilder
 import java.time.LocalTime
 
 /**
- * Screenshot tests pentru widget (secțiunea 21.7): cele 6 mărimi × 4 momente, cu datele
- * mock din imaginile 14–18 (25 noiembrie 2026, parțial înnorat). Widget-ul Glance e
- * transformat în RemoteViews (exact ce primește launcher-ul) și randat pe JVM.
+ * Screenshot tests for the widget (section 21.7): the 6 sizes × 4 moments, with the mock
+ * data from images 14–18 (25 November 2026, partly cloudy). The Glance widget is
+ * turned into RemoteViews (exactly what the launcher receives) and rendered on the JVM.
  */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -54,7 +54,7 @@ class WidgetScreenshotTest {
             host.addView(remote.apply(context, host), FrameLayout.LayoutParams(w, h))
             host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             host.layout(0, 0, w, h)
-            // Pe un fundal neutru de ecran de start, ca în imagini (colțurile rotunjite se văd).
+            // On a neutral home-screen background, as in the images (the rounded corners show).
             val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             Canvas(bitmap).apply {
                 drawColor(0xFF22253A.toInt())
@@ -62,15 +62,15 @@ class WidgetScreenshotTest {
             }
             bitmap.captureRoboImage(
                 "src/test/screenshots/widget/$moment-${size.label.replace('×', 'x')}.png",
-                // Iconițele vectoriale au mici diferențe de antialiasing de la o rulare la alta.
+                // The vector icons have small antialiasing differences from one run to another.
                 roborazziOptions = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.005f)),
             )
         }
     }
 
-    // Imaginile 14/16 (noapte), 15 (zi, 12:00), 17 (apus), 18 (răsărit).
-    @Test fun noapte() = capture("16-Noapte-ora-22", LocalTime.of(22, 0))
-    @Test fun zi() = capture("15-Zi-ora-12", LocalTime.NOON)
-    @Test fun apus() = capture("17-Apus", LocalTime.of(16, 31))
-    @Test fun rasarit() = capture("18-Rasarit", LocalTime.of(7, 33))
+    // Images 14/16 (night), 15 (day, 12:00), 17 (sunset), 18 (sunrise).
+    @Test fun night() = capture("16-Night-10pm", LocalTime.of(22, 0))
+    @Test fun day() = capture("15-Day-noon", LocalTime.NOON)
+    @Test fun sunset() = capture("17-Sunset", LocalTime.of(16, 31))
+    @Test fun sunrise() = capture("18-Sunrise", LocalTime.of(7, 33))
 }

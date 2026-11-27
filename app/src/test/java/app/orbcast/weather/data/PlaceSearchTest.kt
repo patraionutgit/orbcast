@@ -10,7 +10,7 @@ import java.io.File
 
 class PlaceSearchTest {
 
-    /** Lista reală inclusă în aplicație. */
+    /** The real list bundled with the app. */
     private val cities = PlaceSearch.parseBundled(File("src/main/assets/cities.json").readText())
 
     @Test fun bundledListLoads() {
@@ -18,19 +18,19 @@ class PlaceSearchTest {
         assertTrue(cities.none { it.ro.contains('ş') || it.ro.contains('ţ') })
     }
 
-    /** Exemplul cerut: „Bu” → București și Budapesta printre sugestii. */
+    /** The requested example: "Bu" → București and Budapesta among the suggestions. */
     @Test fun twoLettersSuggestBigCities() {
         val ro = PlaceSearch.matchBundled("Bu", "ro", cities).map { it.name }
         assertTrue(ro.containsAll(listOf("București", "Budapesta")))
         val en = PlaceSearch.matchBundled("Bu", "en", cities).map { it.name }
         assertTrue(en.containsAll(listOf("Bucharest", "Budapest")))
-        // Ordonate după populație: Buenos Aires înaintea Bucureștiului.
+        // Sorted by population: Buenos Aires before Bucharest.
         assertTrue(en.indexOf("Buenos Aires") < en.indexOf("Bucharest"))
     }
 
     @Test fun matchIgnoresCaseDiacriticsAndLanguage() {
         assertEquals("Timișoara", PlaceSearch.matchBundled("timis", "ro", cities).first().name)
-        // Numele în altă limbă se găsește și el: „Londra” cu telefonul în engleză.
+        // The name in another language is found too: "Londra" with the phone in English.
         assertEquals("London", PlaceSearch.matchBundled("Londr", "en", cities).first().name)
         assertEquals("România", PlaceSearch.matchBundled("Popești", "ro", cities).first().country)
     }
@@ -69,17 +69,17 @@ class PlaceSearchTest {
         assertEquals("GB", cities.first { it.en == "London" }.cc)
     }
 
-    /** 1–2 litere (doar lista proprie): întâi orașele din țara curentă. */
+    /** 1–2 letters (only the bundled list): cities from the current country first. */
     @Test fun bundledHomeCountryFirst() {
         val ro = PlaceSearch.merge(PlaceSearch.matchBundled("B", "ro", cities), emptyList(), "RO")
         assertEquals("RO", ro.first().countryCode)
         assertTrue(ro.first().name == "București")
-        // Fără țară: doar după populație.
+        // No country: by population only.
         val any = PlaceSearch.merge(PlaceSearch.matchBundled("B", "ro", cities), emptyList(), null)
         assertTrue(any.first().population >= any[1].population)
     }
 
-    /** Exemplul din specificație: „Per” → întâi Periș (România), apoi Perth (Australia). */
+    /** The example from the spec: "Per" → first Periș (România), then Perth (Australia). */
     @Test fun searchMakesTwoRequestsAndPutsHomeCountryFirst() = runBlocking {
         val perth = """{"id":2063523,"name":"Perth","latitude":-31.95,"longitude":115.86,"feature_code":"PPLA","country_code":"AU","country":"Australia","admin1":"Western Australia","population":1896548}"""
         val peris = """{"id":670609,"name":"Periş","latitude":44.68,"longitude":26.01,"feature_code":"PPL","country_code":"RO","country":"România","admin1":"Ilfov","population":7000}"""

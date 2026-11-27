@@ -18,7 +18,7 @@ class UiStateBuilderTest {
     private val forecast = MockWeather.forecast
     private val noon = MockWeather.date.atTime(12, 0)
 
-    /** Datele mock trecute prin constructor dau exact ecranul din „02-Zi-ora-12”. */
+    /** The mock data passed through the builder gives exactly the screen from "02-Zi-ora-12". */
     @Test fun referenceScreen() {
         val s = MockWeather.reference
         assertEquals("Popești-Leordeni", s.location)
@@ -49,7 +49,7 @@ class UiStateBuilderTest {
     @Test fun hourlyIconsSwitchToNightAfterSunset() {
         val s = MockWeather.reference
         assertEquals(WeatherIcon.PartlyDay, s.hours[0].icon) // 13:00
-        assertEquals(WeatherIcon.PartlyNight, s.hours[7].icon) // 20:00, după apus
+        assertEquals(WeatherIcon.PartlyNight, s.hours[7].icon) // 20:00, after sunset
     }
 
     @Test fun demoWeatherOverridesCurrentOnly() {
@@ -57,7 +57,7 @@ class UiStateBuilderTest {
         assertEquals(WeatherCategory.Snow, s.category)
         assertEquals("Ninsoare", s.current.condition)
         assertEquals(OrbStyleKey.Snow, s.orbStyle)
-        assertEquals("Parțial înnorat", s.days[0].label) // prognoza rămâne cea reală
+        assertEquals("Parțial înnorat", s.days[0].label) // the forecast stays the real one
     }
 
     @Test fun nightSceneFromSceneTime() {
@@ -67,7 +67,7 @@ class UiStateBuilderTest {
         assertEquals("Mai mult senin", s.current.condition)
     }
 
-    /** Același ecran, în engleză. */
+    /** The same screen, in English. */
     @Test fun englishScreen() {
         val s = UiStateBuilder.build(forecast, "Bucharest", EnTexts, dataNow = noon)
         assertEquals("Partly cloudy", s.current.condition)

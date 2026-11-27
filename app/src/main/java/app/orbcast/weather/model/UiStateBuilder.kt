@@ -18,17 +18,17 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /**
- * Transformă o prognoză în starea ecranului, în limba [Texts] dată. Funcție
- * pură: aceleași date de intrare dau mereu același ecran (testabilă fără Android).
+ * Turns a forecast into the screen state, in the given [Texts] language. Pure
+ * function: the same input always gives the same screen (testable without Android).
  */
 object UiStateBuilder {
 
     /**
-     * @param dataNow ora după care se aleg datele (orele următoare, zilele de la azi).
-     * @param sceneNow ora după care se desenează cerul, sfera și razele; diferă de
-     *   [dataNow] doar în modul demo, când e forțată o altă dată.
-     * @param weatherCodeOverride vremea curentă forțată din modul demo.
-     * @param status textul mic „Actualizat acum X min”, când datele sunt vechi.
+     * @param dataNow the time used to pick the data (upcoming hours, days from today).
+     * @param sceneNow the time used to draw the sky, orb and rays; differs from
+     *   [dataNow] only in demo mode, when another date is forced.
+     * @param weatherCodeOverride the current weather forced from demo mode.
+     * @param status the small "Updated X min ago" text, when the data is old.
      */
     fun build(
         forecast: Forecast,
@@ -76,7 +76,7 @@ object UiStateBuilder {
             summary = Summaries.nowcast(dataNow, hourPoints, texts),
             nextEvent = Summaries.nextEvent(dataNow, hourPoints, texts),
             hours = next.map { h ->
-                // Zi/noapte după răsăritul și apusul din ziua orei respective.
+                // Day/night based on the sunrise and sunset of that hour's day.
                 val night = isNightAt(h.time.atZone(zone).toInstant(), forecast.sunFor(h.time.toLocalDate()))
                 HourForecast(
                     time = "%02d:00".format(h.time.hour),
@@ -111,8 +111,8 @@ object UiStateBuilder {
     }
 
     /**
-     * Ecranul de dinainte de primele date: cerul, sfera și razele sunt reale
-     * (calculate din oră și locație), cifrele sunt un schelet discret.
+     * The screen before the first data: the sky, orb and rays are real
+     * (computed from time and location), the numbers are a subtle skeleton.
      */
     fun placeholder(
         placeName: String,

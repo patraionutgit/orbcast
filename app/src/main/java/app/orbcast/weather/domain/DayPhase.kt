@@ -3,13 +3,13 @@ package app.orbcast.weather.domain
 import java.time.Duration
 import java.time.Instant
 
-/** Momentul zilei, care decide cerul din fundal (secțiunea 6). */
+/** The time of day, which decides the background sky (section 6). */
 enum class DayPhase {
     Night, Dawn, Day, Dusk;
 
     val isNight: Boolean get() = this == Night
 
-    /** Răsărit sau apus: raze și sferă în nuanțe calde. */
+    /** Sunrise or sunset: rays and orb in warm tones. */
     val isWarm: Boolean get() = this == Dawn || this == Dusk
 
     companion object {
@@ -17,10 +17,10 @@ enum class DayPhase {
         private val After = Duration.ofMinutes(60)
 
         /**
-         * - noapte: now < răsărit − 40 min sau now > apus + 40 min
-         * - răsărit: răsărit − 40 min ≤ now ≤ răsărit + 60 min
-         * - apus: apus − 60 min ≤ now ≤ apus + 40 min
-         * - zi: restul
+         * - night: now < sunrise − 40 min or now > sunset + 40 min
+         * - dawn: sunrise − 40 min ≤ now ≤ sunrise + 60 min
+         * - dusk: sunset − 60 min ≤ now ≤ sunset + 40 min
+         * - day: the rest
          */
         fun at(now: Instant, sunrise: Instant, sunset: Instant): DayPhase = when {
             now < sunrise - Before || now > sunset + Before -> Night
@@ -31,5 +31,5 @@ enum class DayPhase {
     }
 }
 
-/** Regula iconițelor orare: înainte de răsărit sau după apus e „noapte”. */
+/** Rule for hourly icons: before sunrise or after sunset it's "night". */
 fun isNightAt(time: Instant, sun: SunTimes): Boolean = time < sun.sunrise || time > sun.sunset

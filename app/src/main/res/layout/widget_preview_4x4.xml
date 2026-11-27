@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Previzualizarea scalabilă (Android 12+) a widget-ului 4×4, din imaginea 15. -->
+<!-- Scalable preview (Android 12+) of the 4×4 widget, from image 15. -->
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

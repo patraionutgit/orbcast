@@ -27,20 +27,20 @@ import app.orbcast.weather.ui.theme.OrbcastTheme
 import java.time.LocalTime
 
 /**
- * Screenshot tests pentru cele 13 variante din folderul „Imagini” (secțiunea 17),
- * pe ecranul din design (390 × 844 dp), plus pagina întreagă, engleza, un ecran
- * mic cu font mărit și o tabletă.
+ * Screenshot tests for the 13 variants in the "Imagini" folder (section 17),
+ * on the design screen (390 × 844 dp), plus the full page, English, a small
+ * screen with enlarged font, and a tablet.
  *
- * Regenerare referințe: `.\gradlew.bat recordRoborazziDebug`
- * Verificare:           `.\gradlew.bat verifyRoborazziDebug`
+ * Regenerate references: `.\gradlew.bat recordRoborazziDebug`
+ * Verify:                `.\gradlew.bat verifyRoborazziDebug`
  *
- * Datele sunt cele mock (25 noiembrie 2026, Popești-Leordeni); ca în mock-up,
- * se schimbă doar ora și vremea. Efectele sunt oprite („Elimină animațiile”),
- * deci fiecare imagine e un cadru fix, reproductibil.
+ * The data is the mock data (25 November 2026, Popești-Leordeni); as in the mock-up,
+ * only the time and the weather change. Effects are off ("Remove animations"),
+ * so each image is a fixed, reproducible frame.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Application simplă: OrbcastApp ar programa WorkManager, care nu are rost (și nu e inițializat) aici.
+// Plain Application: OrbcastApp would schedule WorkManager, which is pointless (and not initialized) here.
 @Config(sdk = [36], qualifiers = DESIGN, application = android.app.Application::class)
 class ScreenshotTest {
 
@@ -70,42 +70,42 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
-    // Rândul 1: momentele zilei (parțial înnorat)
-    @Test fun v01_acumOraReala() = capture("01-Acum-ora-reala", LocalTime.of(20, 10), PARTLY)
-    @Test fun v02_ziOra12() = capture("02-Zi-ora-12", LocalTime.NOON, PARTLY)
-    @Test fun v03_noapteOra22() = capture("03-Noapte-ora-22", LocalTime.of(22, 0), PARTLY)
-    @Test fun v04_apus() = capture("04-Apus", LocalTime.of(16, 31), PARTLY)
-    @Test fun v05_rasarit() = capture("05-Rasarit", LocalTime.of(7, 33), PARTLY)
+    // Row 1: moments of the day (partly cloudy)
+    @Test fun v01_nowRealTime() = capture("01-Now-real-time", LocalTime.of(20, 10), PARTLY)
+    @Test fun v02_dayNoon() = capture("02-Day-noon", LocalTime.NOON, PARTLY)
+    @Test fun v03_night10pm() = capture("03-Night-10pm", LocalTime.of(22, 0), PARTLY)
+    @Test fun v04_sunset() = capture("04-Sunset", LocalTime.of(16, 31), PARTLY)
+    @Test fun v05_sunrise() = capture("05-Sunrise", LocalTime.of(7, 33), PARTLY)
 
-    // Rândurile 2–3: vremea, ziua (12:00) și noaptea (22:00)
-    @Test fun v06_seninZi() = capture("06-Vreme-Senin-Zi", LocalTime.NOON, CLEAR)
-    @Test fun v07_seninNoapte() = capture("07-Vreme-Senin-Noapte", LocalTime.of(22, 0), CLEAR)
-    @Test fun v08_innoratZi() = capture("08-Vreme-Innorat-Zi", LocalTime.NOON, CLOUDY)
-    @Test fun v09_innoratNoapte() = capture("09-Vreme-Innorat-Noapte", LocalTime.of(22, 0), CLOUDY)
-    @Test fun v10_ploaieZi() = capture("10-Vreme-Ploaie-Zi", LocalTime.NOON, RAIN)
-    @Test fun v11_ploaieNoapte() = capture("11-Vreme-Ploaie-Noapte", LocalTime.of(22, 0), RAIN)
-    @Test fun v12_ninsoareZi() = capture("12-Vreme-Ninsoare-Zi", LocalTime.NOON, SNOW)
-    @Test fun v13_ninsoareNoapte() = capture("13-Vreme-Ninsoare-Noapte", LocalTime.of(22, 0), SNOW)
+    // Rows 2–3: the weather, by day (12:00) and by night (22:00)
+    @Test fun v06_clearDay() = capture("06-Weather-Clear-Day", LocalTime.NOON, CLEAR)
+    @Test fun v07_clearNight() = capture("07-Weather-Clear-Night", LocalTime.of(22, 0), CLEAR)
+    @Test fun v08_cloudyDay() = capture("08-Weather-Cloudy-Day", LocalTime.NOON, CLOUDY)
+    @Test fun v09_cloudyNight() = capture("09-Weather-Cloudy-Night", LocalTime.of(22, 0), CLOUDY)
+    @Test fun v10_rainDay() = capture("10-Weather-Rain-Day", LocalTime.NOON, RAIN)
+    @Test fun v11_rainNight() = capture("11-Weather-Rain-Night", LocalTime.of(22, 0), RAIN)
+    @Test fun v12_snowDay() = capture("12-Weather-Snow-Day", LocalTime.NOON, SNOW)
+    @Test fun v13_snowNight() = capture("13-Weather-Snow-Night", LocalTime.of(22, 0), SNOW)
 
-    // Pagina întreagă (390 × 1860, ca imaginile „NN-Nume.png”)
+    // Full page (390 × 1860, like the "NN-Nume.png" images)
     @Config(qualifiers = "w390dp-h1860dp-xhdpi")
-    @Test fun v02_paginaIntreaga() = capture("02-Zi-ora-12-pagina", LocalTime.NOON, PARTLY)
+    @Test fun v02_fullPage() = capture("02-Day-noon-full-page", LocalTime.NOON, PARTLY)
 
-    // Engleza (orice telefon care nu e în română)
-    @Test fun v02_engleza() = capture("02-Zi-ora-12-en", LocalTime.NOON, PARTLY, EnTexts)
+    // English (any phone that is not in Romanian)
+    @Test fun v02_english() = capture("02-Day-noon-en", LocalTime.NOON, PARTLY, EnTexts)
 
-    // Accesibilitate: ecran mic (360 dp) cu fontul mărit la 130%
+    // Accessibility: small screen (360 dp) with the font enlarged to 130%
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
-    @Test fun v02_ecranMicFont130() {
+    @Test fun v02_smallScreenFont130() {
         RuntimeEnvironment.setFontScale(1.3f)
-        capture("02-Zi-ora-12-360dp-font130", LocalTime.NOON, PARTLY, EnTexts)
+        capture("02-Day-noon-360dp-font130", LocalTime.NOON, PARTLY, EnTexts)
     }
 
-    // Locațiile salvate (secțiunea 20): sertarul deschis, cu „Locația mea” și două locații.
-    @Test fun v20_sertarLocatii() = captureSaved("20-Sertar-locatii", drawerOpen = true)
+    // Saved locations (section 20): the drawer open, with "Locația mea" and two locations.
+    @Test fun v20_locationsDrawer() = captureSaved("20-Locations-drawer", drawerOpen = true)
 
-    // Pagina unei locații salvate: punctulețe sub numele orașului (a doua din trei).
-    @Test fun v20_paginaSalvata() = captureSaved("20-Pagina-salvata", drawerOpen = false)
+    // A saved location's page: dots under the city name (the second of three).
+    @Test fun v20_savedPage() = captureSaved("20-Saved-page", drawerOpen = false)
 
     private fun captureSaved(name: String, drawerOpen: Boolean) {
         val me = UiStateBuilder.build(MockWeather.forecast, MockWeather.LOCATION, RoTexts, dataNow = MockWeather.date.atTime(12, 0))
@@ -129,9 +129,9 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
-    // Tabletă: conținutul rămâne centrat, la cel mult 560 dp
+    // Tablet: the content stays centered, at most 560 dp wide
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
-    @Test fun v02_tableta() = capture("02-Zi-ora-12-tableta", LocalTime.NOON, PARTLY)
+    @Test fun v02_tablet() = capture("02-Day-noon-tablet", LocalTime.NOON, PARTLY)
 
     private companion object {
         const val PARTLY = 2
@@ -142,5 +142,5 @@ class ScreenshotTest {
     }
 }
 
-/** Ecranul din design: 390 × 844 dp, la 2× (780 px lățime), ca imaginile din „Imagini”. */
+/** The design screen: 390 × 844 dp, at 2× (780 px wide), like the images in "Imagini". */
 private const val DESIGN = "w390dp-h844dp-xhdpi"

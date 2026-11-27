@@ -12,9 +12,9 @@ import androidx.compose.ui.unit.dp
 import app.orbcast.weather.domain.OrbStyleKey
 
 /**
- * Aspectul sferei: umplere radială (0% → [midStop] → 100%), strălucire
- * exterioară (box-shadow 0 0 [glowBlur]) și umbră interioară jos
- * (inset 0 −[insetOffset] [insetBlur]). Valorile sunt copiate din secțiunea 7.
+ * The orb's look: radial fill (0% → [midStop] → 100%), outer
+ * glow (box-shadow 0 0 [glowBlur]) and inner shadow at the bottom
+ * (inset 0 −[insetOffset] [insetBlur]). Values are copied from section 7.
  */
 data class OrbStyle(
     val fill0: Color,
@@ -28,12 +28,12 @@ data class OrbStyle(
     val insetBlur: Dp,
 )
 
-/** Durata tranziției de culoare a sferei când se schimbă vremea sau momentul. */
+/** Duration of the orb's color transition when the weather or time of day changes. */
 const val ORB_TRANSITION_MS = 1_000
 
 /**
- * Stilul sferei animat lin (~1 s) spre [target]: fiecare culoare și
- * dimensiune trece treptat, nu în salt.
+ * The orb style animated smoothly (~1 s) towards [target]: every color and
+ * size changes gradually, not in a jump.
  */
 @Composable
 fun animateOrbStyle(target: OrbStyle): OrbStyle {

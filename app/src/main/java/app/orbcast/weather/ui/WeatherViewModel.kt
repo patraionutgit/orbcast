@@ -49,10 +49,10 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
 
-/** Ce fel de pagină e în swipe-ul ecranului principal (secțiunea 20). */
+/** What kind of page is in the main screen's swipe (section 20). */
 enum class PageKind { MyLocation, Saved, Preview }
 
-/** O pagină din swipe: „Locația mea”, o locație salvată sau una doar vizualizată. */
+/** A swipe page: "My location", a saved location or one that is only being viewed. */
 data class LocationPage(val key: String, val kind: PageKind, val state: MainUiState) {
     companion object {
         const val MY_LOCATION = "me"
@@ -60,7 +60,7 @@ data class LocationPage(val key: String, val kind: PageKind, val state: MainUiSt
     }
 }
 
-/** Starea căutării de oraș. */
+/** City search state. */
 data class SearchState(
     val query: String = "",
     val results: List<Place> = emptyList(),
@@ -69,12 +69,12 @@ data class SearchState(
 )
 
 /**
- * Starea ecranului principal (MVVM + UDF). Combină:
- * - un ticker la fiecare minut (momentul zilei, razele, orele, fără request nou);
- * - modul demo;
- * - ultimele date din cache (afișate instant la pornire și offline);
- * - starea reîmprospătării (la deschidere, la revenire dacă datele sunt vechi, pull-to-refresh);
- * - limba dispozitivului.
+ * Main screen state (MVVM + UDF). Combines:
+ * - a ticker every minute (time of day, rays, hours, no new request);
+ * - demo mode;
+ * - the latest cached data (shown instantly on launch and offline);
+ * - the refresh state (on open, on return if the data is stale, pull-to-refresh);
+ * - the device language.
  */
 class WeatherViewModel(
     private val repository: WeatherRepository,
@@ -83,7 +83,7 @@ class WeatherViewModel(
     private val settings: AppSettings,
 ) : ViewModel() {
 
-    /** Bannerul de reclamă de test (implicit OPRIT), păstrat în DataStore. */
+    /** The test ad banner (OFF by default), persisted in DataStore. */
     val testAdEnabled: StateFlow<Boolean> = settings.testAdEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -109,7 +109,7 @@ class WeatherViewModel(
     private val _search = MutableStateFlow(SearchState())
     val search: StateFlow<SearchState> = _search.asStateFlow()
 
-    /** Setat după ce UI-ul a aflat dacă avem permisiunea de locație (o singură dată per ViewModel). */
+    /** Set once the UI has found out whether we have location permission (only once per ViewModel). */
     var started: Boolean = false
         private set
 
@@ -123,15 +123,15 @@ class WeatherViewModel(
         }
     }
 
-    /** Locația doar vizualizată din căutare (nesalvată), cu datele ei odată sosite. */
+    /** The location only viewed from search (not saved), with its data once it arrives. */
     private data class Preview(val place: Place, val cached: CachedForecast? = null, val failed: Boolean = false)
 
     private val preview = MutableStateFlow<Preview?>(null)
 
-    /** Locațiile salvate a căror ultimă reîmprospătare a eșuat. */
+    /** Saved locations whose last refresh failed. */
     private val placeFailures = MutableStateFlow<Set<String>>(emptySet())
 
-    /** Locațiile salvate, în ordinea din sertar. */
+    /** Saved locations, in drawer order. */
     val savedPlaces: StateFlow<List<SavedPlace>> = repository.places
         .map { list -> list.map { it.place } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -145,7 +145,7 @@ class WeatherViewModel(
                 initialValue = build(Instant.now(), DemoSettings(), null, RefreshState(isRefreshing = true), _texts.value),
             )
 
-    /** Paginile din swipe: „Locația mea”, apoi locațiile salvate, apoi cea vizualizată. */
+    /** The swipe pages: "My location", then the saved locations, then the viewed one. */
     val pages: StateFlow<List<LocationPage>> =
         combine(
             state,
@@ -158,7 +158,7 @@ class WeatherViewModel(
                         state = buildPage(now, demo, cached, place.id in failures, texts, SavedLocation(place.coordinates, place.name)),
                     )
                 }
-                // O locație vizualizată care între timp a fost salvată nu mai apare de două ori.
+                // A viewed location that has since been saved doesn't appear twice.
                 val extra = shown?.takeIf { s -> places.none { it.place.id == SavedPlace.from(s.place).id } }?.let { s ->
                     LocationPage(
                         key = LocationPage.PREVIEW,
@@ -178,17 +178,17 @@ class WeatherViewModel(
 
     fun updateDemo(transform: (DemoSettings) -> DemoSettings) = _demo.update(transform)
 
-    /** Limba dispozitivului (sau cea aleasă pentru aplicație în setările Android). */
+    /** The device language (or the one chosen for the app in the Android settings). */
     fun setLocale(locale: Locale) {
         _texts.value = Texts.forLocale(locale)
     }
 
-    /** Prima pornire: UI-ul a verificat sau a cerut permisiunea de locație. */
+    /** First start: the UI has checked or requested location permission. */
     fun start() {
         if (started) return
         started = true
         viewModelScope.launch {
-            // Versiunile vechi „fixau” orașul ales din căutare; acum el devine o locație salvată.
+            // Old versions "pinned" the city chosen from search; now it becomes a saved location.
             repository.savedLocation()?.takeIf { it.pinned && it.name.isNotEmpty() }?.let {
                 repository.addPlace(SavedPlace(it.name, it.coordinates.latitude, it.coordinates.longitude))
             }
@@ -196,7 +196,7 @@ class WeatherViewModel(
         }
     }
 
-    /** Pull-to-refresh sau după ce s-a răspuns la cererea de permisiune. */
+    /** Pull-to-refresh, or after the permission request has been answered. */
     fun refresh() {
         if (refreshJob?.isActive == true) return
         launchRefresh {
@@ -206,7 +206,7 @@ class WeatherViewModel(
         }
     }
 
-    /** Reîmprospătează locațiile salvate (în paralel); la eșec pagina arată „Offline · actualizat…”. */
+    /** Refreshes the saved locations (in parallel); on failure the page shows "Offline · updated…". */
     private suspend fun refreshPlaces(onlyStale: Boolean) = coroutineScope {
         repository.places.first()
             .filter { !onlyStale || it.cached == null || Duration.between(it.cached.fetchedAt, Instant.now()) > STALE_AFTER }
@@ -219,7 +219,7 @@ class WeatherViewModel(
         placeFailures.update { if (ok) it - place.id else it + place.id }
     }
 
-    /** La revenirea în aplicație: reîmprospătează doar dacă datele au peste 30 de minute. */
+    /** On returning to the app: refreshes only if the data is older than 30 minutes. */
     fun refreshIfStale() {
         if (!started) return
         viewModelScope.launch {
@@ -229,9 +229,9 @@ class WeatherViewModel(
         }
     }
 
-    // --- Căutarea de oraș ---
+    // --- City search ---
 
-    /** Textul din căutare s-a schimbat: sugestii după o scurtă pauză de tastare. */
+    /** The search text changed: suggestions after a short typing pause. */
     fun onSearchQuery(query: String) {
         _search.update { it.copy(query = query, failed = false) }
         searchJob?.cancel()
@@ -253,12 +253,12 @@ class WeatherViewModel(
         }
     }
 
-    /** Țara curentă pentru căutare, aflată o singură dată per ViewModel. */
+    /** The current country for search, determined only once per ViewModel. */
     private var countryCode: String? = null
 
     /**
-     * Țara în care se află utilizatorul: din locația GPS (reverse geocoding), altfel din
-     * ultima locație salvată, apoi din regiunea telefonului.
+     * The country the user is in: from the GPS location (reverse geocoding), otherwise from
+     * the last saved location, then from the phone's region.
      */
     private suspend fun searchCountry(): String? {
         countryCode?.let { return it }
@@ -273,9 +273,9 @@ class WeatherViewModel(
         _search.value = SearchState()
     }
 
-    // --- Locațiile salvate (secțiunea 20) ---
+    // --- Saved locations (section 20) ---
 
-    /** „Salvează” după căutare: locația intră la sfârșitul listei și primește date proprii. */
+    /** "Save" after search: the location goes to the end of the list and gets its own data. */
     fun savePlace(place: Place) {
         clearSearch()
         val saved = SavedPlace.from(place)
@@ -286,7 +286,7 @@ class WeatherViewModel(
         }
     }
 
-    /** „Doar vizualizează”: o pagină temporară, la sfârșit, nesalvată. */
+    /** "Just view": a temporary, unsaved page at the end. */
     fun previewPlace(place: Place) {
         clearSearch()
         preview.value = Preview(place)
@@ -307,7 +307,7 @@ class WeatherViewModel(
         viewModelScope.launch { repository.reorderPlaces(ids) }
     }
 
-    /** Înapoi la locația telefonului. */
+    /** Back to the phone's location. */
     fun useMyLocation() {
         clearSearch()
         launchRefresh { runRefresh() }
@@ -322,17 +322,17 @@ class WeatherViewModel(
         }
     }
 
-    /** „Locația mea” (prima pagină): mereu după GPS. */
+    /** "My location" (the first page): always from GPS. */
     private suspend fun runRefresh(): Boolean {
         val saved = repository.savedLocation()?.takeUnless { it.pinned }
         val here = location.currentLocation()
         val target: SavedLocation = when {
-            // Fără locație (permisiune refuzată / fără semnal): ultima salvată, apoi locația de test.
+            // No location (permission denied / no signal): the last saved one, then the test location.
             here == null -> saved?.copy(pinned = false) ?: DEFAULT_LOCATION
-            // Aproape de locația salvată: păstrăm numele, fără geocoding nou.
+            // Close to the saved location: keep the name, no new geocoding.
             saved != null && saved.name.isNotEmpty() && here.distanceKmTo(saved.coordinates) < 2.0 ->
                 SavedLocation(here, saved.name)
-            // Fără nume: UI-ul afișează „Locația curentă” în limba dispozitivului.
+            // No name: the UI shows "Current location" in the device language.
             else -> SavedLocation(here, location.placeName(here).orEmpty())
         }
         return repository.refresh(target).isSuccess
@@ -347,8 +347,8 @@ class WeatherViewModel(
     ): MainUiState = buildPage(now, demo, cached, refresh.failed, texts, DEFAULT_LOCATION)
 
     /**
-     * O pagină: cerul, sfera și razele după răsăritul/apusul și fusul orar ale locației.
-     * Fără date încă: cer și raze reale pentru [fallback], cifre-schelet.
+     * One page: the sky, orb and rays based on the location's sunrise/sunset and time zone.
+     * No data yet: real sky and rays for [fallback], skeleton numbers.
      */
     private fun buildPage(
         now: Instant,
@@ -377,7 +377,7 @@ class WeatherViewModel(
         val zone = forecast.zone
         val realNow = LocalDateTime.ofInstant(now, zone)
         val sceneNow = DemoTime.resolve(demo, realNow, zone, forecast::sunFor)
-        // Datele se aleg mereu de azi; din demo se ia doar ora (o altă dată nu are prognoză).
+        // Data is always taken from today; only the time comes from demo (another date has no forecast).
         val dataNow = realNow.toLocalDate().atTime(sceneNow.toLocalTime())
         val age = Duration.between(cached.fetchedAt, now)
         val status = when {
@@ -397,7 +397,7 @@ class WeatherViewModel(
     }
 
     companion object {
-        /** Locația de test din specificație, folosită până la prima locație reală. */
+        /** The test location from the spec, used until the first real location. */
         val DEFAULT_LOCATION = SavedLocation(Coordinates(44.38, 26.17), "Popești-Leordeni")
         private val STALE_AFTER: Duration = Duration.ofMinutes(30)
         private const val SEARCH_DEBOUNCE_MS = 250L

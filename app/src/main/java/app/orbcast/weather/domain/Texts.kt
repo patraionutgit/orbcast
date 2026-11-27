@@ -6,13 +6,13 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** O zi menționată într-o propoziție; fiecare limbă o formulează în felul ei. */
+/** A day mentioned in a sentence; each language phrases it its own way. */
 sealed interface DayRef {
     data object Today : DayRef
     data object Tomorrow : DayRef
-    /** În următoarele 6 zile: „vineri” / „on Friday”. */
+    /** Within the next 6 days: „vineri” / "on Friday". */
     data class Weekday(val date: LocalDate) : DayRef
-    /** Mai departe: „joi, 3 decembrie” / „on Thursday, December 3”. */
+    /** Further out: „joi, 3 decembrie” / "on Thursday, December 3". */
     data class Dated(val date: LocalDate) : DayRef
 
     companion object {
@@ -26,17 +26,17 @@ sealed interface DayRef {
 }
 
 /**
- * Toate textele aplicației, într-o limbă. Implementări: [RoTexts], [EnTexts].
- * Sunt Kotlin pur (fără resurse Android), ca logica să poată fi testată în
- * ambele limbi.
+ * All app texts, in one language. Implementations: [RoTexts], [EnTexts].
+ * They are pure Kotlin (no Android resources), so the logic can be tested in
+ * both languages.
  */
 interface Texts {
-    /** Codul limbii, pentru API-uri („ro”, „en”). */
+    /** Language code, for APIs ("ro", "en"). */
     val language: String
 
-    // --- Vremea ---
+    // --- Weather ---
     fun condition(kind: ConditionKind): String
-    /** Lista pe zile: „Însorit” / „Sunny” în loc de „Senin” / „Clear”. */
+    /** Daily list: „Însorit” / "Sunny" instead of „Senin” / "Clear". */
     fun dailyCondition(kind: ConditionKind): String = condition(kind)
 
     // --- Calendar ---
@@ -46,15 +46,15 @@ interface Texts {
     fun shortDate(date: LocalDate): String
     fun longDate(date: LocalDate): String
 
-    // --- Rândul-rezumat și rezumatul pe 14 zile ---
+    // --- Summary line and 14-day summary ---
     fun precipitationFrom(label: String, hour: Int): String
     val precipitationGeneric: String
     fun noPrecipitationHours(hours: Int): String
-    /** Forma scurtă din widget-ul 2×2: „Ploaie de la 17:00”. */
+    /** Short form in the 2×2 widget: "Rain from 17:00". */
     fun precipitationFromShort(label: String, hour: Int): String
     val rainShort: String
     val snowShort: String
-    /** Widget-uri, când nu urmează precipitații. */
+    /** Widgets, when no precipitation is coming. */
     val noPrecipitationToday: String
     val noHourlyData: String
     fun rainOn(day: DayRef): String
@@ -62,27 +62,27 @@ interface Texts {
     fun snowOn(label: String, day: DayRef): String
     fun noPrecipitationDays(days: Int): String
 
-    // --- Vânt ---
+    // --- Wind ---
     fun windShort(sector: Int): String
     fun windName(sector: Int): String
 
-    // --- Prospețimea datelor ---
+    // --- Data freshness ---
     fun ago(duration: Duration): String
     fun updated(ago: String): String
     fun offlineUpdated(ago: String): String
 
-    // --- Stări ---
+    // --- States ---
     val loadingWeather: String
     val loadFailed: String
     val loadingCondition: String
     val currentLocation: String
 
-    // --- Antet ---
+    // --- Header ---
     fun sunLine(sunrise: String, sunset: String, daylight: String): String
     val menu: String
     val searchCity: String
 
-    // --- Sfera și cardurile ---
+    // --- Orb and cards ---
     fun feelsLike(temperature: String): String
     fun describeNow(
         temperature: String, feelsLike: String, condition: String, min: String, max: String,
@@ -92,7 +92,7 @@ interface Texts {
     val next14Days: String
     val more: String
 
-    // --- Locațiile salvate (secțiunea 20) ---
+    // --- Saved locations (section 20) ---
     val myLocations: String
     val noSavedLocations: String
     val reorderHint: String
@@ -115,7 +115,7 @@ interface Texts {
     fun describeHour(time: String, condition: String, temperature: String, precipitation: String, wind: String): String
     fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?): String
 
-    // --- Modul demo ---
+    // --- Demo mode ---
     val demoTitle: String
     val demoReset: String
     val demoTime: String
@@ -126,7 +126,7 @@ interface Texts {
     val demoWeather: String
     fun demoMomentName(moment: DemoMoment): String
 
-    // --- Căutarea de oraș ---
+    // --- City search ---
     val searchHint: String
     val myLocation: String
     val noResults: String
@@ -135,10 +135,10 @@ interface Texts {
     val back: String
     val clear: String
 
-    // --- Atribuire (licența CC BY 4.0 a datelor Open-Meteo) ---
+    // --- Attribution (CC BY 4.0 license of the Open-Meteo data) ---
     val weatherDataAttribution: String
 
-    // --- Reclama de test (secțiunea 20; doar în versiunea de test) ---
+    // --- Test ad (section 20; test build only) ---
     val testAdTurnOn: String
     val testAdTurnOff: String
     val adPlaceholder: String
@@ -146,17 +146,17 @@ interface Texts {
     val adOffState: String
 
     // --- Widget ---
-    /** Widget-ul înainte de primele date. */
+    /** The widget before the first data. */
     val widgetEmpty: String
-    /** „Vânt NV 12 km/h · Umiditate 78%”. */
+    /** "Wind NW 12 km/h · Humidity 78%". */
     fun windHumidity(direction: String, wind: String, humidity: String): String
-    /** „Răsărit 07:23 · Apus 16:41 · 9 h 18 min” (fără „de soare”). */
+    /** "Sunrise 07:23 · Sunset 16:41 · 9 h 18 min" (without "of daylight"). */
     fun sunLineShort(sunrise: String, sunset: String, daylight: String): String
-    /** Descrierea TalkBack a widget-ului: „Popești-Leordeni, 6 grade, parțial înnorat, minim 2, maxim 9”. */
+    /** TalkBack description of the widget: "Popești-Leordeni, 6 degrees, partly cloudy, low 2, high 9". */
     fun describeWidget(place: String, temperature: String, condition: String, min: String, max: String): String
 
     companion object {
-        /** Româna pentru dispozitive în română; engleza pentru orice altă limbă. */
+        /** Romanian for Romanian-language devices; English for any other language. */
         fun forLocale(locale: Locale): Texts = if (locale.language == "ro") RoTexts else EnTexts
     }
 }

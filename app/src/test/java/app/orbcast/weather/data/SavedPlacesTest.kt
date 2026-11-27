@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Instant
 
-/** Locațiile salvate (secțiunea 20): adăugare, ordine, ștergere și cache-ul fiecăreia. */
+/** Saved locations (section 20): adding, ordering, deleting, and each one's cache. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = android.app.Application::class)
 class SavedPlacesTest {
@@ -28,7 +28,7 @@ class SavedPlacesTest {
         store.add(bucharest)
         store.add(budapest)
         store.add(vienna)
-        store.add(bucharest) // fără dubluri
+        store.add(bucharest) // no duplicates
         assertEquals(listOf("București", "Budapesta", "Viena"), store.list().map { it.name })
 
         store.reorder(listOf(vienna.id, bucharest.id, budapest.id))
@@ -42,7 +42,7 @@ class SavedPlacesTest {
 
         store.remove(budapest.id)
         assertEquals(listOf("Viena", "București"), store.list().map { it.name })
-        // Cache-ul unei locații șterse nu mai e păstrat.
+        // A deleted location's cache is no longer kept.
         store.saveForecast(budapest.id, json, Instant.now())
         store.add(budapest)
         assertNull(store.places.first().first { it.place.id == budapest.id }.cached)
@@ -52,6 +52,6 @@ class SavedPlacesTest {
         assertEquals("44.4323,26.1063", bucharest.id)
         val fromSearch = SavedPlace.from(Place("București", "București", "România", Coordinates(44.4323, 26.1063), 1))
         assertEquals(bucharest.id, fromSearch.id)
-        assertEquals("România", fromSearch.subtitle) // regiunea identică cu numele nu se repetă
+        assertEquals("România", fromSearch.subtitle) // a region identical to the name is not repeated
     }
 }

@@ -19,20 +19,20 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Redesenările widget-ului fără rețea (secțiunea 21.3): o alarmă inexactă la
- * următoarea oră întreagă sau graniță de moment (răsărit/apus), calculată de
- * [Redraws]. Nu cere permisiuni speciale (fără alarme exacte).
+ * The widget's offline redraws (section 21.3): an inexact alarm at the
+ * next full hour or day-phase boundary (sunrise/sunset), computed by
+ * [Redraws]. Requires no special permissions (no exact alarms).
  */
 object WidgetUpdates {
 
     const val ACTION_TICK = "app.orbcast.weather.action.WIDGET_TICK"
 
-    /** Redesenează toate widget-urile (fiecare redesenare programează și următoarea). */
+    /** Redraws all widgets (each redraw also schedules the next one). */
     suspend fun refreshAll(context: Context) {
         OrbcastWidget().updateAll(context)
     }
 
-    /** Programează următoarea redesenare; nu face nimic dacă nu e niciun widget pe ecran. */
+    /** Schedules the next redraw; does nothing if there is no widget on screen. */
     suspend fun scheduleNext(context: Context) {
         val app = context.applicationContext
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
@@ -51,14 +51,14 @@ object WidgetUpdates {
         val next = Redraws.next(Instant.now(), zone) { date ->
             cached?.forecast?.sunFor(date) ?: SunCalc.sunTimes(date, 44.38, 26.17)
         }
-        // Câteva secunde după graniță, ca momentul calculat să fie sigur cel nou.
+        // A few seconds after the boundary, so the computed day phase is surely the new one.
         alarms.set(AlarmManager.RTC, next.toEpochMilli() + 5_000, intent)
     }
 }
 
 /**
- * Primește alarma de redesenare și schimbările de oră, fus orar, dată și repornirea
- * telefonului, apoi redesenează widget-urile (recalculare locală, fără rețea).
+ * Receives the redraw alarm and changes of time, time zone, date and phone
+ * reboot, then redraws the widgets (local recalculation, no network).
  */
 class WidgetTickReceiver : BroadcastReceiver() {
 

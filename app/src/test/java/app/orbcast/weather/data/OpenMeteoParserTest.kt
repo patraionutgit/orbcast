@@ -42,7 +42,7 @@ class OpenMeteoParserTest {
         val zone = forecast.zone
         val sun = forecast.sunFor(LocalDate.of(2026, 11, 25))
         assertEquals(LocalDateTime.of(2026, 11, 25, 16, 41), LocalDateTime.ofInstant(sun.sunset, zone))
-        // 27/11 nu are răsărit în date: se calculează (formula NOAA) în loc să lipsească.
+        // 27/11 has no sunrise in the data: it is calculated (NOAA formula) instead of missing.
         val fallback = forecast.sunFor(LocalDate.of(2026, 11, 27))
         assertEquals(7, LocalDateTime.ofInstant(fallback.sunrise, zone).hour)
     }

@@ -53,24 +53,24 @@ import app.orbcast.weather.ui.icons.OrbcastIcons
 import app.orbcast.weather.ui.theme.LocalTexts
 import app.orbcast.weather.ui.theme.OrbcastColors
 
-/** Lățimea unei coloane de oră din design; crește cu fontul mărit din sistem. */
+/** Width of an hour column from the design; grows with the system's enlarged font. */
 private val HourColumnWidth = 58.dp
 
-/** Lățimea minimă a coloanei cu data și ziua din lista pe 14 zile. */
+/** Minimum width of the date-and-day column in the 14-day list. */
 private val DateColumnMinWidth = 56.dp
 
-/** Lățimea maximă a coloanei cu data, la font normal (se înmulțește cu scara fontului). */
+/** Maximum width of the date column at normal font size (multiplied by the font scale). */
 private val DateColumnMaxWidth = 64.dp
 
-/** Orele afișate implicit; „Mai mult” le arată pe toate (24). */
+/** Hours shown by default; "More" shows all of them (24). */
 const val HOURS_COLLAPSED = 8
 
-/** Zilele afișate implicit; „Mai mult” le arată pe toate (14). */
+/** Days shown by default; "More" shows all of them (14). */
 const val DAYS_COLLAPSED = 7
 
 /**
- * Cardul „Următoarele 8 ore” (secțiunea 12): coloane de 58, scroll orizontal.
- * „Mai mult” extinde la 24 de ore („Următoarele 24 de ore”, buton „Mai puțin”).
+ * The "Next 8 hours" card (section 12): 58-wide columns, horizontal scroll.
+ * "More" expands to 24 hours ("Next 24 hours", "Less" button).
  */
 @Composable
 fun HourlyCard(
@@ -141,8 +141,8 @@ private fun HourColumn(h: HourForecast) {
 }
 
 /**
- * Cardul „Următoarele 7 zile” (secțiunea 13): rezumat + 7 rânduri; „Mai mult” extinde
- * animat (animateContentSize) la 14 („Următoarele 14 zile”, buton „Mai puțin”).
+ * The "Next 7 days" card (section 13): summary + 7 rows; "More" expands
+ * with animation (animateContentSize) to 14 ("Next 14 days", "Less" button).
  */
 @Composable
 fun DailyCard(
@@ -154,9 +154,9 @@ fun DailyCard(
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
     val isExpanded = expanded && days.size > DAYS_COLLAPSED
     val shown = if (isExpanded) days else days.take(DAYS_COLLAPSED)
-    // Coloana cu data și ziua: minim 56 (design), cât e nevoie pentru cel mai lung nume
-    // („Tomorrow”, font mărit), dar cel mult 64 × scara fontului, ca starea vremii să
-    // aibă loc; ce nu încape se micșorează (vezi DayRow).
+    // The date-and-day column: at least 56 (design), as wide as the longest name needs
+    // ("Tomorrow", enlarged font), but at most 64 × font scale, so the weather condition
+    // still fits; whatever doesn't fit shrinks (see DayRow).
     val measurer = rememberTextMeasurer()
     val baseStyle = LocalTextStyle.current
     val density = LocalDensity.current
@@ -221,7 +221,7 @@ private fun DayRow(d: DayForecast, dateColumnWidth: Dp) {
                 )
             },
         verticalAlignment = Alignment.CenterVertically,
-        // La font mare, spațiile dintre coloane se strâng ca să rămână loc pentru text.
+        // At large font sizes, the gaps between columns shrink to leave room for the text.
         horizontalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.15f) 8.dp else 12.dp),
     ) {
         val style = LocalTextStyle.current
@@ -256,7 +256,7 @@ private fun DayRow(d: DayForecast, dateColumnWidth: Dp) {
                 )
             }
         }
-        // Starea se micșorează (17 → 11 sp) înainte să fie tăiată cu „…”.
+        // The condition shrinks (17 → 11 sp) before being cut off with "…".
         BasicText(
             text = d.label,
             style = style.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),

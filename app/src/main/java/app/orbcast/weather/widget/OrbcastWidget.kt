@@ -57,10 +57,10 @@ import app.orbcast.weather.model.UiStateBuilder
 import java.time.LocalDateTime
 
 /**
- * Widget-ul „Orbcast” (secțiunea 21): unul singur, redimensionabil între 1×2 și 4×4
- * (R rânduri × C coloane), cu câte un aranjament pentru fiecare prag. Datele vin din
- * același cache ca aplicația și trec prin aceeași logică (UiStateBuilder, Scenes,
- * Rays, Texts); widget-ul nu face cereri proprii.
+ * The "Orbcast" widget (section 21): a single one, resizable between 1×2 and 4×4
+ * (R rows × C columns), with one layout for each threshold. Data comes from the
+ * same cache as the app and goes through the same logic (UiStateBuilder, Scenes,
+ * Rays, Texts); the widget makes no requests of its own.
  */
 class OrbcastWidget : GlanceAppWidget() {
 
@@ -70,7 +70,7 @@ class OrbcastWidget : GlanceAppWidget() {
         val texts = Texts.forLocale(context.resources.configuration.locales[0])
         val state = loadState(context, texts)
         val art = WidgetArt.create(state, context.resources.displayMetrics.density)
-        // Programează următoarea redesenare locală (oră întreagă / graniță de moment).
+        // Schedules the next local redraw (full hour / day-phase boundary).
         WidgetUpdates.scheduleNext(context)
         provideContent { WidgetContent(state, art, texts) }
     }
@@ -87,9 +87,9 @@ class OrbcastWidget : GlanceAppWidget() {
 }
 
 /**
- * Intrările din lista de widget-uri, câte una pe mărime (unele launcher-e, ex. Xiaomi,
- * arată o singură mărime pe intrare). Toate afișează același [OrbcastWidget] responsive.
- * [OrbcastWidgetReceiver] e intrarea 2×4 (numele vechi, ca widget-urile deja puse să meargă).
+ * The entries in the widget list, one per size (some launchers, e.g. Xiaomi, show
+ * a single size per entry). All of them display the same responsive [OrbcastWidget].
+ * [OrbcastWidgetReceiver] is the 2×4 entry (the old name, so already placed widgets keep working).
  */
 class OrbcastWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = OrbcastWidget()
@@ -111,9 +111,9 @@ class OrbcastWidget4x4Receiver : GlanceAppWidgetReceiver() {
 }
 
 /**
- * Pragurile de mărime. [minSize] e mărimea de la care se folosește aranjamentul
- * (mai mică decât cea din mock-up, ca pe telefoanele cu celule mici să nu se
- * treacă la un aranjament mai sărac); [design] e mărimea din mock-up (dp).
+ * The size thresholds. [minSize] is the size from which the layout is used
+ * (smaller than the mock-up size, so phones with small cells don't fall back
+ * to a poorer layout); [design] is the mock-up size (dp).
  */
 enum class WidgetSize(val label: String, val minSize: DpSize, val design: DpSize) {
     R1C2("1×2", DpSize(110.dp, 50.dp), DpSize(168.dp, 84.dp)),
@@ -124,7 +124,7 @@ enum class WidgetSize(val label: String, val minSize: DpSize, val design: DpSize
     R4C4("4×4", DpSize(250.dp, 330.dp), DpSize(348.dp, 372.dp));
 
     companion object {
-        /** Cel mai mare aranjament care încape în [size]. */
+        /** The largest layout that fits in [size]. */
         fun forSize(size: DpSize): WidgetSize =
             entries.filter { size.width >= it.minSize.width && size.height >= it.minSize.height }
                 .maxByOrNull { it.minSize.width.value * 1000 + it.minSize.height.value } ?: R1C2
@@ -132,13 +132,13 @@ enum class WidgetSize(val label: String, val minSize: DpSize, val design: DpSize
 }
 
 /**
- * Imaginile widget-ului, desenate o singură dată pe actualizare și refolosite de toate
- * aranjamentele (aceeași instanță = un singur bitmap trimis launcher-ului).
+ * The widget's images, drawn once per update and reused by all layouts
+ * (same instance = a single bitmap sent to the launcher).
  */
 class WidgetArt(val orbs: Map<OrbSpec, Bitmap>, val stars: Bitmap?) {
     companion object {
         fun create(state: MainUiState?, density: Float): WidgetArt {
-            // Fără date: sfera „goală” (perlată, fără raze).
+            // No data: the "empty" orb (pearl, no rays).
             val key = state?.orbStyle ?: OrbStyleKey.Pearl
             val rays = state?.rays
             return WidgetArt(
@@ -149,7 +149,7 @@ class WidgetArt(val orbs: Map<OrbSpec, Bitmap>, val stars: Bitmap?) {
     }
 }
 
-// ---------------------------------------------------------------- Conținutul
+// ---------------------------------------------------------------- Content
 
 private val White = ColorProvider(Color.White)
 private val Soft = ColorProvider(Color.White.copy(alpha = 0.75f))
@@ -177,7 +177,7 @@ private fun icon(icon: WeatherIcon) = when (icon) {
 private fun style(size: TextUnit, weight: FontWeight = FontWeight.Normal, color: ColorProvider = White, align: TextAlign? = null) =
     TextStyle(color = color, fontSize = size, fontWeight = weight, textAlign = align)
 
-/** Widget-ul pentru [state] (null = încă fără date), la mărimea curentă (LocalSize). */
+/** The widget for [state] (null = no data yet), at the current size (LocalSize). */
 @Composable
 fun WidgetContent(state: MainUiState?, art: WidgetArt, texts: Texts) {
     val size = WidgetSize.forSize(LocalSize.current)
@@ -225,7 +225,7 @@ private fun Orb(spec: OrbSpec, art: WidgetArt, temperature: String) {
     }
 }
 
-/** „↓2°  9°↑”, cu săgețile colorate. */
+/** "↓2°  9°↑", with colored arrows. */
 @Composable
 private fun MinMax(state: MainUiState, size: TextUnit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -242,7 +242,7 @@ private fun Divider() {
     Box(GlanceModifier.fillMaxWidth().height(1.dp).background(DividerColor)) {}
 }
 
-/** Următoarele 6 ore, în 6 coloane egale. */
+/** The next 6 hours, in 6 equal columns. */
 @Composable
 private fun Hours(state: MainUiState) {
     Row(GlanceModifier.fillMaxWidth()) {
@@ -258,7 +258,7 @@ private fun Hours(state: MainUiState) {
     }
 }
 
-/** 1×2: sfera mică și starea cu min/max. */
+/** 1×2: the small orb and the condition with min/max. */
 @Composable
 private fun Small(state: MainUiState, art: WidgetArt) {
     Row(
@@ -275,7 +275,7 @@ private fun Small(state: MainUiState, art: WidgetArt) {
     }
 }
 
-/** Evenimentul următor, subliniat și centrat (2×4, 3×4, 4×4): „Ploaie ușoară de la ora 17:00”. */
+/** The next event, underlined and centered (2×4, 3×4, 4×4): "Light rain from 17:00". */
 @Composable
 private fun NextEventLine(state: MainUiState) {
     Text(
@@ -292,7 +292,7 @@ private fun NextEventLine(state: MainUiState) {
     )
 }
 
-/** 2×2: orașul, sfera S88, starea, min/max și evenimentul următor (forma scurtă), centrate. */
+/** 2×2: the city, the S88 orb, the condition, min/max and the next event (short form), centered. */
 @Composable
 private fun Square(state: MainUiState, art: WidgetArt) {
     val event = state.nextEvent
@@ -318,7 +318,7 @@ private fun Square(state: MainUiState, art: WidgetArt) {
     }
 }
 
-/** Rândul de sus din 1×4 / 2×4: sfera, orașul, starea, vânt + umiditate. */
+/** The top row of 1×4 / 2×4: the orb, the city, the condition, wind + humidity. */
 @Composable
 private fun BandTop(state: MainUiState, art: WidgetArt, texts: Texts, stackedMinMax: Boolean) {
     val c = state.current
@@ -347,7 +347,7 @@ private fun BandTop(state: MainUiState, art: WidgetArt, texts: Texts, stackedMin
     }
 }
 
-/** 1×4: banda cu sfera, detalii și min/max pe două rânduri. */
+/** 1×4: the band with the orb, details and min/max on two lines. */
 @Composable
 private fun Band(state: MainUiState, art: WidgetArt, texts: Texts) {
     Box(
@@ -356,7 +356,7 @@ private fun Band(state: MainUiState, art: WidgetArt, texts: Texts) {
     ) { BandTop(state, art, texts, stackedMinMax = true) }
 }
 
-/** 2×4: banda, următoarele 6 ore și evenimentul următor. */
+/** 2×4: the band, the next 6 hours and the next event. */
 @Composable
 private fun BandWithHours(state: MainUiState, art: WidgetArt, texts: Texts) {
     Column(GlanceModifier.fillMaxSize().padding(start = 8.dp, top = 6.dp, end = 14.dp, bottom = 9.dp)) {
@@ -370,7 +370,7 @@ private fun BandWithHours(state: MainUiState, art: WidgetArt, texts: Texts) {
     }
 }
 
-/** 3×4 (cu rândul-rezumat) și 4×4 (cu următoarele 4 zile). */
+/** 3×4 (with the summary row) and 4×4 (with the next 4 days). */
 @Composable
 private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Boolean) {
     val c = state.current
@@ -390,12 +390,12 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
                 )
             }
         }
-        // 4×4 are mult conținut: spații fixe, ca să încapă toate cele 4 zile;
-        // 3×4 împarte spațiul rămas egal.
+        // 4×4 has a lot of content: fixed spacing, so all 4 days fit;
+        // 3×4 splits the remaining space evenly.
         if (showDays) Spacer(GlanceModifier.height(8.dp)) else Spacer(GlanceModifier.defaultWeight())
         Divider()
         if (showDays) Spacer(GlanceModifier.height(6.dp)) else Spacer(GlanceModifier.defaultWeight())
-        // Coloană separată: Glance acceptă cel mult 10 elemente într-un Row/Column.
+        // Separate column: Glance accepts at most 10 children in a Row/Column.
         Column(GlanceModifier.fillMaxWidth()) {
             Hours(state)
             Spacer(GlanceModifier.height(if (showDays) 6.dp else 14.dp))
@@ -405,7 +405,7 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
             Spacer(GlanceModifier.height(6.dp))
             Divider()
             Spacer(GlanceModifier.height(3.dp))
-            // Coloană separată: Glance acceptă cel mult 10 elemente într-un Row/Column.
+            // Separate column: Glance accepts at most 10 children in a Row/Column.
             Column(GlanceModifier.fillMaxWidth()) { state.days.take(4).forEach { d ->
                 Row(GlanceModifier.fillMaxWidth().height(27.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(d.name, maxLines = 1, style = style(13.sp, FontWeight.Bold), modifier = GlanceModifier.width(52.dp))
@@ -424,7 +424,7 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
     }
 }
 
-/** Fără date: sfera „goală” și „Atinge pentru a încărca vremea”. */
+/** No data: the "empty" orb and "Tap to load the weather". */
 @Composable
 private fun Empty(size: WidgetSize, art: WidgetArt, texts: Texts) {
     val small = size == WidgetSize.R1C2 || size == WidgetSize.R1C4

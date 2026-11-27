@@ -68,17 +68,17 @@ import kotlin.math.sqrt
 private val SectionHeight = 358.dp
 private val OrbDiameter = 316.dp
 
-/** Lățimea de la care sfera are mărimea din design; sub ea se micșorează proporțional. */
+/** The width from which the orb has its design size; below it, it shrinks proportionally. */
 private val FullSizeWidth = 374.dp
 
-/** Cât pot crește textele din sferă cu fontul mărit din sistem (sfera are mărime fixă). */
+/** How much the orb's texts can grow with the system's enlarged font (the orb has a fixed size). */
 private const val ORB_MAX_FONT_SCALE = 1.2f
 
 /**
- * Prima jumătate a ecranului: sfera (soare/lună) cu razele în jur.
- * Culorile sferei trec lin (~1 s) la schimbarea vremii sau a momentului.
- * Pe ecrane mai înguste de [FullSizeWidth] (ex. 320–360 dp) totul se
- * micșorează proporțional, ca razele să nu iasă din ecran.
+ * The top half of the screen: the orb (sun/moon) with the rays around it.
+ * The orb's colors transition smoothly (~1 s) when the weather or time of day changes.
+ * On screens narrower than [FullSizeWidth] (e.g. 320–360 dp) everything
+ * shrinks proportionally, so the rays don't go off screen.
  */
 @Composable
 fun OrbSection(
@@ -115,8 +115,8 @@ fun OrbSection(
 }
 
 /**
- * Strălucirea exterioară (box-shadow 0 0 blur): un inel cu gradient radial
- * care pornește de la marginea sferei și se stinge în afară.
+ * The outer glow (box-shadow 0 0 blur): a ring with a radial gradient
+ * that starts at the orb's edge and fades outwards.
  */
 @Composable
 private fun OrbGlow(style: OrbStyle, modifier: Modifier) {
@@ -124,7 +124,7 @@ private fun OrbGlow(style: OrbStyle, modifier: Modifier) {
         val r = size.minDimension / 2f
         val outer = r + style.glowBlur.toPx()
         val edge = r / outer
-        // Aproximarea unei umbre gaussiene: 50% din culoare la margine, apoi descrește.
+        // Approximation of a Gaussian shadow: 50% of the color at the edge, then decreasing.
         val falloff = floatArrayOf(0.5f, 0.31f, 0.16f, 0.067f, 0.023f, 0f)
         val stops = Array(falloff.size + 2) { i ->
             when (i) {
@@ -142,8 +142,8 @@ private fun OrbGlow(style: OrbStyle, modifier: Modifier) {
 }
 
 /**
- * Sfera propriu-zisă: umplere, umbră interioară, reflexie și chenar; peste ele
- * efectele meteo (decupate la cerc), apoi textele.
+ * The orb itself: fill, inner shadow, reflection and border; on top of them
+ * the weather effects (clipped to the circle), then the texts.
  */
 @Composable
 private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCategory) {
@@ -158,7 +158,7 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
     ) {
         Canvas(Modifier.size(OrbDiameter)) {
             val d = size.width
-            // Gradient radial centrat la (50%, 30%), mărime „farthest-corner”.
+            // Radial gradient centered at (50%, 30%), "farthest-corner" size.
             val c = Offset(d * 0.5f, d * 0.3f)
             val farthest = sqrt((d * 0.5f) * (d * 0.5f) + (d * 0.7f) * (d * 0.7f))
             drawCircle(
@@ -168,20 +168,20 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
                     radius = farthest,
                 ),
             )
-            // Umbră interioară jos (inset 0 −24 48): lumină care urcă de la marginea de jos.
+            // Inner shadow at the bottom (inset 0 −24 48): light rising from the bottom edge.
             val insetTop = d - style.insetOffset.toPx() - style.insetBlur.toPx() * 1.5f
             drawCircle(Brush.verticalGradient(0f to Color.Transparent, 1f to style.inset, startY = insetTop, endY = d))
-            // Reflexia de sticlă: semilună subțire în partea de sus.
+            // Glass reflection: a thin crescent at the top.
             scale(density, density, pivot = Offset.Zero) {
                 drawPath(reflection, Color.White.copy(alpha = 0.22f))
             }
-            // Chenar 1.5 rgba(255,255,255,0.45).
+            // Border 1.5 rgba(255,255,255,0.45).
             val stroke = 1.5.dp.toPx()
             drawCircle(Color.White.copy(alpha = 0.45f), radius = d / 2f - stroke / 2f, style = Stroke(stroke))
         }
 
         OrbWeatherEffects(category, Modifier.size(OrbDiameter))
-        // Fontul mărit din sistem crește textele din sferă cel mult cu 20%.
+        // The system's enlarged font grows the orb's texts by at most 20%.
         val density = LocalDensity.current
         CompositionLocalProvider(
             LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(ORB_MAX_FONT_SCALE)),
@@ -192,9 +192,9 @@ private fun Orb(current: CurrentWeather, style: OrbStyle, category: WeatherCateg
 }
 
 /**
- * Reflexia: zona dintre cercul de 288 (decalat 14, 10) și elipsa interioară
- * lăsată de un chenar de sus de 26 (rx 144, ry 118), doar în jumătatea de sus;
- * vârfurile se subțiază natural spre lateral.
+ * The reflection: the area between the 288 circle (offset 14, 10) and the inner ellipse
+ * left by a 26 top border (rx 144, ry 118), only in the top half;
+ * the tips taper naturally towards the sides.
  */
 private fun reflectionPath() = Path().apply {
     moveTo(14f, 154f)
@@ -244,7 +244,7 @@ private fun OrbContent(current: CurrentWeather) {
                     .padding(horizontal = 6.dp),
                 label = "orb-condition",
             ) { text ->
-                // Stările lungi („Furtună cu grindină”) se micșorează în loc să iasă din rând.
+                // Long conditions ("Thunderstorm with hail") shrink instead of overflowing the row.
                 BasicText(
                     text = text,
                     style = LocalTextStyle.current.copy(
@@ -302,7 +302,7 @@ private fun PillItem(icon: ImageVector, text: String, iconSize: Dp = 16.dp, icon
     }
 }
 
-/** Iconița mare: soare (zi, senin/parțial), lună (noapte), nor, nor + ploaie, fulg. */
+/** The large icon: sun (day, clear/partly), moon (night), cloud, cloud + rain, snowflake. */
 private fun orbIcon(icon: WeatherIcon): ImageVector = when (icon) {
     WeatherIcon.Sun, WeatherIcon.PartlyDay -> OrbcastIcons.OrbSun
     WeatherIcon.Moon, WeatherIcon.PartlyNight -> OrbcastIcons.OrbMoon
@@ -311,7 +311,7 @@ private fun orbIcon(icon: WeatherIcon): ImageVector = when (icon) {
     WeatherIcon.Snow -> OrbcastIcons.OrbSnow
 }
 
-/** Descrierea unică pentru TalkBack (secțiunea 16). */
+/** The single description for TalkBack (section 16). */
 private fun describe(c: CurrentWeather, texts: Texts): String {
     fun n(t: String) = t.removeSuffix("°")
     return texts.describeNow(

@@ -44,7 +44,7 @@ import app.orbcast.weather.model.SunInfo
 import app.orbcast.weather.ui.icons.OrbcastIcons
 import app.orbcast.weather.ui.theme.LocalTexts
 
-/** Antetul: meniu | localitate + răsărit/apus | căutare (secțiunea 10). */
+/** The header: menu | place + sunrise/sunset | search (section 10). */
 @Composable
 fun Header(
     location: String,
@@ -52,9 +52,9 @@ fun Header(
     onMenu: () -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Apăsare lungă pe localitate: deschide modul demo (setări ascunse). */
+    /** Long press on the place name: opens demo mode (hidden settings). */
     onLongPressTitle: () -> Unit = {},
-    /** Câte pagini are swipe-ul (locația mea + salvate) și care e cea curentă. */
+    /** How many pages the swipe has (my location + saved) and which one is current. */
     pageCount: Int = 1,
     pageIndex: Int = 0,
 ) {
@@ -86,8 +86,8 @@ fun Header(
                 Spacer(Modifier.width(6.dp))
                 Icon(OrbcastIcons.Pin, null, Modifier.size(18.dp), tint = Color.Unspecified)
             }
-            // Pe un singur rând: textul se micșorează (12 → 9 sp); dacă tot nu încape
-            // (ecran îngust, font mărit), trece la forma scurtă „07:23 – 16:41 · 9 h 18 min”.
+            // On a single line: the text shrinks (12 → 9 sp); if it still doesn't fit
+            // (narrow screen, enlarged font), it switches to the short form "07:23 – 16:41 · 9 h 18 min".
             val full = texts.sunLine(sun.sunrise, sun.sunset, sun.daylight)
             var compact by remember(full) { mutableStateOf(false) }
             Row(
@@ -115,7 +115,7 @@ fun Header(
     }
 }
 
-/** Indicatorul de pagină: punctulețe sub numele orașului (secțiunea 20). */
+/** The page indicator: small dots under the city name (section 20). */
 @Composable
 private fun PageDots(count: Int, index: Int) {
     val description = LocalTexts.current.pageOf(index + 1, count)

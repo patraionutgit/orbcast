@@ -4,5 +4,5 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.orbcast.weather.domain.RoTexts
 import app.orbcast.weather.domain.Texts
 
-/** Textele în limba curentă a aplicației (furnizate în MainActivity după configurație). */
+/** Texts in the app's current language (provided in MainActivity based on the configuration). */
 val LocalTexts = staticCompositionLocalOf<Texts> { RoTexts }

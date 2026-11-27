@@ -28,18 +28,18 @@ import app.orbcast.weather.ui.components.drawCloud
 private val OrbDropColor = Color(220, 238, 255)
 private val ScreenDropColor = Color(200, 225, 255)
 
-/** Durata trecerii între seturile de efecte când se schimbă vremea. */
+/** Duration of the transition between effect sets when the weather changes. */
 private const val SWAP_MS = ORB_TRANSITION_MS
 
-/** Durata atenuării de noapte (aceeași cu crossfade-ul cerului). */
+/** Duration of the night dimming (same as the sky crossfade). */
 private const val NIGHT_DIM_MS = 2_500
 
-/** Legănarea fulgilor pe ecran (±14), la 0%, 25%, 50%, 75%, 100% din cădere. */
+/** Sway of the on-screen flakes (±14), at 0%, 25%, 50%, 75%, 100% of the fall. */
 private val ScreenFlakeSway = floatArrayOf(0f, 14f, -8f, 12f, -4f)
 
 /**
- * (A) Efectele din sferă (secțiunea 9A): nori, picături „pe sticlă”, fulgi.
- * Se pune într-un container decupat la cerc, sub texte.
+ * (A) The effects inside the orb (section 9A): clouds, drops "on glass", flakes.
+ * Placed in a container clipped to a circle, under the text.
  */
 @Composable
 fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) {
@@ -51,7 +51,7 @@ fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) 
         val cloudColor = WeatherClouds.color(cat)
         val drops = remember(cat) { if (cat == WeatherCategory.Rain) Particles.orbDrops() else emptyList() }
         val flakes = remember(cat) { if (cat == WeatherCategory.Snow) Particles.orbFlakes() else emptyList() }
-        // Gradientele picăturilor, create o singură dată (fără alocări la fiecare cadru).
+        // Drop gradients, created only once (no allocations on every frame).
         val dropBrushes = remember(drops, density) {
             drops.map { d ->
                 Brush.verticalGradient(
@@ -65,7 +65,7 @@ fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) 
 
         Canvas(Modifier.fillMaxSize()) {
             val t = time.floatValue
-            // Norii: stânga → dreapta, liniar, în buclă (translateX −170 → +330).
+            // Clouds: left → right, linear, looping (translateX −170 → +330).
             clouds.forEach { spec ->
                 drawCloud(
                     path = cloud,
@@ -76,8 +76,8 @@ fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) 
                     alpha = spec.opacity,
                 )
             }
-            // Picături care alunecă pe sticlă: −40 → +330, ease-in;
-            // opacitate 0 → 0,9 (la 12%) → 0,5 la final.
+            // Drops sliding down the glass: −40 → +330, ease-in;
+            // opacity 0 → 0.9 (at 12%) → 0.5 at the end.
             val dropWidth = 3.dp.toPx()
             val corner = CornerRadius(2.dp.toPx())
             drops.forEachIndexed { i, d ->
@@ -92,7 +92,7 @@ fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) 
                     drawRoundRect(dropBrushes[i], size = Size(dropWidth, d.length.dp.toPx()), cornerRadius = corner, alpha = alpha)
                 }
             }
-            // Fulgi cu legănare: (0,−20) → (9,150) → (−6,330), liniar.
+            // Swaying flakes: (0,−20) → (9,150) → (−6,330), linear.
             flakes.forEach { f ->
                 val p = Particles.progress(t, f.durationS, f.delayS)
                 val dx: Float
@@ -119,8 +119,8 @@ fun OrbWeatherEffects(category: WeatherCategory, modifier: Modifier = Modifier) 
 }
 
 /**
- * (B) Efectele de pe tot ecranul (secțiunea 9B): nori mari, ploaie, ninsoare,
- * peste cer și stele, sub conținut. Noaptea, norii × 0,6 și ploaia mai stinsă.
+ * (B) The full-screen effects (section 9B): large clouds, rain, snow,
+ * over the sky and stars, under the content. At night, clouds × 0.6 and dimmer rain.
  */
 @Composable
 fun ScreenWeatherEffects(category: WeatherCategory, isNight: Boolean, modifier: Modifier = Modifier) {
@@ -151,7 +151,7 @@ fun ScreenWeatherEffects(category: WeatherCategory, isNight: Boolean, modifier: 
         Canvas(Modifier.fillMaxSize()) {
             val t = time.floatValue
             val h = size.height
-            // Nori: traseu −260 → +420; „top” de pe pagina lungă, distribuit pe ecran.
+            // Clouds: path −260 → +420; "top" from the long page, spread across the screen.
             clouds.forEach { spec ->
                 drawCloud(
                     path = cloud,
@@ -162,8 +162,8 @@ fun ScreenWeatherEffects(category: WeatherCategory, isNight: Boolean, modifier: 
                     alpha = spec.opacity * nightDim,
                 )
             }
-            // Ploaie: cade vertical pe toată înălțimea, liniar;
-            // transparent → rgba(200,225,255, 0,70 zi / 0,48 noapte).
+            // Rain: falls vertically over the full height, linear;
+            // transparent → rgba(200,225,255, 0.70 day / 0.48 night).
             val dropAlpha = 0.55f * nightDim + 0.15f
             val dropWidth = 2.dp.toPx()
             val corner = CornerRadius(1.dp.toPx())
@@ -174,7 +174,7 @@ fun ScreenWeatherEffects(category: WeatherCategory, isNight: Boolean, modifier: 
                     drawRoundRect(dropBrushes[i], size = Size(dropWidth, d.length.dp.toPx()), cornerRadius = corner, alpha = dropAlpha)
                 }
             }
-            // Ninsoare: cădere lentă cu legănare stânga-dreapta (±14).
+            // Snow: slow fall with left-right sway (±14).
             val flakeTravel = h + 60.dp.toPx()
             flakes.forEach { f ->
                 val p = Particles.progress(t, f.durationS, f.delayS)

@@ -23,8 +23,8 @@ import kotlin.math.cos
 import kotlin.math.sqrt
 
 /**
- * Locația telefonului (FusedLocationProviderClient, permisiune COARSE) și
- * numele localității (Android Geocoder, în română).
+ * The phone's location (FusedLocationProviderClient, COARSE permission) and
+ * the place name (Android Geocoder, in Romanian).
  */
 class LocationProvider(context: Context) {
 
@@ -35,7 +35,7 @@ class LocationProvider(context: Context) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
-    /** Locația curentă (cel mult 10 s), altfel ultima cunoscută; null fără permisiune sau fără semnal. */
+    /** Current location (at most 10 s), otherwise the last known one; null without permission or signal. */
     @SuppressLint("MissingPermission")
     suspend fun currentLocation(): Coordinates? {
         if (!hasPermission()) return null
@@ -52,7 +52,7 @@ class LocationProvider(context: Context) {
         }.getOrNull()?.let { Coordinates(it.latitude, it.longitude) }
     }
 
-    /** Ultima locație cunoscută, fără să aștepte un fix nou; null fără permisiune. */
+    /** Last known location, without waiting for a new fix; null without permission. */
     @SuppressLint("MissingPermission")
     suspend fun lastKnownLocation(): Coordinates? {
         if (!hasPermission()) return null
@@ -60,7 +60,7 @@ class LocationProvider(context: Context) {
             .getOrNull()?.let { Coordinates(it.latitude, it.longitude) }
     }
 
-    /** Numele localității, în limba dispozitivului; null dacă nu există geocoder sau rețea. */
+    /** Place name, in the device language; null if there is no geocoder or network. */
     suspend fun placeName(at: Coordinates): String? {
         val address = address(at) ?: return null
         return (address.locality ?: address.subAdminArea ?: address.adminArea)?.let { name ->
@@ -68,7 +68,7 @@ class LocationProvider(context: Context) {
         }
     }
 
-    /** Codul ISO al țării („RO”) pentru coordonate (reverse geocoding); null dacă nu se poate afla. */
+    /** ISO country code ("RO") for the coordinates (reverse geocoding); null if it can't be found. */
     suspend fun countryCode(at: Coordinates): String? = address(at)?.countryCode?.takeIf { it.length == 2 }
 
     private suspend fun address(at: Coordinates): Address? = withContext(Dispatchers.IO) {
@@ -93,7 +93,7 @@ class LocationProvider(context: Context) {
     }
 }
 
-/** Distanța aproximativă în km (suficient de precisă pentru „s-a mutat sau nu”). */
+/** Approximate distance in km (precise enough for "moved or not"). */
 fun Coordinates.distanceKmTo(other: Coordinates): Double {
     val kmPerDegree = 111.32
     val dLat = (latitude - other.latitude) * kmPerDegree

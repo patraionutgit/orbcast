@@ -1,16 +1,16 @@
 package app.orbcast.weather.domain
 
-/** Categoriile vizuale de vreme (secțiunea 9). */
+/** Visual weather categories (section 9). */
 enum class WeatherCategory {
     Clear, PartlyCloudy, Cloudy, Rain, Snow;
 
     val isPrecipitation: Boolean get() = this == Rain || this == Snow
 }
 
-/** Fenomene care merită pe viitor efecte proprii. */
+/** Phenomena that deserve their own effects in the future. */
 enum class WeatherSpecial { None, Fog, Storm }
 
-/** Starea vremii, independentă de limbă; textul vine din [Texts]. */
+/** Weather condition, language-independent; the text comes from [Texts]. */
 enum class ConditionKind {
     Clear, MostlyClear, PartlyCloudy, Cloudy, Fog,
     Drizzle, FreezingDrizzle, LightRain, Rain, HeavyRain, FreezingRain,
@@ -18,7 +18,7 @@ enum class ConditionKind {
     Thunderstorm, ThunderstormHail,
 }
 
-/** Un cod WMO tradus: categorie vizuală, stare și fenomen special. */
+/** A translated WMO code: visual category, condition and special phenomenon. */
 data class WeatherCondition(
     val code: Int,
     val category: WeatherCategory,
@@ -26,10 +26,10 @@ data class WeatherCondition(
     val special: WeatherSpecial = WeatherSpecial.None,
 )
 
-/** Ce iconiță de vreme se desenează. */
+/** Which weather icon is drawn. */
 enum class WeatherIcon { Sun, Moon, PartlyDay, PartlyNight, Cloud, Rain, Snow }
 
-/** Maparea codurilor WMO → categorie, stare, iconiță (secțiunea 14). */
+/** Mapping of WMO codes → category, condition, icon (section 14). */
 object WeatherCodes {
 
     fun condition(code: Int): WeatherCondition {
@@ -53,7 +53,7 @@ object WeatherCodes {
             85, 86 -> WeatherCategory.Snow to ConditionKind.SnowShowers
             95 -> WeatherCategory.Rain to ConditionKind.Thunderstorm
             96, 99 -> WeatherCategory.Rain to ConditionKind.ThunderstormHail
-            // Cod necunoscut: cea mai neutră variantă.
+            // Unknown code: the most neutral option.
             else -> WeatherCategory.Cloudy to ConditionKind.Cloudy
         }
         val special = when (kind) {
@@ -64,15 +64,15 @@ object WeatherCodes {
         return WeatherCondition(code, category, kind, special)
     }
 
-    /** Textul stării curente (în sferă). Noaptea, codurile 1–2 devin „Mai mult senin”. */
+    /** Text of the current condition (in the orb). At night, codes 1–2 become "Mostly clear". */
     fun currentLabel(code: Int, isNight: Boolean, texts: Texts): String =
         if (isNight && (code == 1 || code == 2)) texts.condition(ConditionKind.MostlyClear)
         else texts.condition(condition(code).kind)
 
-    /** Textul din lista pe 14 zile („Însorit” în loc de „Senin”). */
+    /** Text in the 14-day list ("Sunny" instead of "Clear"). */
     fun dailyLabel(code: Int, texts: Texts): String = texts.dailyCondition(condition(code).kind)
 
-    /** Iconița mică (ore, zile). Noaptea: soare → lună, parțial înnorat → lună + nor. */
+    /** The small icon (hours, days). At night: sun → moon, partly cloudy → moon + cloud. */
     fun icon(category: WeatherCategory, isNight: Boolean): WeatherIcon = when (category) {
         WeatherCategory.Clear -> if (isNight) WeatherIcon.Moon else WeatherIcon.Sun
         WeatherCategory.PartlyCloudy -> if (isNight) WeatherIcon.PartlyNight else WeatherIcon.PartlyDay
@@ -81,7 +81,7 @@ object WeatherCodes {
         WeatherCategory.Snow -> WeatherIcon.Snow
     }
 
-    /** Iconița mare din sferă: soare/lună pentru senin și parțial înnorat (secțiunea 7). */
+    /** The large icon in the orb: sun/moon for clear and partly cloudy (section 7). */
     fun orbIcon(category: WeatherCategory, isNight: Boolean): WeatherIcon = when (category) {
         WeatherCategory.Clear, WeatherCategory.PartlyCloudy -> if (isNight) WeatherIcon.Moon else WeatherIcon.Sun
         WeatherCategory.Cloudy -> WeatherIcon.Cloud
@@ -89,7 +89,7 @@ object WeatherCodes {
         WeatherCategory.Snow -> WeatherIcon.Snow
     }
 
-    /** Starea reprezentată de o iconiță (pentru descrierile TalkBack). */
+    /** The condition an icon represents (for TalkBack descriptions). */
     fun kindOf(icon: WeatherIcon): ConditionKind = when (icon) {
         WeatherIcon.Sun, WeatherIcon.Moon -> ConditionKind.Clear
         WeatherIcon.PartlyDay, WeatherIcon.PartlyNight -> ConditionKind.PartlyCloudy

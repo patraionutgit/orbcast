@@ -1,16 +1,16 @@
 package app.orbcast.weather.domain
 
-/** O stea: poziție relativă (0..1) pe ecran, mărime în dp și opacitate. */
+/** A star: relative position (0..1) on screen, size in dp and opacity. */
 data class Star(val x: Float, val y: Float, val sizeDp: Float, val alpha: Float)
 
 /**
- * Stelele de noapte (secțiunea 6): poziții pseudo-aleatoare dar deterministe,
- * cu același generator ca mock-up-ul (seed 7), ca să nu „sară” la recompunere.
+ * Night stars (section 6): pseudo-random but deterministic positions,
+ * with the same generator as the mock-up (seed 7), so they don't "jump" on recomposition.
  */
 object Stars {
 
     fun generate(count: Int = 90, seed: Int = 7): List<Star> {
-        var s = seed.toLong() // Long: 233279 × 9301 depășește Int.
+        var s = seed.toLong() // Long: 233279 × 9301 overflows Int.
         fun rnd(): Float {
             s = (s * 9301 + 49297) % 233280
             return s / 233280f

@@ -30,10 +30,10 @@ class OrbcastApp : Application() {
     }
 }
 
-/** Dependențele aplicației, construite manual (fără framework de DI). */
+/** App dependencies, built by hand (no DI framework). */
 class AppContainer(context: Context) {
 
-    // Adresele și cheia Open-Meteo vin dintr-un singur loc: local.properties → BuildConfig.
+    // The Open-Meteo URLs and key come from a single place: local.properties → BuildConfig.
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
@@ -54,7 +54,7 @@ class AppContainer(context: Context) {
 
     private val appContext = context.applicationContext
 
-    // După fiecare reîmprospătare (din aplicație sau din RefreshWorker), widget-ul se redesenează.
+    // After every refresh (from the app or from RefreshWorker), the widget is redrawn.
     val repository = WeatherRepository(
         api = api,
         cache = ForecastCache(context),
@@ -64,7 +64,7 @@ class AppContainer(context: Context) {
     val location = LocationProvider(context)
     val settings = AppSettings(context)
 
-    /** Lista de orașe mari inclusă în aplicație, citită o singură dată, la prima căutare. */
+    /** The list of major cities bundled with the app, read only once, on the first search. */
     private val bundledCities by lazy {
         appContext.assets.open("cities.json").bufferedReader().use { PlaceSearch.parseBundled(it.readText()) }
     }

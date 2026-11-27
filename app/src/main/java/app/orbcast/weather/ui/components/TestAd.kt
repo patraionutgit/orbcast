@@ -33,12 +33,12 @@ import androidx.compose.ui.unit.sp
 import app.orbcast.weather.ui.icons.OrbcastIcons
 import app.orbcast.weather.ui.theme.LocalTexts
 
-/** Înălțimea benzii de reclamă (fără bara de navigare a sistemului). */
+/** Height of the ad banner (excluding the system navigation bar). */
 val TestAdBannerHeight = 60.dp
 
 /**
- * Banda de reclamă (secțiunea 20): fixă la baza ecranului, nu se mișcă la scroll.
- * Fără cont de reclame, arată doar spațiul rezervat: o casetă 320×50 „Spațiu publicitar”.
+ * The ad banner (section 20): fixed at the bottom of the screen, doesn't move on scroll.
+ * Without an ad account, it only shows the reserved space: a 320×50 "Ad space" box.
  */
 @Composable
 fun TestAdBanner(modifier: Modifier = Modifier) {
@@ -68,8 +68,8 @@ fun TestAdBanner(modifier: Modifier = Modifier) {
 }
 
 /**
- * Butonul de test „Pornește reclama (test)” / „Oprește reclama (test)”: pastilă de 28 dp
- * (țintă de atingere 48 dp), chenar alb 30%, fundal alb 10%, text 11 sp / 600.
+ * The "Turn on ad (test)" / "Turn off ad (test)" test button: 28 dp pill
+ * (48 dp touch target), 30% white border, 10% white background, text 11 sp / 600.
  */
 @Composable
 fun TestAdToggle(enabled: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {

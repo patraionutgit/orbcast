@@ -4,15 +4,15 @@ import androidx.compose.ui.graphics.Color
 import app.orbcast.weather.domain.WeatherCategory
 
 /**
- * Norii pentru fiecare categorie de vreme (secțiunea 9), ca
- * [top, scară, durată s, decalaj s, opacitate]. Senin: niciun nor.
+ * The clouds for each weather category (section 9), as
+ * [top, scale, duration s, offset s, opacity]. Clear: no clouds.
  */
 object WeatherClouds {
 
     private fun c(top: Float, scale: Float, duration: Float, delay: Float, opacity: Float) =
         CloudSpec(top, scale, duration, delay, opacity)
 
-    /** (A) În sferă; traseu translateX −170 → +330. */
+    /** (A) Inside the orb; path translateX −170 → +330. */
     fun inOrb(category: WeatherCategory): List<CloudSpec> = when (category) {
         WeatherCategory.Clear -> emptyList()
         WeatherCategory.PartlyCloudy -> listOf(c(30f, 0.55f, 26f, 4f, 0.32f))
@@ -22,9 +22,9 @@ object WeatherClouds {
     }
 
     /**
-     * (B) Pe tot ecranul; traseu translateX −260 → +420. „top” e pe pagina
-     * lungă de [PAGE_HEIGHT] și se distribuie proporțional pe ecran.
-     * Noaptea, opacitatea × 0.6.
+     * (B) Full screen; path translateX −260 → +420. "top" is on the
+     * [PAGE_HEIGHT]-long page and is spread proportionally across the screen.
+     * At night, opacity × 0.6.
      */
     fun onScreen(category: WeatherCategory): List<CloudSpec> = when (category) {
         WeatherCategory.Clear -> emptyList()
@@ -43,7 +43,7 @@ object WeatherClouds {
     const val PAGE_HEIGHT = 1860f
     const val NIGHT_DIM = 0.6f
 
-    /** Alb; la ploaie gri-albăstrui. */
+    /** White; bluish grey for rain. */
     fun color(category: WeatherCategory): Color =
         if (category == WeatherCategory.Rain) Color(0xFFC9D6E8) else Color.White
 }

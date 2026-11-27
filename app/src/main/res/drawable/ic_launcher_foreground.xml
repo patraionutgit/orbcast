@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sfera (soare) cu 9 raze, în zona sigură de 66dp a pictogramei adaptive. -->
+<!-- The orb (sun) with 9 rays, within the 66dp safe zone of the adaptive icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

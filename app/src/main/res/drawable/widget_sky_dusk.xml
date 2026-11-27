@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cerul widget-ului (apus), gradient vertical compact din secțiunea 21.4. -->
+<!-- The widget's sky (dusk), compact vertical gradient from section 21.4. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
     <path android:pathData="M0,0h100v100h-100z">

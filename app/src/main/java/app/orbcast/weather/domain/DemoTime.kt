@@ -6,20 +6,20 @@ import java.time.LocalTime
 import java.time.MonthDay
 import java.time.ZoneId
 
-/** Momentul forțat din modul demo. */
+/** The forced moment in demo mode. */
 enum class DemoMoment { Auto, Dawn, Day, Dusk, Night }
 
 /**
- * Setările ascunse ale modului demo (secțiunea 2): ora, momentul, data și
- * vremea forțate. Valorile implicite înseamnă „ca în realitate”.
+ * Hidden demo mode settings (section 2): forced time, moment, date and
+ * weather. The defaults mean "as in reality".
  */
 data class DemoSettings(
-    /** Oră fixă; are prioritate față de [moment]. */
+    /** Fixed time; takes priority over [moment]. */
     val fixedTime: LocalTime? = null,
     val moment: DemoMoment = DemoMoment.Auto,
-    /** null = azi. */
+    /** null = today. */
     val date: MonthDay? = null,
-    /** Codul WMO al vremii curente; null = din date (în Etapa 1–5, mock-ul: parțial înnorat). */
+    /** WMO code of the current weather; null = from data (in Stages 1–5, the mock: partly cloudy). */
     val weatherCode: Int? = null,
 ) {
     val isActive: Boolean get() = this != DemoSettings()
@@ -28,11 +28,11 @@ data class DemoSettings(
 object DemoTime {
 
     /**
-     * Ora „de afișat”, după regulile din mock-up:
-     * - oră fixă → acea oră, în data aleasă;
-     * - auto → ora reală, în data aleasă;
-     * - răsărit → 10 min după răsărit; apus → 10 min înainte de apus;
-     * - zi → 12:00; noapte → 22:00.
+     * The time "to display", per the mock-up rules:
+     * - fixed time → that time, on the chosen date;
+     * - auto → the real time, on the chosen date;
+     * - dawn → 10 min after sunrise; dusk → 10 min before sunset;
+     * - day → 12:00; night → 22:00.
      */
     fun resolve(
         settings: DemoSettings,

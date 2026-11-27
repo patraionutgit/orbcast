@@ -7,7 +7,7 @@ import app.orbcast.weather.domain.RayState
 import app.orbcast.weather.domain.WeatherCategory
 import app.orbcast.weather.domain.WeatherIcon
 
-/** Textele antetului despre soare, deja formatate. */
+/** The header's sun texts, already formatted. */
 data class SunInfo(
     val sunrise: String,
     val sunset: String,
@@ -20,15 +20,15 @@ data class CurrentWeather(
     val min: String,
     val max: String,
     val condition: String,
-    /** „NV”. */
+    /** "NW". */
     val windDirection: String,
-    /** „nord-vest”, pentru TalkBack. */
+    /** "north-west", for TalkBack. */
     val windDirectionName: String,
-    /** Direcția din care bate vântul, în grade (0 = nord). */
+    /** Direction the wind blows from, in degrees (0 = north). */
     val windDegrees: Float,
-    /** „12 km/h”. */
+    /** "12 km/h". */
     val wind: String,
-    /** „78%”. */
+    /** "78%". */
     val humidity: String,
     val icon: WeatherIcon,
 )
@@ -37,9 +37,9 @@ data class HourForecast(
     val time: String,
     val icon: WeatherIcon,
     val temperature: String,
-    /** „15%”. */
+    /** "15%". */
     val precipitation: String,
-    /** „15 km/h”. */
+    /** "15 km/h". */
     val wind: String,
 )
 
@@ -53,25 +53,25 @@ data class DayForecast(
     val min: String,
 )
 
-/** Tot ce afișează ecranul principal, gata formatat. */
+/** Everything the main screen shows, ready formatted. */
 data class MainUiState(
     val location: String,
     val sun: SunInfo,
     val phase: DayPhase,
-    /** Categoria vremii curente: decide norii (și, din Etapa 5, ploaia/ninsoarea). */
+    /** Current weather category: decides the clouds (and, from Stage 5, the rain/snow). */
     val category: WeatherCategory,
     val orbStyle: OrbStyleKey,
-    /** null noaptea: razele dispar și sfera devine lună. */
+    /** null at night: the rays disappear and the orb becomes the moon. */
     val rays: RayState?,
     val current: CurrentWeather,
     val summary: String,
-    /** Evenimentul următor din widget-uri (același text ca [summary] când urmează precipitații). */
+    /** The next event in the widgets (same text as [summary] when precipitation is coming). */
     val nextEvent: NextEvent = NextEvent("", "", null),
     val hours: List<HourForecast>,
     val daysSummary: String,
     val days: List<DayForecast>,
-    /** Text mic sub rezumat când datele sunt vechi sau ultima actualizare a eșuat. */
+    /** Small text under the summary when the data is old or the last update failed. */
     val status: String? = null,
-    /** Încă nu există date: cifrele sunt un schelet discret. */
+    /** No data yet: the numbers are a subtle skeleton. */
     val isPlaceholder: Boolean = false,
 )

@@ -58,16 +58,16 @@ import app.orbcast.weather.ui.icons.OrbcastIcons
 import app.orbcast.weather.ui.theme.LocalTexts
 import app.orbcast.weather.ui.theme.OrbcastColors
 
-/** Înălțimea unui rând din sertar (și pasul de mutare la drag & drop). */
+/** Height of a drawer row (and the move step for drag & drop). */
 private val RowHeight = 64.dp
 
-/** Fundalul sertarului: același albastru-noapte ca ecranul de căutare. */
+/** The drawer background: the same night blue as the search screen. */
 val DrawerBackground = Color(0xF20B1236)
 
 /**
- * Sertarul „Locațiile mele” (secțiunea 20): „Locația mea” mereu prima, apoi locațiile
- * salvate. Lângă fiecare locație salvată: ștergere (minus alb în cerc roșu, cu
- * confirmare); ținând apăsat și trăgând se schimbă ordinea.
+ * The "My locations" drawer (section 20): "My location" always first, then the saved
+ * locations. Next to each saved location: delete (white minus in a red circle, with
+ * confirmation); press, hold and drag to reorder.
  */
 @Composable
 fun LocationsDrawer(
@@ -140,7 +140,7 @@ fun LocationsDrawer(
     }
 }
 
-/** Locațiile salvate, cu drag & drop după apăsare lungă (și acțiuni „Mută” pentru TalkBack). */
+/** The saved locations, with drag & drop after a long press (and "Move" actions for TalkBack). */
 @Composable
 private fun ReorderableList(
     places: List<SavedPlace>,
@@ -152,7 +152,7 @@ private fun ReorderableList(
     val texts = LocalTexts.current
     val haptic = LocalHapticFeedback.current
     val rowPx = with(LocalDensity.current) { RowHeight.toPx() }
-    // Ordinea locală, schimbată în timpul tragerii; se trimite la ViewModel la sfârșit.
+    // The local order, changed while dragging; sent to the ViewModel at the end.
     var items by remember(places) { mutableStateOf(places) }
     var draggingId by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }

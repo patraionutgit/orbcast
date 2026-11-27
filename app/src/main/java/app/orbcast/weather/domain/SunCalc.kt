@@ -11,34 +11,34 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.tan
 
-/** Răsăritul și apusul unei zile. */
+/** Sunrise and sunset of a day. */
 data class SunTimes(val sunrise: Instant, val sunset: Instant) {
     val daylight: Duration get() = Duration.between(sunrise, sunset)
 }
 
 /**
- * Răsărit/apus după formula NOAA (secțiunea 15). Folosit doar ca fallback
- * offline; valorile din API au prioritate.
+ * Sunrise/sunset using the NOAA formula (section 15). Used only as an offline
+ * fallback; the API values take priority.
  */
 object SunCalc {
 
     fun sunTimes(date: LocalDate, latitude: Double, longitude: Double): SunTimes {
         val r = PI / 180
         val g = 2 * PI / 365 * (date.dayOfYear - 1)
-        // Ecuația timpului, în minute.
+        // Equation of time, in minutes.
         val eq = 229.18 * (
             0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) -
                 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g)
             )
-        // Declinația soarelui, în radiani.
+        // Solar declination, in radians.
         val decl = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) -
             0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) -
             0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
-        // La latitudini polare argumentul iese din [-1, 1]: clamp → 24 h de lumină
-        // (zi polară, -1) sau 0 h (noapte polară, 1).
+        // At polar latitudes the argument leaves [-1, 1]: clamp → 24 h of daylight
+        // (polar day, -1) or 0 h (polar night, 1).
         val cosHa = (cos(90.833 * r) / (cos(latitude * r) * cos(decl)) - tan(latitude * r) * tan(decl))
             .coerceIn(-1.0, 1.0)
-        val ha = acos(cosHa) / r // grade
+        val ha = acos(cosHa) / r // degrees
 
         val midnightUtc = date.atStartOfDay(ZoneOffset.UTC).toInstant()
         fun at(minutes: Double): Instant = midnightUtc.plusMillis((minutes * 60_000).roundToLong())

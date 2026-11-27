@@ -43,18 +43,18 @@ import app.orbcast.weather.ui.theme.OrbcastColors
 import java.time.LocalTime
 import java.time.MonthDay
 
-/** Datele din mock-up: azi (null), echinocții și solstiții. */
+/** The dates from the mock-up: today (null), equinoxes and solstices. */
 private val Dates = listOf(null, MonthDay.of(3, 21), MonthDay.of(6, 21), MonthDay.of(9, 15), MonthDay.of(12, 21))
 
-/** Vremea forțată, ca cod WMO; null = cea reală. */
+/** Forced weather, as a WMO code; null = the real one. */
 private val Weathers = listOf(null, 0, 2, 3, 61, 73)
 
 private const val TIME_STEP_MIN = 5
 
 /**
- * Setările ascunse ale modului demo (secțiunea 2): forțează ora, momentul,
- * data și vremea, ca la compararea variantelor din mock-up. Se deschide cu
- * apăsare lungă pe numele localității.
+ * The hidden demo mode settings (section 2): force the time, time of day,
+ * date and weather, for comparing the mock-up variants. Opened with a
+ * long press on the place name.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

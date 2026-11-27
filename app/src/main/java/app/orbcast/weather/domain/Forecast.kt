@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** Prognoza pentru o locație, independentă de sursa datelor. Orele sunt locale locației. */
+/** The forecast for a location, independent of the data source. Times are local to the location. */
 data class Forecast(
     val latitude: Double,
     val longitude: Double,
@@ -13,7 +13,7 @@ data class Forecast(
     val hourly: List<HourlyPoint>,
     val daily: List<DailyPoint>,
 ) {
-    /** Răsăritul/apusul pentru [date]: din date dacă există, altfel calculat (secțiunea 15). */
+    /** Sunrise/sunset for [date]: from the data if present, otherwise computed (section 15). */
     fun sunFor(date: LocalDate): SunTimes {
         val day = daily.firstOrNull { it.date == date }
         val rise = day?.sunrise
@@ -52,6 +52,6 @@ data class DailyPoint(
     val precipitationProbabilityMax: Int,
     val sunrise: LocalDateTime?,
     val sunset: LocalDateTime?,
-    /** Etichetă explicită (doar în datele mock); null = din codul WMO. */
+    /** Explicit label (mock data only); null = from the WMO code. */
     val label: String? = null,
 )

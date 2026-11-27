@@ -8,9 +8,9 @@ plugins {
 }
 
 /**
- * Configurarea API-ului meteo, într-un singur loc: `local.properties` (nu intră în git).
- * Implicit = planul gratuit Open-Meteo, fără cheie. Pentru planul plătit vezi README
- * („Trecerea pe planul plătit Open-Meteo”) și `local.properties.example`.
+ * The weather API configuration, in one place: `local.properties` (not in git).
+ * Default = the free Open-Meteo plan, no key. For the paid plan see README
+ * ("Switching to the paid Open-Meteo plan") and `local.properties.example`.
  */
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -21,7 +21,7 @@ fun weatherConfig(key: String, default: String): String =
 
 android {
     namespace = "app.orbcast.weather"
-    // Compose 1.13 cere API 37.1.
+    // Compose 1.13 requires API 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -33,7 +33,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // Adresele Open-Meteo și cheia (goală pe planul gratuit). Codul le citește doar de aici.
+        // The Open-Meteo URLs and the key (empty on the free plan). The code reads them only from here.
         buildConfigField("String", "WEATHER_BASE_URL", "\"${weatherConfig("weather.baseUrl", "https://api.open-meteo.com/")}\"")
         buildConfigField("String", "WEATHER_GEOCODING_URL", "\"${weatherConfig("weather.geocodingUrl", "https://geocoding-api.open-meteo.com/")}\"")
         buildConfigField("String", "WEATHER_API_KEY", "\"${weatherConfig("weather.apiKey", "")}\"")
@@ -50,11 +50,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     androidResources {
-        // Lista de limbi pentru alegerea limbii aplicației din setările Android 13+.
+        // The language list for choosing the app language in Android 13+ settings.
         generateLocaleConfig = true
     }
     testOptions {
-        // Robolectric (screenshot tests) are nevoie de resursele aplicației: fonturi, culori.
+        // Robolectric (screenshot tests) needs the app's resources: fonts, colors.
         unitTests.isIncludeAndroidResources = true
     }
     buildFeatures {
@@ -77,7 +77,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    // Etapa 6: date reale, locație, cache, reîmprospătare periodică.
+    // Stage 6: real data, location, cache, periodic refresh.
     implementation(libs.retrofit)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
@@ -86,12 +86,12 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.services.location)
 
-    // Widget-ul de pe ecranul principal.
+    // The home screen widget.
     implementation(libs.androidx.glance.appwidget)
 
     testImplementation(libs.junit)
 
-    // Etapa 7: screenshot tests (Roborazzi + Robolectric, rulează pe JVM, fără emulator).
+    // Stage 7: screenshot tests (Roborazzi + Robolectric, run on the JVM, no emulator).
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.robolectric)
@@ -101,7 +101,7 @@ dependencies {
 }
 
 roborazzi {
-    // Imaginile de referință stau lângă teste, în git; `recordRoborazziDebug` le regenerează,
-    // `verifyRoborazziDebug` compară ecranul actual cu ele.
+    // The reference images live next to the tests, in git; `recordRoborazziDebug` regenerates them,
+    // `verifyRoborazziDebug` compares the current screen with them.
     outputDir.set(file("src/test/screenshots"))
 }

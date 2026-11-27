@@ -11,12 +11,12 @@ import kotlinx.coroutines.flow.map
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** Preferințele aplicației, păstrate după repornire. */
+/** App preferences, kept across restarts. */
 class AppSettings(context: Context) {
 
     private val store = context.applicationContext.settingsStore
 
-    /** Bannerul de reclamă de test (doar în versiunea de test); implicit OPRIT. */
+    /** The test ad banner (test build only); OFF by default. */
     val testAdEnabled: Flow<Boolean> = store.data.map { it[TEST_AD] ?: false }
 
     suspend fun setTestAdEnabled(enabled: Boolean) {

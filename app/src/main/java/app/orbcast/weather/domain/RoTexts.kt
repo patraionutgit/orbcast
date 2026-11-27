@@ -4,7 +4,7 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
 
-/** Textele în română (diacritice cu virgulă dedesubt: ș, ț). */
+/** Romanian texts (diacritics with a comma below: ș, ț). */
 object RoTexts : Texts {
 
     override val language = "ro"
@@ -59,7 +59,7 @@ object RoTexts : Texts {
     override fun shortDate(date: LocalDate) = "%02d/%02d".format(date.dayOfMonth, date.monthValue)
     override fun longDate(date: LocalDate) = "${date.dayOfMonth} ${months[date.monthValue - 1]}"
 
-    /** „azi”, „mâine”, „vineri”, „joi, 3 decembrie” (fără prepoziție, ca în mock-up). */
+    /** „azi”, „mâine”, „vineri”, „joi, 3 decembrie” (no preposition, as in the mock-up). */
     private fun ref(day: DayRef): String = when (day) {
         DayRef.Today -> "azi"
         DayRef.Tomorrow -> "mâine"
@@ -100,7 +100,7 @@ object RoTexts : Texts {
     override fun updated(ago: String) = "Actualizat $ago"
     override fun offlineUpdated(ago: String) = "Fără conexiune · actualizat $ago"
 
-    /** „3 ore”, „21 de ore”: în română, de la 20 se pune „de”. */
+    /** „3 ore”, „21 de ore”: in Romanian, from 20 on „de” is inserted. */
     private fun count(n: Number, noun: String): String {
         val v = n.toLong()
         return if (v % 100 in 1..19) "$v $noun" else "$v de $noun"

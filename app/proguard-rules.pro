@@ -1,1 +1,1 @@
-# Reguli ProGuard/R8 specifice proiectului (deocamdată niciuna).
+# Project-specific ProGuard/R8 rules (none so far).

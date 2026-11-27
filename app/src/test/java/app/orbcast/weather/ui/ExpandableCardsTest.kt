@@ -20,7 +20,7 @@ import app.orbcast.weather.ui.components.HourlyCard
 import app.orbcast.weather.ui.theme.LocalTexts
 import app.orbcast.weather.ui.theme.OrbcastTheme
 
-/** „Mai mult” / „Mai puțin” pe cardurile de prognoză (secțiunile 12 și 13). */
+/** "Mai mult" / "Mai puțin" (More / Less) on the forecast cards (sections 12 and 13). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = android.app.Application::class)
 class ExpandableCardsTest {

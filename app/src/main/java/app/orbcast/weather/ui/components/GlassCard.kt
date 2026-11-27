@@ -56,19 +56,19 @@ import app.orbcast.weather.ui.theme.OrbcastColors
 private val CardShape = RoundedCornerShape(22.dp)
 
 /**
- * Ce se vede în spatele cardurilor (cerul + efectele meteo), desenat la mărimea
- * întregului ecran. null = nimic de estompat (cer senin), cardul rămâne simplu.
+ * What shows behind the cards (the sky + weather effects), drawn at the size of
+ * the whole screen. null = nothing to blur (clear sky), the card stays plain.
  */
 val LocalBackdrop = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
-/** Blur-ul „sticlei” din spatele cardurilor (secțiunea 5). */
+/** The "glass" blur behind the cards (section 5). */
 private val BackdropBlur = 12.dp
 
 /**
- * Card „sticlă”: colțuri 22, chenar 1 alb 28%, fundal rgba(10,20,50,0.32).
- * Pe Android 12+ cardul redesenează în spatele lui fundalul ([LocalBackdrop])
- * cu blur 12, aliniat cu ecranul, ca norii și ploaia să se vadă estompat prin
- * el. Pe versiuni mai vechi rămâne doar fundalul semi-transparent.
+ * "Glass" card: corners 22, 1 border white 28%, background rgba(10,20,50,0.32).
+ * On Android 12+ the card redraws the background ([LocalBackdrop]) behind itself
+ * with blur 12, aligned with the screen, so clouds and rain show blurred through
+ * it. On older versions only the semi-transparent background remains.
  */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -87,9 +87,9 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             },
     ) {
         if (backdrop != null && rootSize != IntSize.Zero) {
-            // Stratul estompat are mărimea cardului (blur ieftin); conținutul lui e
-            // fundalul întregului ecran, mutat cu poziția cardului (citită la layout,
-            // deci scroll-ul nu recompune nimic).
+            // The blurred layer is the size of the card (cheap blur); its content is
+            // the whole-screen background, shifted by the card's position (read at layout,
+            // so scrolling doesn't recompose anything).
             Box(
                 Modifier
                     .matchParentSize()
@@ -113,13 +113,13 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     }
 }
 
-/** Header de card: [iconiță] titlu … „Mai mult”, cu separator jos. */
+/** Card header: [icon] title … "More", with a divider below. */
 @Composable
 fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit, expanded: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // 6 + (48 − 36) / 2 = 12: pastila stă la 12 de margini, ca în design.
+            // 6 + (48 − 36) / 2 = 12: the pill sits 12 from the edges, as in the design.
             .padding(start = 16.dp, top = 6.dp, end = 12.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -138,7 +138,7 @@ fun CardHeader(icon: ImageVector, title: String, onMore: () -> Unit, expanded: B
     Divider(OrbcastColors.DividerStrong)
 }
 
-/** Pastila „Mai mult”: 36 înălțime vizual, dar ținta de atingere are minim 48 (secțiunea 5). */
+/** The "More" pill: 36 tall visually, but the touch target is at least 48 (section 5). */
 @Composable
 private fun MoreButton(onClick: () -> Unit, expanded: Boolean) {
     val texts = LocalTexts.current
@@ -147,7 +147,7 @@ private fun MoreButton(onClick: () -> Unit, expanded: Boolean) {
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            // Echivalentul aria-expanded: TalkBack anunță „Extins” / „Restrâns”.
+            // The aria-expanded equivalent: TalkBack announces "Expanded" / "Collapsed".
             .semantics { stateDescription = if (expanded) texts.expandedState else texts.collapsedState },
         contentAlignment = Alignment.Center,
     ) {

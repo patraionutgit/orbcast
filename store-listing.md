@@ -1,48 +1,48 @@
-# Orbcast – listarea pe Google Play
+# Orbcast – Google Play listing
 
-Texte pregătite pentru publicare (secțiunea 22 din specificație).
+Texts prepared for release (section 22 of the specification).
 
 | | |
 |---|---|
-| Numele aplicației (sub iconiță) | **Orbcast** |
-| Application ID | `app.orbcast.weather` (nu se mai poate schimba după prima publicare) |
+| App name (under the icon) | **Orbcast** |
+| Application ID | `app.orbcast.weather` (can no longer be changed after the first release) |
 
-## Engleză (en-US, listarea principală)
+## English (en-US, main listing)
 
-**Titlu** (27 / 30 caractere)
+**Title** (27 / 30 characters)
 
 ```
 Orbcast: Weather & Forecast
 ```
 
-**Descriere scurtă** (71 / 80 caractere)
+**Short description** (71 / 80 characters)
 
 ```
 Hourly & 14-day forecast, live sky, beautiful widgets and daylight rays
 ```
 
-## Română (ro-RO, listare localizată, opțională)
+## Romanian (ro-RO, localized listing, optional)
 
-**Titlu** (26 / 30 caractere)
+**Title** (26 / 30 characters)
 
 ```
 Orbcast: Vremea & Prognoza
 ```
 
-**Descriere scurtă** (64 / 80 caractere)
+**Short description** (64 / 80 characters)
 
 ```
 Vremea pe ore și 14 zile, cer viu, widget-uri și orele de lumină
 ```
 
-## Reguli Google Play pentru titlu și descrieri
+## Google Play rules for the title and descriptions
 
-- Fără cuvinte de clasament sau promoționale: „best”, „top”, „#1”, „new”, „free”, „sale” etc.
-- Fără emoji și fără MAJUSCULE inutile.
-- Titlul are cel mult 30 de caractere, descrierea scurtă cel mult 80.
+- No ranking or promotional words: “best”, “top”, “#1”, “new”, “free”, “sale”, etc.
+- No emoji and no unnecessary CAPITALS.
+- The title has at most 30 characters, the short description at most 80.
 
-## De verificat de tine înainte de publicare
+## For you to check before release
 
-- [ ] Numele „Orbcast” e liber pe Google Play (caută în magazin și în Play Console).
-- [ ] Domeniul (ex. `orbcast.app`) e disponibil, dacă îl vrei.
-- [ ] Baza de mărci EUIPO (eSearch plus) nu are o marcă „Orbcast” înregistrată pentru clasa 9.
+- [ ] The name “Orbcast” is free on Google Play (search the store and Play Console).
+- [ ] The domain (e.g. `orbcast.app`) is available, if you want it.
+- [ ] The EUIPO trademark database (eSearch plus) has no “Orbcast” trademark registered for class 9.

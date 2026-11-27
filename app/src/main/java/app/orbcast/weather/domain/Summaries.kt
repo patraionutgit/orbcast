@@ -3,41 +3,41 @@ package app.orbcast.weather.domain
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** O oră din prognoză (ora locală a locației). */
+/** One forecast hour (the location's local time). */
 data class HourPoint(
     val time: LocalDateTime,
     val weatherCode: Int,
     val precipitationProbability: Int,
 )
 
-/** O zi din prognoză. */
+/** One forecast day. */
 data class DayPoint(
     val date: LocalDate,
     val weatherCode: Int,
     val precipitationProbability: Int,
 )
 
-/** Rândul-rezumat (secțiunea 11) și rezumatul pe 14 zile (secțiunea 13). */
+/** The summary line (section 11) and the 14-day summary (section 13). */
 object Summaries {
 
-    /** Pragul de la care o oră/zi „are” precipitații. */
+    /** Threshold from which an hour/day "has" precipitation. */
     const val PRECIPITATION_THRESHOLD = 50
 
-    /** Câte ore înainte se uită rândul-rezumat (trece și peste miezul nopții, ca în mock-up). */
+    /** How many hours ahead the summary line looks (also past midnight, as in the mock-up). */
     const val NOWCAST_HOURS = 12
 
     /**
-     * Primele [count] ore strict după [now], începând cu ora următoare întreagă
-     * (la 12:00 → 13:00…; la 13:40 → 14:00…).
+     * The first [count] hours strictly after [now], starting with the next full hour
+     * (at 12:00 → 13:00…; at 13:40 → 14:00…).
      */
     fun nextHours(now: LocalDateTime, hours: List<HourPoint>, count: Int = 8): List<HourPoint> =
         hours.filter { it.time > now }.sortedBy { it.time }.take(count)
 
     /**
-     * Se uită la următoarele [NOWCAST_HOURS] ore:
-     * - prima oră cu precipitații ≥ 50% → „Ploaie ușoară de la ora 17:00”
-     *   (starea vine din codul WMO al acelei ore: „Ninsoare…”, „Averse…”);
-     * - altfel „Fără precipitații în următoarele 12 ore”.
+     * Looks at the next [NOWCAST_HOURS] hours:
+     * - first hour with precipitation ≥ 50% → "Light rain from 17:00"
+     *   (the condition comes from that hour's WMO code: "Snow…", "Showers…");
+     * - otherwise "No precipitation in the next 12 hours".
      */
     fun nowcast(now: LocalDateTime, hours: List<HourPoint>, texts: Texts): String {
         val horizon = hours.filter { it.time > now }.sortedBy { it.time }.take(NOWCAST_HOURS)
@@ -47,9 +47,9 @@ object Summaries {
     }
 
     /**
-     * Evenimentul următor din widget-uri (secțiunea 21.5): același text ca rândul-rezumat
-     * ([nowcast]), plus forma scurtă pentru 2×2 („Ploaie de la 17:00”). Dacă nu urmează
-     * precipitații: „Fără precipitații azi”.
+     * The next event in the widgets (section 21.5): same text as the summary line
+     * ([nowcast]), plus the short form for 2×2 ("Rain from 17:00"). If no precipitation
+     * is coming: "No precipitation today".
      */
     fun nextEvent(now: LocalDateTime, hours: List<HourPoint>, texts: Texts): NextEvent {
         val horizon = hours.filter { it.time > now }.sortedBy { it.time }.take(NOWCAST_HOURS)
@@ -69,15 +69,15 @@ object Summaries {
     }
 
     /**
-     * Grupează primele zile consecutive cu ploaie și menționează prima zi cu
-     * ninsoare, ex.: „Ploaie de mâine până sâmbătă. Ninsoare slabă joi, 3 decembrie.”
+     * Groups the first consecutive rainy days and mentions the first day with
+     * snow, e.g.: "Rain from tomorrow to Saturday. Light snow on Thursday, December 3."
      */
     fun fortnight(today: LocalDate, days: List<DayPoint>, texts: Texts): String {
         val sorted = days.sortedBy { it.date }
         fun category(d: DayPoint) = WeatherCodes.condition(d.weatherCode).category
         fun wet(d: DayPoint) = d.precipitationProbability >= PRECIPITATION_THRESHOLD
 
-        // (data, propoziție): la final, în ordine cronologică („Ninsoare azi. Ploaie mâine.”).
+        // (date, sentence): at the end, in chronological order ("Snow today. Rain tomorrow.").
         val sentences = mutableListOf<Pair<LocalDate, String>>()
 
         val rainStart = sorted.indexOfFirst { wet(it) && category(it) == WeatherCategory.Rain }
@@ -114,5 +114,5 @@ object Summaries {
     }
 }
 
-/** Evenimentul următor: textul complet, forma scurtă și tipul precipitației (null = nimic). */
+/** The next event: full text, short form and precipitation type (null = none). */
 data class NextEvent(val text: String, val short: String, val category: WeatherCategory?)

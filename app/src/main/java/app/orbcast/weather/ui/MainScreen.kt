@@ -95,12 +95,12 @@ import app.orbcast.weather.ui.theme.LocalTexts
 import app.orbcast.weather.ui.theme.OrbcastTheme
 
 /**
- * Ecranul principal (secțiunea 4): fundal fix (cer + efecte) și, peste el,
- * conținutul scrollabil: antet, sferă, rezumat, 8 ore, 7 zile.
+ * The main screen (section 4): fixed background (sky + effects) and, on top of it,
+ * the scrollable content: header, orb, summary, 8 hours, 7 days.
  *
- * Locațiile salvate (secțiunea 20): butonul de meniu deschide sertarul „Locațiile mele”
- * (75% din lățime); swipe dreapta → stânga trece de la „Locația mea” la locațiile
- * salvate, fiecare cu cerul, sfera și razele ei.
+ * Saved locations (section 20): the menu button opens the "My locations" drawer
+ * (75% of the width); swiping right → left goes from "My location" to the saved
+ * locations, each with its own sky, orb and rays.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +117,7 @@ fun MainScreen(
     onCloseSearch: () -> Unit = {},
     testAdEnabled: Boolean = false,
     onToggleTestAd: () -> Unit = {},
-    /** Toate paginile; null = doar [state] (preview-uri și teste). */
+    /** All pages; null = only [state] (previews and tests). */
     pages: List<LocationPage>? = null,
     savedPlaces: List<SavedPlace> = emptyList(),
     onSavePlace: (Place) -> Unit = {},
@@ -131,9 +131,9 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
     var showDemo by rememberSaveable { mutableStateOf(false) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
-    /** Rezultatul ales din căutare, cât timp se întreabă dacă se salvează. */
+    /** The result picked from search, while we ask whether to save it. */
     var placeToConfirm by remember { mutableStateOf<Place?>(null) }
-    /** Pagina la care trebuie să ajungem după ce apare în listă (ex. o locație abia salvată). */
+    /** The page we need to go to once it appears in the list (e.g. a just-saved location). */
     var pendingKey by remember { mutableStateOf<String?>(null) }
 
     val pagerState = rememberPagerState { allPages.size }
@@ -160,7 +160,7 @@ fun MainScreen(
                 showSearch = false
                 val id = SavedPlace.from(place).id
                 if (allPages.any { it.key == id }) {
-                    // Deja salvată: mergem direct la pagina ei.
+                    // Already saved: go straight to its page.
                     onCloseSearch()
                     pendingKey = id
                 } else {
@@ -202,7 +202,7 @@ fun MainScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        // Deschis doar din butonul de meniu; glisarea închide (nu se bate cu swipe-ul între pagini).
+        // Opened only from the menu button; swiping closes it (doesn't conflict with swiping between pages).
         gesturesEnabled = drawerState.isOpen,
         scrimColor = Color.Black.copy(alpha = 0.5f),
         drawerContent = {
@@ -245,13 +245,13 @@ fun MainScreen(
                     pageIndex = index,
                 )
             }
-            // Banda de reclamă: fixă jos, doar când e pornită (implicit OPRITĂ).
+            // The ad banner: fixed at the bottom, only when turned on (OFF by default).
             if (testAdEnabled) TestAdBanner(Modifier.align(Alignment.BottomCenter))
         }
     }
 }
 
-/** O pagină din swipe: cerul, efectele și conținutul unei locații. */
+/** A swipe page: the sky, effects and content of one location. */
 @Composable
 private fun LocationPageContent(
     state: MainUiState,
@@ -267,9 +267,9 @@ private fun LocationPageContent(
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    // Un singur ceas pentru toate efectele paginii; la cer senin nu e nimic de animat.
+    // A single clock for all of the page's effects; with a clear sky there's nothing to animate.
     val effectTime = rememberEffectClock(running = state.category != WeatherCategory.Clear)
-    // Ce se vede estompat prin carduri: cerul + efectele, desenate din nou la mărimea ecranului.
+    // What shows blurred through the cards: the sky + effects, drawn again at screen size.
     val backdrop: (@Composable () -> Unit)? = if (state.category == WeatherCategory.Clear) {
         null
     } else {
@@ -317,7 +317,7 @@ private fun MainContent(
 ) {
     var hourlyCardY by remember { mutableFloatStateOf(0f) }
     val pullState = rememberPullToRefreshState()
-    // Scheletul discret de până la primele date: cardurile pulsează ușor.
+    // The subtle skeleton until the first data arrives: the cards pulse gently.
     val skeletonAlpha = if (state.isPlaceholder) {
         val pulse = rememberInfiniteTransition(label = "skeleton")
         pulse.animateFloat(
@@ -357,7 +357,7 @@ private fun MainContent(
                     .verticalScroll(scroll),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Pe tablete și în landscape conținutul nu se întinde pe toată lățimea.
+                // On tablets and in landscape the content doesn't stretch across the full width.
                 Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
                     Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                     Header(
@@ -375,8 +375,8 @@ private fun MainContent(
                         style = orbStyle(state.orbStyle),
                         category = state.category,
                     )
-                    // Ținta de atingere a rezumatului are 48 dp; spațiile din jur compensează,
-                    // ca textul să stea unde e în design (8 deasupra, 14 dedesubt).
+                    // The summary's touch target is 48 dp; the surrounding spacing compensates,
+                    // so the text sits where it is in the design (8 above, 14 below).
                     Spacer(Modifier.height(2.dp))
                     SummaryLink(
                         text = state.summary,
@@ -385,7 +385,7 @@ private fun MainContent(
                             .align(Alignment.CenterHorizontally)
                             .padding(horizontal = 16.dp),
                     )
-                    // „Actualizat acum X min”: doar când datele sunt vechi sau actualizarea a eșuat.
+                    // "Updated X min ago": only when the data is stale or the update failed.
                     state.status?.let { status ->
                         Text(
                             text = status,
@@ -413,8 +413,8 @@ private fun MainContent(
                             .padding(horizontal = 16.dp)
                             .alpha(skeletonAlpha),
                     )
-                    // Atribuirea cerută de licența CC BY 4.0 a datelor Open-Meteo (secțiunea 3).
-                    // Atribuirea Open-Meteo și, în versiunea de test, butonul pentru reclama de test.
+                    // The attribution required by the CC BY 4.0 license of the Open-Meteo data (section 3).
+                    // The Open-Meteo attribution and, in the test build, the test ad button.
                     Row(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
@@ -426,7 +426,7 @@ private fun MainContent(
                         if (BuildConfig.DEBUG) TestAdToggle(testAdEnabled, onToggleTestAd)
                     }
                     Spacer(Modifier.height(12.dp))
-                    // Loc pentru banda de reclamă, ca ultimul rând să nu fie acoperit (doar când e pornită).
+                    // Room for the ad banner, so the last row isn't covered (only when it's on).
                     if (testAdEnabled) Spacer(Modifier.height(TestAdBannerHeight))
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
@@ -435,12 +435,12 @@ private fun MainContent(
     }
 }
 
-/** Adresa sursei datelor, deschisă de rândul de atribuire. */
+/** The data source's address, opened by the attribution row. */
 private const val OPEN_METEO_URL = "https://open-meteo.com"
 
 /**
- * „Date meteo: Open-Meteo.com”: rând mic și discret (12 sp, opacitate 0,7) sub
- * cardul de 14 zile; la atingere deschide open-meteo.com în browser.
+ * "Weather data: Open-Meteo.com": a small, subtle row (12 sp, opacity 0.7) under
+ * the 14-day card; on tap it opens open-meteo.com in the browser.
  */
 @Composable
 private fun WeatherDataAttribution(modifier: Modifier = Modifier) {
@@ -462,13 +462,13 @@ private fun WeatherDataAttribution(modifier: Modifier = Modifier) {
     }
 }
 
-/** Lățimea maximă a conținutului (cardurile nu se întind pe toată tableta). */
+/** Maximum content width (the cards don't stretch across the whole tablet). */
 private val MaxContentWidth = 560.dp
 
 /**
- * Rândul-rezumat: 17/600, centrat, subliniat la 4 dp sub linia de bază,
- * apăsabil (țintă minimă 48 dp). Dacă nu încape (font mărit, ecran îngust),
- * trece pe două rânduri, cu sublinierea sub fiecare.
+ * The summary row: 17/600, centered, underlined 4 dp below the baseline,
+ * tappable (48 dp minimum target). If it doesn't fit (enlarged font, narrow screen),
+ * it wraps onto two lines, with the underline under each.
  */
 @Composable
 private fun SummaryLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

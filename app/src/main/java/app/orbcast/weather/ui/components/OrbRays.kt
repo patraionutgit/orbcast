@@ -26,27 +26,27 @@ private val RayInner = 162.dp
 private val RayLength = 15.dp
 private val RayWidth = 4.dp
 
-/** Cât durează umplerea unei raze între două valori (ticker, schimbare de dată). */
+/** How long a ray takes to fill between two values (ticker, date change). */
 private const val FILL_MS = 900
 
-/** Cât durează aprinderea/stingerea tuturor razelor (zi ↔ noapte). */
+/** How long all rays take to light up/fade out (day ↔ night). */
 private const val FADE_MS = ORB_TRANSITION_MS
 
 /**
- * Razele (secțiunea 8): câte una pentru fiecare oră de lumină, de sus în
- * sensul acelor de ceasornic. Aprinse (cu halou), în curs (umplute dinspre
- * sferă) sau stinse. Progresul, nuanța și apariția sunt animate, fără salturi;
- * noaptea ([rays] null) razele se sting treptat.
+ * The rays (section 8): one for each hour of daylight, from the top
+ * clockwise. Lit (with a halo), in progress (filling from the
+ * orb outwards) or off. Progress, tint and appearance are animated, without jumps;
+ * at night ([rays] null) the rays fade out gradually.
  */
 @Composable
 fun OrbRays(rays: RayState?, modifier: Modifier = Modifier) {
-    // Ultimele raze cunoscute, ca să se poată stinge lin când vine noaptea.
+    // The last known rays, so they can fade out smoothly when night comes.
     val last = remember { arrayOfNulls<RayState>(1) }
     if (rays != null) last[0] = rays
     val shown = last[0] ?: return
 
     val visibility by animateFloatAsState(if (rays != null) 1f else 0f, tween(FADE_MS), label = "rays-visible")
-    // „progres” = suma umplerilor: animând un singur număr, fiecare rază se umple pe rând.
+    // "progress" = sum of the fills: animating a single number, each ray fills in turn.
     val progress by animateFloatAsState(shown.fills.sum(), tween(FILL_MS), label = "rays-progress")
     val litColor by animateColorAsState(
         targetValue = if (shown.warm) OrbcastColors.RayLitWarm else OrbcastColors.RayLitDay,
@@ -85,7 +85,7 @@ fun OrbRays(rays: RayState?, modifier: Modifier = Modifier) {
                     fill > 0f -> {
                         drawRayGlow(glow, glow.partialFilter, left, top, width, length, 1.dp.toPx(), 0.5f * fill * visibility)
                         drawRoundRect(dim, Offset(left, top), Size(width, length), corner)
-                        // Se umple de la capătul dinspre sferă spre exterior.
+                        // Fills from the end nearest the orb outwards.
                         val litLength = length * fill
                         drawRoundRect(lit, Offset(left, top + length - litLength), Size(width, litLength), corner)
                     }
@@ -96,14 +96,14 @@ fun OrbRays(rays: RayState?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Obiectele haloului, create o singură dată (fără alocări la fiecare cadru). */
+/** The halo objects, created only once (no allocations on every frame). */
 private class RayGlow(
     val paint: android.graphics.Paint,
     val litFilter: BlurMaskFilter,
     val partialFilter: BlurMaskFilter,
 )
 
-/** Haloul unei raze (box-shadow 0 0 blur spread), cu BlurMaskFilter. */
+/** A ray's halo (box-shadow 0 0 blur spread), with BlurMaskFilter. */
 private fun DrawScope.drawRayGlow(
     glow: RayGlow,
     filter: BlurMaskFilter,

@@ -26,7 +26,7 @@ class RaysTest {
         val now = at(NOV_25, hhmm)
         val phase = DayPhase.at(now, SUN_NOV_25.sunrise, SUN_NOV_25.sunset)
         val state = Rays.state(now, SUN_NOV_25, phase)
-        assertNotNull("la $hhmm trebuie să existe raze", state)
+        assertNotNull("at $hhmm there must be rays", state)
         return state!!
     }
 
@@ -53,7 +53,7 @@ class RaysTest {
         val s = stateAt("16:30")
         assertEquals(8, s.litCount)
         assertTrue(s.fills[8] > 0.75f && s.fills[8] < 1f)
-        assertTrue("16:30 e în fereastra de apus: nuanță caldă", s.warm)
+        assertTrue("16:30 is in the sunset window: warm tint", s.warm)
     }
 
     @Test

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Intrarea „Orbcast 2×4” din lista de widget-uri (2 rânduri × 4 coloane). Toate cele 6 intrări
-  folosesc același widget responsive (OrbcastWidget); intrările separate există pentru launcher-ele
-  care arată o singură mărime pe intrare (ex. Xiaomi). Se pot și redimensiona, unde launcher-ul permite.
+  The "Orbcast 2×4" entry in the widget list (2 rows × 4 columns). All 6 entries
+  use the same responsive widget (OrbcastWidget); the separate entries exist for launchers
+  that show a single size per entry (e.g. Xiaomi). They can also be resized, where the launcher allows it.
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"

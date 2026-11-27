@@ -13,9 +13,9 @@ import app.orbcast.weather.OrbcastApp
 import java.util.concurrent.TimeUnit
 
 /**
- * Reîmprospătare periodică (~1 h) a cache-ului, ca datele să fie proaspete la
- * deschidere (și, mai târziu, pentru widget). În fundal nu cere locația
- * (ar trebui permisiune de fundal): folosește ultima locație salvată.
+ * Periodic (~1 h) cache refresh, so the data is fresh on
+ * open (and, later, for the widget). In the background it doesn't request the location
+ * (that would need background permission): it uses the last saved location.
  */
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -23,7 +23,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val repository = (applicationContext as OrbcastApp).container.repository
         val location = repository.savedLocation()
         val main = location?.let { repository.refresh(it).isSuccess } ?: true
-        // Și locațiile salvate, ca paginile lor să fie proaspete la deschidere.
+        // Also the saved locations, so their pages are fresh on open.
         repository.places.first().forEach { repository.refreshPlace(it.place) }
         return if (main) Result.success() else Result.retry()
     }

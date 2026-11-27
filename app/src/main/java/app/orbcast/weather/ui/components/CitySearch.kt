@@ -61,9 +61,9 @@ import app.orbcast.weather.ui.theme.LocalTexts
 import app.orbcast.weather.ui.theme.OrbcastColors
 
 /**
- * Căutarea de oraș: un câmp de text și sugestii care apar pe măsură ce scrii
- * („Bu” → Buenos Aires, București, Budapesta). Primul rând readuce locația
- * telefonului.
+ * City search: a text field and suggestions that appear as you type
+ * ("Bu" → Buenos Aires, București, Budapesta). The first row brings back the
+ * phone's location.
  */
 @Composable
 fun CitySearchDialog(
@@ -88,7 +88,7 @@ fun CitySearchDialog(
                 .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime))
                 .padding(horizontal = 12.dp),
         ) {
-            // Bara de căutare: înapoi | câmp | șterge
+            // Search bar: back | field | clear
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

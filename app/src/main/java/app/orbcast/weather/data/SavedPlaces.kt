@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.Locale
 
-/** O locație salvată de utilizator (sertarul „Locațiile mele”, secțiunea 20). */
+/** A location saved by the user (the "My locations" drawer, section 20). */
 @Serializable
 data class SavedPlace(
     val name: String,
@@ -23,7 +23,7 @@ data class SavedPlace(
     val longitude: Double,
     val subtitle: String = "",
 ) {
-    /** Cheie stabilă, după coordonate (4 zecimale ≈ 10 m). */
+    /** Stable key, by coordinates (4 decimals ≈ 10 m). */
     val id: String get() = idFor(latitude, longitude)
 
     val coordinates: Coordinates get() = Coordinates(latitude, longitude)
@@ -36,14 +36,14 @@ data class SavedPlace(
     }
 }
 
-/** O locație salvată și ultimele ei date (null până la prima reîmprospătare reușită). */
+/** A saved location and its latest data (null until the first successful refresh). */
 data class SavedPlaceForecast(val place: SavedPlace, val cached: CachedForecast?)
 
 private val Context.placesStore: DataStore<Preferences> by preferencesDataStore(name = "places")
 
 /**
- * Lista locațiilor salvate (în ordinea din sertar) și câte un cache de prognoză pentru
- * fiecare, ca fiecare pagină să apară instant și offline. Se păstrează după repornire.
+ * The list of saved locations (in drawer order) and a forecast cache for
+ * each, so every page appears instantly and offline. Kept across restarts.
  */
 class SavedPlaces(context: Context) {
 
@@ -66,7 +66,7 @@ class SavedPlaces(context: Context) {
 
     suspend fun list(): List<SavedPlace> = decode(store.data.first()[LIST])
 
-    /** Adaugă la sfârșitul listei (dacă nu există deja). */
+    /** Adds to the end of the list (if not already there). */
     suspend fun add(place: SavedPlace) {
         store.edit { p ->
             val list = decode(p[LIST])
@@ -82,7 +82,7 @@ class SavedPlaces(context: Context) {
         }
     }
 
-    /** Noua ordine din sertar (după drag & drop). */
+    /** The new drawer order (after drag & drop). */
     suspend fun reorder(ids: List<String>) {
         store.edit { p ->
             val byId = decode(p[LIST]).associateBy { it.id }
@@ -93,7 +93,7 @@ class SavedPlaces(context: Context) {
 
     suspend fun saveForecast(id: String, json: String, fetchedAt: Instant) {
         store.edit { p ->
-            // Locația ar fi putut fi ștearsă cât timp se descărcau datele.
+            // The location may have been deleted while the data was downloading.
             if (decode(p[LIST]).any { it.id == id }) {
                 p[jsonKey(id)] = json
                 p[timeKey(id)] = fetchedAt.toEpochMilli()

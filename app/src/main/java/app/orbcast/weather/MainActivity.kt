@@ -25,7 +25,7 @@ import app.orbcast.weather.ui.theme.OrbcastTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Cerul e mereu închis la culoare sus: iconițe albe în barele de sistem.
+        // The sky is always dark at the top: white icons in the system bars.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
         val location = (application as OrbcastApp).container.location
 
         setContent {
-            // Limba aplicației = limba dispozitivului (sau cea aleasă pentru aplicație în setări).
+            // App language = device language (or the one chosen for the app in settings).
             val locale = LocalConfiguration.current.locales[0]
             val texts = remember(locale) { Texts.forLocale(locale) }
 
@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 val vm: WeatherViewModel = viewModel(factory = WeatherViewModel.Factory)
                 LaunchedEffect(locale) { vm.setLocale(locale) }
 
-                // Se opresc singure când aplicația nu e în prim-plan (ticker-ul nu mai rulează).
+                // These stop on their own when the app isn't in the foreground (the ticker stops running).
                 val state by vm.state.collectAsStateWithLifecycle()
                 val demo by vm.demo.collectAsStateWithLifecycle()
                 val refreshing by vm.isRefreshing.collectAsStateWithLifecycle()
@@ -51,12 +51,12 @@ class MainActivity : ComponentActivity() {
                 val pages by vm.pages.collectAsStateWithLifecycle()
                 val savedPlaces by vm.savedPlaces.collectAsStateWithLifecycle()
 
-                // Locația aproximativă: cerută o singură dată, la prima pornire; refuzul nu
-                // blochează aplicația (se folosește ultima locație salvată) și nu mai insistăm.
+                // Approximate location: requested only once, on first launch; a denial doesn't
+                // block the app (the last saved location is used) and we don't ask again.
                 val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
                     vm.start()
                 }
-                // Cerută explicit din căutare („Locația mea”): la acceptare, revenim la locația telefonului.
+                // Requested explicitly from search ("My location"): if granted, we switch back to the phone's location.
                 val myLocationPermission =
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                         if (granted) vm.useMyLocation()

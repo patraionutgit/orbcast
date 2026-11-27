@@ -23,7 +23,7 @@ class ScenesTest {
         assertEquals(OrbStyleKey.SnowNight, key(WeatherCategory.Snow, DayPhase.Night))
     }
 
-    /** Imaginea 02-Zi-ora-12: soare auriu, 4 raze aprinse + a 5-a pe jumătate. */
+    /** Image 02-Zi-ora-12: golden sun, 4 rays lit + the 5th about half. */
     @Test fun noonPartlyCloudyScene() {
         val scene = Scenes.at(at(NOV_25, "12:00"), SUN_NOV_25, WeatherCategory.PartlyCloudy)
         assertEquals(DayPhase.Day, scene.phase)
@@ -32,7 +32,7 @@ class ScenesTest {
         assertEquals(4, scene.rays!!.litCount)
     }
 
-    /** Imaginea 03-Noapte-ora-22: lună, fără raze. */
+    /** Image 03-Noapte-ora-22: moon, no rays. */
     @Test fun nightScene() {
         val scene = Scenes.at(at(NOV_25, "22:00"), SUN_NOV_25, WeatherCategory.PartlyCloudy)
         assertEquals(DayPhase.Night, scene.phase)
@@ -41,7 +41,7 @@ class ScenesTest {
         assertNull(scene.rays)
     }
 
-    /** Imaginea 04-Apus: 16:31, nuanțe calde. */
+    /** Image 04-Apus: 16:31, warm tints. */
     @Test fun duskScene() {
         val scene = Scenes.at(at(NOV_25, "16:31"), SUN_NOV_25, WeatherCategory.PartlyCloudy)
         assertEquals(DayPhase.Dusk, scene.phase)

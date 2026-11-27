@@ -22,11 +22,11 @@ class DemoTimeTest {
         resolve(DemoSettings(fixedTime = LocalTime.NOON, moment = DemoMoment.Night)),
     )
 
-    /** Imaginea 05-Rasarit: 10 min după răsărit (07:23 → 07:33). */
+    /** Image 05-Rasarit: 10 min after sunrise (07:23 → 07:33). */
     @Test fun dawnIsTenMinutesAfterSunrise() =
         assertEquals(NOV_25.atTime(7, 33), resolve(DemoSettings(moment = DemoMoment.Dawn)))
 
-    /** Imaginea 04-Apus: 10 min înainte de apus (16:41 → 16:31). */
+    /** Image 04-Apus: 10 min before sunset (16:41 → 16:31). */
     @Test fun duskIsTenMinutesBeforeSunset() =
         assertEquals(NOV_25.atTime(16, 31), resolve(DemoSettings(moment = DemoMoment.Dusk)))
 

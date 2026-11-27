@@ -9,7 +9,7 @@ class DayPhaseTest {
 
     private fun phase(hhmm: String) = DayPhase.at(at(NOV_25, hhmm), SUN_NOV_25.sunrise, SUN_NOV_25.sunset)
 
-    // Răsărit 07:23 → fereastra 06:43–08:23; apus 16:41 → fereastra 15:41–17:21.
+    // Sunrise 07:23 → window 06:43–08:23; sunset 16:41 → window 15:41–17:21.
     @Test fun earlyMorningIsNight() = assertEquals(DayPhase.Night, phase("06:42"))
     @Test fun fortyMinutesBeforeSunriseIsDawn() = assertEquals(DayPhase.Dawn, phase("06:43"))
     @Test fun tenMinutesAfterSunriseIsDawn() = assertEquals(DayPhase.Dawn, phase("07:33"))

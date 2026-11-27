@@ -16,8 +16,8 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /**
- * Open-Meteo (secțiunea 3): gratuit pentru uz personal, fără cheie API.
- * Răspunsul e întors ca text, ca să poată fi pus în cache exact cum a venit.
+ * Open-Meteo (section 3): free for personal use, no API key.
+ * The response is returned as text so it can be cached exactly as it came.
  */
 interface OpenMeteoApi {
     @GET("v1/forecast")
@@ -59,7 +59,7 @@ internal data class CurrentDto(
     @SerialName("wind_direction_10m") val windDirection: Double,
 )
 
-/** Valorile orare vin ca liste paralele; unele pot fi null (ex. probabilitatea pe ultimele zile). */
+/** Hourly values come as parallel lists; some may be null (e.g. the probability for the last days). */
 @Serializable
 internal data class HourlyDto(
     val time: List<String>,
@@ -80,7 +80,7 @@ internal data class DailyDto(
     val sunset: List<String?>,
 )
 
-/** Transformă JSON-ul Open-Meteo în modelul de domeniu. Funcție pură, testabilă. */
+/** Turns the Open-Meteo JSON into the domain model. Pure, testable function. */
 object OpenMeteoParser {
 
     private val json = Json { ignoreUnknownKeys = true }

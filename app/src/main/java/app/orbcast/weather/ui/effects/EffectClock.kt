@@ -15,23 +15,23 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.isActive
 
-/** Un ceas oprit la 0: cadrul static folosit implicit (preview-uri, „reduce motion”). */
+/** A clock stopped at 0: the static frame used by default (previews, "reduce motion"). */
 private val StoppedClock: FloatState = mutableFloatStateOf(0f)
 
 /**
- * Timpul (în secunde) după care se mișcă toate efectele meteo. Se citește doar
- * în faza de desen (`time.floatValue` în Canvas), ca un cadru nou să redeseneze
- * fără recompunere.
+ * The time (in seconds) that drives all weather effects. Read only in the
+ * draw phase (`time.floatValue` in Canvas), so a new frame redraws
+ * without recomposition.
  */
 val LocalEffectTime = staticCompositionLocalOf { StoppedClock }
 
 /**
- * Ceasul comun al efectelor (secțiunea 16):
- * - merge doar cât timp aplicația e vizibilă (Lifecycle STARTED);
- * - se oprește la un cadru static dacă „Elimină animațiile” e activ
- *   (Settings.Global.ANIMATOR_DURATION_SCALE == 0); setarea se recitește la
- *   fiecare revenire în aplicație;
- * - nu rulează deloc când [running] e false (cer senin: nimic de animat).
+ * The shared effects clock (section 16):
+ * - runs only while the app is visible (Lifecycle STARTED);
+ * - stops at a static frame if "Remove animations" is on
+ *   (Settings.Global.ANIMATOR_DURATION_SCALE == 0); the setting is re-read on
+ *   every return to the app;
+ * - doesn't run at all when [running] is false (clear sky: nothing to animate).
  */
 @Composable
 fun rememberEffectClock(running: Boolean): FloatState {
@@ -55,6 +55,6 @@ fun rememberEffectClock(running: Boolean): FloatState {
     return time
 }
 
-/** false când utilizatorul a ales „Elimină animațiile” în setările de accesibilitate. */
+/** false when the user has chosen "Remove animations" in the accessibility settings. */
 fun animationsEnabled(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f

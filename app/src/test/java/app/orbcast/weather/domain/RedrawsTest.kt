@@ -5,7 +5,7 @@ import org.junit.Test
 
 class RedrawsTest {
 
-    // 25 noiembrie: răsărit 07:23, apus 16:41 → granițe 06:43, 08:23, 15:41, 17:21.
+    // 25 November: sunrise 07:23, sunset 16:41 → boundaries 06:43, 08:23, 15:41, 17:21.
     private fun next(hhmm: String) = Format.clock(Redraws.next(at(NOV_25, hhmm), BUCHAREST) { SUN_NOV_25 }, BUCHAREST)
 
     @Test fun noonGoesToNextFullHour() = assertEquals("13:00", next("12:00"))

@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.orbcast.weather.R
 
-/** Inter, greutățile 300–800 (secțiunea 5). */
+/** Inter, weights 300–800 (section 5). */
 val Inter = FontFamily(
     Font(R.font.inter_light, FontWeight.Light),
     Font(R.font.inter_regular, FontWeight.Normal),
@@ -28,7 +28,7 @@ val Inter = FontFamily(
     Font(R.font.inter_extrabold, FontWeight.ExtraBold),
 )
 
-/** Culorile de accent din secțiunea 5. */
+/** The accent colors from section 5. */
 object OrbcastColors {
     val Text = Color.White
     val SunGold = Color(0xFFFFD27A)
@@ -51,8 +51,8 @@ object OrbcastColors {
 }
 
 /**
- * Tema aplicației: design custom peste Material 3. Textul implicit e alb, Inter,
- * cu umbra discretă 0 1 6 rgba(0,0,0,0.25) ca să se citească pe orice cer.
+ * App theme: custom design on top of Material 3. Default text is white, Inter,
+ * with a subtle 0 1 6 rgba(0,0,0,0.25) shadow so it reads on any sky.
  */
 @Composable
 fun OrbcastTheme(content: @Composable () -> Unit) {

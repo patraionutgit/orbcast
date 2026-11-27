@@ -4,26 +4,26 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.math.roundToInt
 
-/** Razele soarelui: câte sunt și cât e umplută fiecare (0..1), de sus în sensul acelor de ceas. */
+/** The sun rays: how many and how full each one is (0..1), clockwise from the top. */
 data class RayState(
     val fills: List<Float>,
-    /** Nuanța caldă (#FFC48A) la răsărit/apus, altfel #FFE08A. */
+    /** Warm tint (#FFC48A) at sunrise/sunset, otherwise #FFE08A. */
     val warm: Boolean,
 ) {
     val count: Int get() = fills.size
     val litCount: Int get() = fills.count { it >= 1f }
 }
 
-/** Razele (secțiunea 8): una pentru fiecare oră de lumină, aprinse pe măsură ce trec orele. */
+/** The rays (section 8): one for each hour of daylight, lit as the hours pass. */
 object Rays {
     const val MIN_COUNT = 4
     const val MAX_COUNT = 24
 
-    /** round(ore de lumină), minim 4 (și maxim 24, pentru zile polare). */
+    /** round(daylight hours), minimum 4 (and maximum 24, for polar days). */
     fun count(daylight: Duration): Int =
         (daylight.toMillis() / 3_600_000.0).roundToInt().coerceIn(MIN_COUNT, MAX_COUNT)
 
-    /** Starea razelor la [now]; null noaptea, când razele dispar și sfera devine lună. */
+    /** Ray state at [now]; null at night, when the rays disappear and the orb becomes the moon. */
     fun state(now: Instant, sun: SunTimes, phase: DayPhase): RayState? {
         if (phase.isNight) return null
         val count = count(sun.daylight)

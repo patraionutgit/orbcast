@@ -5,9 +5,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
- * Adaugă `apikey=` la fiecare cerere Open-Meteo, DOAR dacă cheia e completată
- * (planul plătit). Pe planul gratuit cheia e goală și cererile rămân neschimbate.
- * Restul codului nu știe nimic de plan.
+ * Adds `apikey=` to every Open-Meteo request, ONLY if the key is set
+ * (paid plan). On the free plan the key is empty and requests stay unchanged.
+ * The rest of the code knows nothing about the plan.
  */
 class ApiKeyInterceptor(private val apiKey: String) : Interceptor {
 

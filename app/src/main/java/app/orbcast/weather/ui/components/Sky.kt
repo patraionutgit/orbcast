@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.orbcast.weather.domain.DayPhase
 import app.orbcast.weather.domain.Stars
 
-/** Gradientele verticale ale cerului, sus → jos (secțiunea 6). */
+/** The sky's vertical gradients, top → bottom (section 6). */
 fun skyGradient(phase: DayPhase): Array<Pair<Float, Color>> = when (phase) {
     DayPhase.Night -> arrayOf(0f to Color(0xFF070A24), 0.45f to Color(0xFF15184A), 0.80f to Color(0xFF2E2865), 1f to Color(0xFF3B2F70))
     DayPhase.Dawn -> arrayOf(0f to Color(0xFF1B2A5C), 0.30f to Color(0xFF6A4C93), 0.62f to Color(0xFFE0825A), 1f to Color(0xFFF7C27A))
@@ -21,16 +21,16 @@ fun skyGradient(phase: DayPhase): Array<Pair<Float, Color>> = when (phase) {
     DayPhase.Dusk -> arrayOf(0f to Color(0xFF1A1446), 0.32f to Color(0xFF4B2B7A), 0.62f to Color(0xFFB24D8E), 1f to Color(0xFFF08A6C))
 }
 
-/** Durata crossfade-ului dintre momentele zilei. */
+/** Duration of the crossfade between times of day. */
 private const val CROSSFADE_MS = 2_500
 
-/** Culoarea de sub straturi (ca fundalul paginii din mock-up), vizibilă doar în timpul tranziției. */
+/** The color under the layers (like the mock-up's page background), visible only during the transition. */
 private val SkyBase = Color(0xFF070A24)
 
 /**
- * Cerul fix din spate: cele 4 ceruri suprapuse, fiecare cu alpha 0 sau 1,
- * animat lin în 2,5 s la schimbarea momentului, plus stelele (doar noaptea).
- * Norii, ploaia și ninsoarea sunt în stratul separat ScreenWeatherEffects.
+ * The fixed sky in the back: the 4 skies stacked, each with alpha 0 or 1,
+ * animated smoothly over 2.5 s when the time of day changes, plus the stars (night only).
+ * Clouds, rain and snow live in the separate ScreenWeatherEffects layer.
  */
 @Composable
 fun SkyBackground(phase: DayPhase, modifier: Modifier = Modifier) {
@@ -51,7 +51,7 @@ fun SkyBackground(phase: DayPhase, modifier: Modifier = Modifier) {
             if (a > 0f) drawRect(brushes.getValue(p), alpha = a)
         }
 
-        // Stele: apar și dispar odată cu cerul de noapte.
+        // Stars: fade in and out together with the night sky.
         val starsAlpha = alphas.getValue(DayPhase.Night).value
         if (starsAlpha > 0f) {
             stars.forEach { s ->

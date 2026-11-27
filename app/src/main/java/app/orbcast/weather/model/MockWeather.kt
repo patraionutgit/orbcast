@@ -9,9 +9,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Prognoza de exemplu cu valorile din imaginea „02-Zi-ora-12” (miercuri
- * 25 noiembrie 2026, 12:00, Popești-Leordeni, parțial înnorat). Folosită
- * pentru preview-uri și teste; aplicația folosește datele din Open-Meteo.
+ * Sample forecast with the values from image "02-Zi-ora-12" (Wednesday
+ * 25 November 2026, 12:00, Popești-Leordeni, partly cloudy). Used
+ * for previews and tests; the app uses the data from Open-Meteo.
  */
 object MockWeather {
 
@@ -23,8 +23,8 @@ object MockWeather {
 
     val forecast: Forecast by lazy {
         val noon = date.atTime(12, 0)
-        // 13:00–12:00 a doua zi (24 de ore): (cod WMO, temperatură, % precipitații, vânt km/h).
-        // Primele 8 sunt cele din imagine; restul acoperă extinderea „Mai mult”.
+        // 13:00–12:00 next day (24 hours): (WMO code, temperature, % precipitation, wind km/h).
+        // The first 8 are the ones in the image; the rest cover the "More" expansion.
         val hours = listOf(
             arrayOf(2, 7, 0, 12), arrayOf(2, 7, 5, 14), arrayOf(3, 6, 15, 15), arrayOf(3, 5, 35, 16),
             arrayOf(61, 4, 60, 18), arrayOf(61, 4, 70, 17), arrayOf(3, 3, 30, 13), arrayOf(2, 2, 10, 10),
@@ -33,7 +33,7 @@ object MockWeather {
             arrayOf(3, 0, 20, 9), arrayOf(3, 0, 30, 11), arrayOf(80, 1, 45, 13), arrayOf(80, 2, 55, 15),
             arrayOf(80, 2, 55, 16), arrayOf(3, 3, 40, 16), arrayOf(3, 3, 35, 15), arrayOf(3, 4, 30, 14),
         )
-        // Unele texte din imagine („Nori trecători”, „Mai mult înnorat”) nu există în tabelul WMO.
+        // Some texts in the image („Nori trecători”, „Mai mult înnorat”) don't exist in the WMO table.
         data class D(val code: Int, val max: Int, val min: Int, val precip: Int, val label: String? = null)
         val days = listOf(
             D(2, 6, -1, 10), D(80, 4, 2, 55), D(80, 8, 3, 61), D(63, 4, -4, 91),
@@ -58,13 +58,13 @@ object MockWeather {
                 HourlyPoint(noon.plusHours(i + 1L), temp.toDouble(), precip, code, wind.toDouble())
             },
             daily = days.mapIndexed { i, d ->
-                // Fără răsărit/apus: se calculează (07:23 / 16:41 pe 25 noiembrie).
+                // No sunrise/sunset: computed (07:23 / 16:41 on 25 November).
                 DailyPoint(date.plusDays(i.toLong()), d.code, d.max.toDouble(), d.min.toDouble(), d.precip, null, null, d.label)
             },
         )
     }
 
-    /** Ecranul din imaginea „02-Zi-ora-12”, pentru preview-uri și teste. */
+    /** The screen from image "02-Zi-ora-12", for previews and tests. */
     val reference: MainUiState by lazy {
         UiStateBuilder.build(forecast, LOCATION, RoTexts, dataNow = date.atTime(12, 0))
     }

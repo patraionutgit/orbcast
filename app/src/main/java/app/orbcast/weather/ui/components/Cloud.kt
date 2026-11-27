@@ -12,8 +12,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 
 /**
- * Un nor care traversează: [top] (unități de design ≈ dp), scară, durata unei
- * treceri, decalajul de pornire (întârziere negativă) și opacitatea.
+ * A cloud drifting across: [top] (design units ≈ dp), scale, duration of one
+ * pass, start offset (negative delay) and opacity.
  */
 data class CloudSpec(
     val top: Float,
@@ -22,7 +22,7 @@ data class CloudSpec(
     val delayS: Float,
     val opacity: Float,
 ) {
-    /** Poziția X (dp) la momentul [timeS], pe traseul liniar [from] → [to], în buclă. */
+    /** X position (dp) at time [timeS], on the linear path [from] → [to], looping. */
     fun xAt(timeS: Float, from: Float, to: Float): Float {
         val progress = ((timeS + delayS) % durationS) / durationS
         return from + (to - from) * progress
@@ -32,9 +32,9 @@ data class CloudSpec(
 private const val CLOUD_HEIGHT = 70f
 
 /**
- * Forma comună a norului, 140×70 (unități de design): pastilă 140×30 la bază
- * + cerc 50 (stânga 22, jos 12) + cerc 62 (stânga 58, jos 6), unite într-o
- * singură formă, ca transparența să nu se dubleze la suprapuneri.
+ * The shared cloud shape, 140×70 (design units): 140×30 pill at the base
+ * + circle 50 (left 22, bottom 12) + circle 62 (left 58, bottom 6), merged into a
+ * single shape so transparency doesn't double up where they overlap.
  */
 fun cloudPath(): Path {
     val base = Path().apply {
@@ -46,7 +46,7 @@ fun cloudPath(): Path {
     return Path().apply { op(partial, big, PathOperation.Union) }
 }
 
-/** Desenează norul cu colțul stânga-sus al cutiei 140×70 la ([left], [top]) px, scalat din stânga-jos. */
+/** Draws the cloud with the top-left corner of the 140×70 box at ([left], [top]) px, scaled from the bottom-left. */
 fun DrawScope.drawCloud(
     path: Path,
     left: Float,
