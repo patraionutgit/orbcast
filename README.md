@@ -177,6 +177,49 @@ drawer and a saved location's page (with dots), plus the widgets. 143 tests in t
 
 From the command line: `.\gradlew.bat assembleDebug` (with `JAVA_HOME` set to the JDK from Android Studio).
 
+## Publishing on Google Play
+
+The store texts, the Play Console answers and the graphics list are in [store-listing.md](store-listing.md).
+
+### 1. The upload key (once)
+
+Create it with the `keytool` from Android Studio; it asks for a password and a few details:
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore upload-key.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then copy `keystore.properties.example` to `keystore.properties` and fill in the passwords. Both files
+are ignored by git. Keep a backup of `upload-key.jks` and the passwords outside the project: Google
+holds the final app signing key (Play App Signing), but you need the upload key for every update.
+
+### 2. The bundle
+
+```powershell
+.\gradlew.bat bundleRelease
+```
+
+The signed bundle is `app/build/outputs/bundle/release/app-release.aab`; upload it in Play Console.
+For every new upload, raise `versionCode` (and `versionName`) in `app/build.gradle.kts`.
+
+To try the minified release on an emulator first (signed with the debug key, never for upload):
+`.\gradlew.bat assembleRelease -PreleaseWithDebugKey=true`.
+
+### 3. The privacy policy
+
+[docs/privacy-policy.html](docs/privacy-policy.html) (EN and RO). Replace `CONTACT_EMAIL`, then publish
+it at a public URL, for example with GitHub Pages (Settings › Pages › branch `master`, folder `/docs`;
+needs a public repository, or a separate public repository with just this page).
+
+### 4. The graphics
+
+In [store/](store/): the 512×512 icon, the 1024×500 feature graphic and 1080×1920 phone screenshots in
+English and Romanian. To regenerate them after a design change:
+
+```powershell
+$env:ORBCAST_STORE_ASSETS = "1"; .\gradlew.bat testDebugUnitTest --tests "*StoreAssetsTest*"
+```
+
 ## Structure
 
 ```
