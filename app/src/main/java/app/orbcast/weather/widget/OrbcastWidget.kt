@@ -405,10 +405,12 @@ private fun Large(state: MainUiState, art: WidgetArt, texts: Texts, showDays: Bo
             Spacer(GlanceModifier.height(6.dp))
             Divider()
             Spacer(GlanceModifier.height(3.dp))
+            // 52 dp fits the Romanian names („Mâine”); longer ones („Tomorrow”) get a wider column.
+            val dayWidth = if (state.days.take(4).any { it.name.length > 6 }) 72.dp else 52.dp
             // Separate column: Glance accepts at most 10 children in a Row/Column.
             Column(GlanceModifier.fillMaxWidth()) { state.days.take(4).forEach { d ->
                 Row(GlanceModifier.fillMaxWidth().height(27.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(d.name, maxLines = 1, style = style(13.sp, FontWeight.Bold), modifier = GlanceModifier.width(52.dp))
+                    Text(d.name, maxLines = 1, style = style(13.sp, FontWeight.Bold), modifier = GlanceModifier.width(dayWidth))
                     Box(GlanceModifier.width(26.dp), contentAlignment = Alignment.CenterStart) {
                         Image(ImageProvider(icon(d.icon)), null, GlanceModifier.size(20.dp))
                     }
