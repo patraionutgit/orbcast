@@ -207,9 +207,10 @@ To try the minified release on an emulator first (signed with the debug key, nev
 
 ### 3. The privacy policy
 
-[docs/privacy-policy.html](docs/privacy-policy.html) (EN and RO). Replace `CONTACT_EMAIL`, then publish
-it at a public URL, for example with GitHub Pages (Settings › Pages › branch `master`, folder `/docs`;
-needs a public repository, or a separate public repository with just this page).
+[docs/privacy-policy.html](docs/privacy-policy.html) (EN and RO) is published from the separate public repository
+[patraionutgit/orbcast-privacy](https://github.com/patraionutgit/orbcast-privacy) (its `index.html`, GitHub Pages),
+at https://patraionutgit.github.io/orbcast-privacy/. After changing the policy here, copy it there as `index.html`
+and push.
 
 ### 4. The graphics
 
