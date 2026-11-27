@@ -19,6 +19,20 @@ val localProperties = Properties().apply {
 fun weatherConfig(key: String, default: String): String =
     localProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: default
 
+/**
+ * The upload key for Google Play, from `keystore.properties` (not in git; see
+ * `keystore.properties.example` and README, "Publishing on Google Play").
+ * Without it, `bundleRelease` produces an unsigned bundle that Play Console rejects.
+ */
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+/** Local check of the minified release on an emulator only: `-PreleaseWithDebugKey=true`. Never upload that build. */
+val releaseWithDebugKey = (findProperty("releaseWithDebugKey") as String?) == "true"
+
 android {
     namespace = "app.orbcast.weather"
     // Compose 1.13 requires API 37.1.
@@ -30,8 +44,9 @@ android {
         applicationId = "app.orbcast.weather"
         minSdk = 26
         targetSdk = 37
+        // Each upload to Google Play needs a higher versionCode.
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         // The Open-Meteo URLs and the key (empty on the free plan). The code reads them only from here.
         buildConfigField("String", "WEATHER_BASE_URL", "\"${weatherConfig("weather.baseUrl", "https://api.open-meteo.com/")}\"")
@@ -39,10 +54,28 @@ android {
         buildConfigField("String", "WEATHER_API_KEY", "\"${weatherConfig("weather.apiKey", "")}\"")
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: smaller, faster app; unused code and resources are removed.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = when {
+                releaseWithDebugKey -> signingConfigs.getByName("debug")
+                hasUploadKey -> signingConfigs.getByName("upload")
+                else -> null
+            }
         }
     }
     compileOptions {
