@@ -59,7 +59,13 @@ object MockWeather {
             },
             daily = days.mapIndexed { i, d ->
                 // No sunrise/sunset: computed (07:23 / 16:41 on 25 November).
-                DailyPoint(date.plusDays(i.toLong()), d.code, d.max.toDouble(), d.min.toDouble(), d.precip, null, null, d.label)
+                DailyPoint(
+                    date.plusDays(i.toLong()), d.code, d.max.toDouble(), d.min.toDouble(), d.precip, null, null, d.label,
+                    // Made-up amounts and wind that follow the chance of precipitation.
+                    precipitationSum = if (d.precip >= 30) d.precip / 12.0 else 0.0,
+                    windSpeedMax = 12.0 + (i * 7) % 18,
+                    windDirection = (i * 45 + 270) % 360.0,
+                )
             },
         )
     }

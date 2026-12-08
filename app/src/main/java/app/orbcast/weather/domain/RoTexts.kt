@@ -138,6 +138,7 @@ object RoTexts : Texts {
     override val moveUp = "Mută mai sus"
     override val moveDown = "Mută mai jos"
     override fun pageOf(index: Int, count: Int) = "Locația $index din $count"
+    override val addLocation = "Adaugă locație"
     override val closeMenu = "Închide meniul"
     override val next24Hours = "Următoarele 24 de ore"
     override val next7Days = "Următoarele 7 zile"
@@ -149,6 +150,13 @@ object RoTexts : Texts {
     override fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?) =
         "$name, $date, $condition, maxim $max, minim $min grade" +
             (precipitation?.let { ", șanse de precipitații $it%" } ?: "")
+    override val maxWind = "Vânt maxim"
+    override fun millimeters(mm: Double) = "%.1f mm".format(java.util.Locale.US, mm).replace('.', ',')
+    override fun describeDayDetails(precipitation: Int, amount: String?, wind: String?, windName: String) =
+        "Șanse de precipitații $precipitation%" + (amount?.let { ", $it" } ?: "") +
+            (wind?.let { ", vânt de până la $it" + (if (windName.isNotEmpty()) " din $windName" else "") } ?: "")
+    override val showDetails = "Arată detaliile"
+    override val hideDetails = "Ascunde detaliile"
 
     override val demoTitle = "Mod demo"
     override val demoReset = "Resetează"

@@ -34,7 +34,8 @@ interface OpenMeteoApi {
     companion object {
         const val CURRENT = "temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m"
         const val HOURLY = "temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day"
-        const val DAILY = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,daylight_duration"
+        const val DAILY = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum," +
+            "wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,daylight_duration"
     }
 }
 
@@ -78,6 +79,10 @@ internal data class DailyDto(
     @SerialName("precipitation_probability_max") val precipitationProbabilityMax: List<Int?>,
     val sunrise: List<String?>,
     val sunset: List<String?>,
+    // Missing from forecasts cached before these fields were requested.
+    @SerialName("precipitation_sum") val precipitationSum: List<Double?> = emptyList(),
+    @SerialName("wind_speed_10m_max") val windSpeedMax: List<Double?> = emptyList(),
+    @SerialName("wind_direction_10m_dominant") val windDirection: List<Double?> = emptyList(),
 )
 
 /** Turns the Open-Meteo JSON into the domain model. Pure, testable function. */
@@ -109,6 +114,9 @@ object OpenMeteoParser {
                 precipitationProbabilityMax = r.daily.precipitationProbabilityMax.getOrNull(i) ?: 0,
                 sunrise = r.daily.sunrise.getOrNull(i)?.let(LocalDateTime::parse),
                 sunset = r.daily.sunset.getOrNull(i)?.let(LocalDateTime::parse),
+                precipitationSum = r.daily.precipitationSum.getOrNull(i),
+                windSpeedMax = r.daily.windSpeedMax.getOrNull(i),
+                windDirection = r.daily.windDirection.getOrNull(i),
             )
         }
         return Forecast(

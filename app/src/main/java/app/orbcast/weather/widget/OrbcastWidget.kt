@@ -242,11 +242,11 @@ private fun Divider() {
     Box(GlanceModifier.fillMaxWidth().height(1.dp).background(DividerColor)) {}
 }
 
-/** The next 6 hours, in 6 equal columns. */
+/** The next [count] hours, in equal columns. */
 @Composable
-private fun Hours(state: MainUiState) {
+private fun Hours(state: MainUiState, count: Int = 6) {
     Row(GlanceModifier.fillMaxWidth()) {
-        state.hours.take(6).forEach { h ->
+        state.hours.take(count).forEach { h ->
             Column(GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(h.time, maxLines = 1, style = style(11.sp, FontWeight.Medium, align = TextAlign.Center))
                 Spacer(GlanceModifier.height(3.dp))
@@ -318,13 +318,21 @@ private fun Square(state: MainUiState, art: WidgetArt) {
     }
 }
 
-/** The top row of 1×4 / 2×4: the orb, the city, the condition, wind + humidity. */
+/** The top row of 1×4: the orb, then [BandInfo]. */
 @Composable
 private fun BandTop(state: MainUiState, art: WidgetArt, texts: Texts, stackedMinMax: Boolean) {
+    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Orb(OrbSpec.S64, art, state.current.temperature)
+        Spacer(GlanceModifier.width(8.dp))
+        BandInfo(state, texts, stackedMinMax)
+    }
+}
+
+/** The city, the condition, wind + humidity, and min/max. */
+@Composable
+private fun BandInfo(state: MainUiState, texts: Texts, stackedMinMax: Boolean) {
     val c = state.current
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Orb(OrbSpec.S64, art, c.temperature)
-        Spacer(GlanceModifier.width(8.dp))
         Column(GlanceModifier.defaultWeight()) {
             Text(state.location, maxLines = 1, style = style(14.sp, FontWeight.Bold))
             Text(c.condition, maxLines = 1, style = style(13.sp, FontWeight.Medium))
@@ -356,15 +364,25 @@ private fun Band(state: MainUiState, art: WidgetArt, texts: Texts) {
     ) { BandTop(state, art, texts, stackedMinMax = true) }
 }
 
-/** 2×4: the band, the next 6 hours and the next event. */
+/**
+ * 2×4: the big S100 orb on the left; on the right the details and the next 4 hours;
+ * the next event underneath.
+ */
 @Composable
 private fun BandWithHours(state: MainUiState, art: WidgetArt, texts: Texts) {
-    Column(GlanceModifier.fillMaxSize().padding(start = 8.dp, top = 6.dp, end = 14.dp, bottom = 9.dp)) {
-        BandTop(state, art, texts, stackedMinMax = false)
+    Column(GlanceModifier.fillMaxSize().padding(start = 6.dp, top = 6.dp, end = 14.dp, bottom = 9.dp)) {
         Spacer(GlanceModifier.defaultWeight())
-        Divider()
-        Spacer(GlanceModifier.defaultWeight())
-        Hours(state)
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Orb(OrbSpec.S100, art, state.current.temperature)
+            Spacer(GlanceModifier.width(8.dp))
+            Column(GlanceModifier.defaultWeight()) {
+                BandInfo(state, texts, stackedMinMax = true)
+                Spacer(GlanceModifier.height(6.dp))
+                Divider()
+                Spacer(GlanceModifier.height(6.dp))
+                Hours(state, count = 4)
+            }
+        }
         Spacer(GlanceModifier.defaultWeight())
         NextEventLine(state)
     }

@@ -51,6 +51,14 @@ data class DayForecast(
     val label: String,
     val max: String,
     val min: String,
+    /** "3.2 mm"; null when unknown. */
+    val precipitationAmount: String? = null,
+    /** "18 km/h"; null when unknown. */
+    val wind: String? = null,
+    /** "NW". */
+    val windDirection: String = "",
+    /** "north-west", for TalkBack. */
+    val windDirectionName: String = "",
 )
 
 /** Everything the main screen shows, ready formatted. */

@@ -38,6 +38,25 @@ class OpenMeteoParserTest {
         assertNull(forecast.daily[2].sunrise)
     }
 
+    @Test fun dailyPrecipitationAndWind() {
+        val today = forecast.daily[0]
+        assertEquals(3.2, today.precipitationSum!!, 1e-9)
+        assertEquals(18.4, today.windSpeedMax!!, 1e-9)
+        assertEquals(315.0, today.windDirection!!, 1e-9)
+        assertNull(forecast.daily[2].precipitationSum)
+    }
+
+    /** A forecast cached before the app asked for precipitation and wind still loads. */
+    @Test fun cachedForecastWithoutTheNewDailyFields() {
+        val old = json.lines().filterNot {
+            it.contains("precipitation_sum") || it.contains("wind_speed_10m_max") || it.contains("wind_direction_10m_dominant")
+        }.joinToString("\n")
+        val daily = OpenMeteoParser.parse(old).daily
+        assertEquals(3, daily.size)
+        assertNull(daily[0].precipitationSum)
+        assertNull(daily[0].windSpeedMax)
+    }
+
     @Test fun sunFromApiThenFallback() {
         val zone = forecast.zone
         val sun = forecast.sunFor(LocalDate.of(2026, 11, 25))

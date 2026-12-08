@@ -128,6 +128,7 @@ object EnTexts : Texts {
     override val moveDown = "Move down"
     override fun pageOf(index: Int, count: Int) = "Location $index of $count"
     override val closeMenu = "Close menu"
+    override val addLocation = "Add location"
     override val next24Hours = "Next 24 hours"
     override val next7Days = "Next 7 days"
     override val less = "Less"
@@ -138,6 +139,13 @@ object EnTexts : Texts {
     override fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?) =
         "$name, $date, $condition, high $max, low $min degrees" +
             (precipitation?.let { ", chance of precipitation $it%" } ?: "")
+    override val maxWind = "Max wind"
+    override fun millimeters(mm: Double) = "%.1f mm".format(java.util.Locale.US, mm)
+    override fun describeDayDetails(precipitation: Int, amount: String?, wind: String?, windName: String) =
+        "Chance of precipitation $precipitation%" + (amount?.let { ", $it" } ?: "") +
+            (wind?.let { ", wind up to $it" + (if (windName.isNotEmpty()) " from the $windName" else "") } ?: "")
+    override val showDetails = "Show details"
+    override val hideDetails = "Hide details"
 
     override val demoTitle = "Demo mode"
     override val demoReset = "Reset"

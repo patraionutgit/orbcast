@@ -1,6 +1,8 @@
 package app.orbcast.weather.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
@@ -67,7 +69,7 @@ val DrawerBackground = Color(0xF20B1236)
 /**
  * The "My locations" drawer (section 20): "My location" always first, then the saved
  * locations. Next to each saved location: delete (white minus in a red circle, with
- * confirmation); press, hold and drag to reorder.
+ * confirmation); press, hold and drag to reorder. "Add location" opens the city search.
  */
 @Composable
 fun LocationsDrawer(
@@ -78,6 +80,7 @@ fun LocationsDrawer(
     onSelect: (String) -> Unit,
     onRemove: (String) -> Unit,
     onReorder: (List<String>) -> Unit,
+    onAddLocation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val texts = LocalTexts.current
@@ -129,6 +132,8 @@ fun LocationsDrawer(
             onReorder = onReorder,
         )
 
+        AddLocationButton(onAddLocation, Modifier.padding(top = 10.dp))
+
         Text(
             text = if (places.isEmpty()) texts.noSavedLocations else texts.reorderHint,
             fontSize = 12.sp,
@@ -137,6 +142,28 @@ fun LocationsDrawer(
                 .padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 16.dp)
                 .alpha(0.7f),
         )
+    }
+}
+
+/** "+ Add location": a light outlined pill under the list. */
+@Composable
+private fun AddLocationButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(OrbcastIcons.Add, null, Modifier.size(20.dp), tint = Color.Unspecified)
+        Spacer(Modifier.width(8.dp))
+        Text(LocalTexts.current.addLocation, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

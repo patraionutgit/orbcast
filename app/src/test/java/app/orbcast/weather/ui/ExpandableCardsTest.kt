@@ -62,4 +62,29 @@ class ExpandableCardsTest {
         compose.onNodeWithText("Mai puțin").performClick()
         compose.onNodeWithContentDescription(s.days[7].date, substring = true).assertDoesNotExist()
     }
+
+    @Test fun tappingADayShowsPrecipitationAndWind() {
+        val s = MockWeather.reference
+        val day = s.days[1]
+        compose.setContent {
+            OrbcastTheme {
+                CompositionLocalProvider(LocalTexts provides RoTexts) { DailyCard(s.daysSummary, s.days) }
+            }
+        }
+        val row = compose.onNodeWithContentDescription(day.date, substring = true)
+        row.assert(state("Restrâns"))
+        compose.onNodeWithContentDescription("Vânt de până la", substring = true).assertDoesNotExist()
+
+        row.performClick()
+        row.assert(state("Extins"))
+        compose.onNodeWithContentDescription("vânt de până la ${day.wind}", substring = true).assertExists()
+        compose.onNodeWithContentDescription(day.precipitationAmount!!, substring = true).assertExists()
+
+        // Another day opens instead (one at a time); tapping it again closes it.
+        val other = compose.onNodeWithContentDescription(s.days[3].date, substring = true)
+        other.performClick()
+        row.assert(state("Restrâns"))
+        other.assert(state("Extins")).performClick()
+        other.assert(state("Restrâns"))
+    }
 }

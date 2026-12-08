@@ -104,6 +104,10 @@ object UiStateBuilder {
                     label = d.label ?: WeatherCodes.dailyLabel(d.weatherCode, texts),
                     max = Format.temperature(d.temperatureMax),
                     min = Format.temperature(d.temperatureMin),
+                    precipitationAmount = d.precipitationSum?.let(texts::millimeters),
+                    wind = d.windSpeedMax?.let { "${it.roundToInt()} km/h" },
+                    windDirection = d.windDirection?.let { texts.windShort(Format.windSector(it)) } ?: "",
+                    windDirectionName = d.windDirection?.let { texts.windName(Format.windSector(it)) } ?: "",
                 )
             },
             status = status,

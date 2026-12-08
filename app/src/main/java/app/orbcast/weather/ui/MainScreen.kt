@@ -217,6 +217,10 @@ fun MainScreen(
                 },
                 onRemove = onRemovePlace,
                 onReorder = onReorderPlaces,
+                onAddLocation = {
+                    scope.launch { drawerState.close() }
+                    showSearch = true
+                },
                 modifier = Modifier
                     .fillMaxWidth(0.75f)
                     .widthIn(max = 420.dp)

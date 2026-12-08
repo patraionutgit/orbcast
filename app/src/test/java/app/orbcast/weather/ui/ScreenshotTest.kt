@@ -1,7 +1,15 @@
 package app.orbcast.weather.ui
 
 import android.provider.Settings
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.orbcast.weather.domain.DayPhase
+import app.orbcast.weather.ui.components.DailyCard
+import app.orbcast.weather.ui.components.SkyBackground
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -125,6 +133,28 @@ class ScreenshotTest {
         if (!drawerOpen) {
             compose.onRoot().performTouchInput { swipeLeft() }
             compose.waitForIdle()
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    }
+
+    // The 7-day card with tomorrow's details open (precipitation amount, maximum wind).
+    @Config(qualifiers = "w390dp-h900dp-xhdpi")
+    @Test fun v21_dayDetails() = captureDays("21-Day-details", RoTexts)
+
+    @Config(qualifiers = "w390dp-h900dp-xhdpi")
+    @Test fun v21_dayDetailsEnglish() = captureDays("21-Day-details-en", EnTexts)
+
+    private fun captureDays(name: String, texts: Texts) {
+        val state = UiStateBuilder.build(MockWeather.forecast, MockWeather.LOCATION, texts, dataNow = MockWeather.date.atTime(12, 0))
+        compose.setContent {
+            OrbcastTheme {
+                CompositionLocalProvider(LocalTexts provides texts) {
+                    Box(Modifier.fillMaxSize()) {
+                        SkyBackground(DayPhase.Day, Modifier.fillMaxSize())
+                        DailyCard(state.daysSummary, state.days, Modifier.padding(16.dp), initiallyOpenDay = 1)
+                    }
+                }
+            }
         }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }

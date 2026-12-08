@@ -1,6 +1,14 @@
 package app.orbcast.weather.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +30,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +42,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -143,6 +156,7 @@ private fun HourColumn(h: HourForecast) {
 /**
  * The "Next 7 days" card (section 13): summary + 7 rows; "More" expands
  * with animation (animateContentSize) to 14 ("Next 14 days", "Less" button).
+ * Tapping a day opens its details (precipitation amount, maximum wind); one at a time.
  */
 @Composable
 fun DailyCard(
@@ -150,8 +164,10 @@ fun DailyCard(
     days: List<DayForecast>,
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
+    initiallyOpenDay: Int = -1,
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    var openDay by rememberSaveable { mutableIntStateOf(initiallyOpenDay) }
     val isExpanded = expanded && days.size > DAYS_COLLAPSED
     val shown = if (isExpanded) days else days.take(DAYS_COLLAPSED)
     // The date-and-day column: at least 56 (design), as wide as the longest name needs
@@ -195,7 +211,7 @@ fun DailyCard(
                 .padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
         ) {
             shown.forEachIndexed { i, day ->
-                DayRow(day, dateColumnWidth)
+                DayRow(day, dateColumnWidth, open = openDay == i, onToggle = { openDay = if (openDay == i) -1 else i })
                 if (i != shown.lastIndex) Divider(OrbcastColors.DividerSoft)
             }
         }
@@ -203,13 +219,13 @@ fun DailyCard(
 }
 
 @Composable
-private fun DayRow(d: DayForecast, dateColumnWidth: Dp) {
+private fun DayRow(d: DayForecast, dateColumnWidth: Dp, open: Boolean, onToggle: () -> Unit) {
     val showRain = d.precipitationPercent >= 30
     val texts = LocalTexts.current
-    Row(
-        modifier = Modifier
+    Column(
+        Modifier
             .fillMaxWidth()
-            .heightIn(min = 66.dp)
+            .clickable(onClick = onToggle)
             .clearAndSetSemantics {
                 contentDescription = texts.describeDay(
                     name = d.name,
@@ -217,9 +233,74 @@ private fun DayRow(d: DayForecast, dateColumnWidth: Dp) {
                     condition = d.label,
                     max = d.max.removeSuffix("°"),
                     min = d.min.removeSuffix("°"),
-                    precipitation = d.precipitationPercent.takeIf { showRain },
-                )
+                    precipitation = d.precipitationPercent.takeIf { showRain && !open },
+                ) + if (open) ". " + texts.describeDayDetails(d.precipitationPercent, d.precipitationAmount, d.wind, d.windDirectionName) else ""
+                stateDescription = if (open) texts.expandedState else texts.collapsedState
+                role = Role.Button
+                onClick(label = if (open) texts.hideDetails else texts.showDetails) { onToggle(); true }
             },
+    ) {
+        DaySummaryRow(d, dateColumnWidth, showRain)
+        AnimatedVisibility(
+            visible = open,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            DayDetails(d)
+        }
+    }
+}
+
+/** The details under an open day: chance and amount of precipitation, maximum wind. */
+@Composable
+private fun DayDetails(d: DayForecast) {
+    val texts = LocalTexts.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        DetailItem(
+            icon = OrbcastIcons.DropFilled,
+            label = texts.precipitationGeneric,
+            value = listOfNotNull("${d.precipitationPercent}%", d.precipitationAmount).joinToString(" · "),
+            valueColor = OrbcastColors.RainText,
+            modifier = Modifier.weight(1f),
+        )
+        DetailItem(
+            icon = OrbcastIcons.Wind,
+            label = texts.maxWind,
+            value = d.wind?.let { "$it ${d.windDirection}".trim() } ?: "–",
+            valueColor = Color.White,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun DetailItem(icon: ImageVector, label: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = Color.Unspecified)
+        Column {
+            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alpha(0.85f))
+            Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun DaySummaryRow(d: DayForecast, dateColumnWidth: Dp, showRain: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 66.dp),
         verticalAlignment = Alignment.CenterVertically,
         // At large font sizes, the gaps between columns shrink to leave room for the text.
         horizontalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.15f) 8.dp else 12.dp),

@@ -107,6 +107,7 @@ interface Texts {
     val moveDown: String
     fun pageOf(index: Int, count: Int): String
     val closeMenu: String
+    val addLocation: String
     val next24Hours: String
     val next7Days: String
     val less: String
@@ -114,6 +115,14 @@ interface Texts {
     val collapsedState: String
     fun describeHour(time: String, condition: String, temperature: String, precipitation: String, wind: String): String
     fun describeDay(name: String, date: String, condition: String, max: String, min: String, precipitation: Int?): String
+    /** Day row details: "Max wind". */
+    val maxWind: String
+    /** "3.2 mm" / "3,2 mm". */
+    fun millimeters(mm: Double): String
+    /** TalkBack, when a day's details are open. */
+    fun describeDayDetails(precipitation: Int, amount: String?, wind: String?, windName: String): String
+    val showDetails: String
+    val hideDetails: String
 
     // --- Demo mode ---
     val demoTitle: String

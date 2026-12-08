@@ -54,4 +54,10 @@ data class DailyPoint(
     val sunset: LocalDateTime?,
     /** Explicit label (mock data only); null = from the WMO code. */
     val label: String? = null,
+    /** Total precipitation in mm; null when the data doesn't have it. */
+    val precipitationSum: Double? = null,
+    /** Maximum wind speed in km/h. */
+    val windSpeedMax: Double? = null,
+    /** Dominant wind direction, in degrees (0 = north). */
+    val windDirection: Double? = null,
 )

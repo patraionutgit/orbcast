@@ -48,6 +48,7 @@ object OrbcastIcons {
         line("M7.5 12h9", White, 2.4f)
     }
     /** Handle for reordering (press and hold, then drag). */
+    val Add = icon("Add") { line("M12 5v14M5 12h14", White, 2.2f) }
     val DragHandle = icon("Move") { line("M5 9h14M5 15h14", White, 2f) }
     val Pin = icon("Pin") {
         line("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", White, 2.2f)
